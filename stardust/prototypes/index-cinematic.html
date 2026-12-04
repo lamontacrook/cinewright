@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- stardust:provenance
+{
+  "writtenAt": "2026-12-04T15:10:00Z",
+  "page": "index",
+  "pageUrl": "https://cinewright.com/",
+  "againstDirection": "stardust/direction.md (Active 2026-12-04T14:45:00Z)",
+  "readArtifacts": [
+    "stardust/current/pages/index.json",
+    "stardust/current/pages/index.html",
+    "stardust/prototypes/index-shape.md",
+    "stardust/prototypes/index-improvements.md",
+    "design/"
+  ],
+  "divergenceVersion": "v1.0 (stardust v2)",
+  "fontDeck": "brand-inherited (Montserrat + captured Lucida Sans Unicode stack)",
+  "paletteSource": "inherited from _brand-extraction.json (Mode A)",
+  "fidelity": "quick",
+  "reflexRejectAudit": {
+    "bypassed": "Mode A: captured families pinned (Montserrat, Lucida Sans Unicode)"
+  },
+  "copyCadenceBypass": {
+    "rules": [
+      "em-dash-overuse",
+      "marketing-buzzword"
+    ],
+    "basis": "all copy is captured-verbatim (voiceClassification)"
+  },
+  "unsourcedContent": [
+    {
+      "selector": "section[data-section=\"upcoming-workshops\"] .row .ph (x5)",
+      "type": "other",
+      "reason": "design demanded dates, place and price per workshop; the capture holds none (home carousel gives names only)"
+    }
+  ],
+  "flaggedNotUnsourced": [
+    "Launching Pad facts 'Max: 8 students' and 'One Hour Zoom Class per week' come from stardust/current/pages/documentary-launching-pad.json, a page dated 2021",
+    "Vimeo posters use WordPress-generated 1024px derivatives (Seth-sin-letras-1024x577.png, Sorrel-sin-Letras-1024x564.png) of the captured overlay images (7.1 MB and 4.8 MB originals)",
+    "Stat label 'Workshop' kept singular as captured"
+  ],
+  "dropped": [
+    "captured responsive duplicate of the three tiles",
+    "countdown (target event not named)"
+  ],
+  "capturedSourceLineage": "see stardust/prototypes/index-shape.md",
+  "stardustVersion": "0.55.0",
+  "critique": [
+    {
+      "mode": "degraded single-context (delegated read-only run)",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "P2",
+          "heuristic": "Match with real world",
+          "what": "All five workshop rows carry a dashed placeholder where dates and prices belong",
+          "fix": "owner supplies dates, place and prices; placeholders are intentional and flagged",
+          "status": "left (unsourced content, owner decision)"
+        },
+        {
+          "id": "F2",
+          "severity": "P1",
+          "heuristic": "Flexibility",
+          "what": "Primary CTA uses sms: link, which does nothing on desktop browsers",
+          "fix": "captured destination kept as instructed; owner to confirm a web enquiry route (Inquiries page)",
+          "status": "left (owner decision)"
+        },
+        {
+          "id": "F3",
+          "severity": "P2",
+          "heuristic": "Visibility",
+          "what": "Nav links 40px and text link 30px tall, under 44px target",
+          "fix": "nav min-height 44px, text-link vertical padding",
+          "status": "fixed"
+        },
+        {
+          "id": "F4",
+          "severity": "P2",
+          "heuristic": "Aesthetic",
+          "what": "Closing band and stat entrances could not finish at max scroll on tall viewports (trigger unreachable)",
+          "fix": "entrance triggers capped to the reachable scroll range in the runtime",
+          "status": "fixed"
+        },
+        {
+          "id": "F5",
+          "severity": "P3",
+          "heuristic": "Consistency",
+          "what": "Testimonial body copy is the smallest text on the page next to a large video poster",
+          "fix": "none; matches captured Lucida body size",
+          "status": "left"
+        }
+      ],
+      "strengths": [
+        "hero crossfade with strong type and clear primary action",
+        "photograph-led workshops ledger",
+        "stat bar uses captured figures only"
+      ]
+    }
+  ],
+  "audit": [
+    {
+      "checks": "contrast (all text pairs 4.5:1 / 3:1 large, hero excluded and scrimmed), alt on every image, one h1 with ordered h2/h3, lang, main landmark, skip link, tap targets 44px, no overflow at 360/390/768",
+      "result": "pass after F3 fix",
+      "detector": "impeccable detect: 1 warning overused-font (Montserrat)",
+      "dismissedAsBrandFaithful": [
+        "overused-font: Montserrat is the captured heading family pinned by Mode A; no ignore entry added"
+      ]
+    }
+  ],
+  "adapt": [
+    {
+      "viewport": "360px",
+      "overflow": 0,
+      "navFont": "16px",
+      "navLayout": "2x2 grid, no hamburger needed",
+      "breakpoints": "only @media (width >= 640px) and (width >= 1024px) plus prefers-reduced-motion",
+      "result": "pass"
+    }
+  ],
+  "motionValidation": {
+    "lenis": "boots, no console errors",
+    "reducedMotion": "first slide only, content visible, counters final, no parallax",
+    "noJs": "no hidden content",
+    "cliff": {
+      "animCount": 21,
+      "maxPerSection": 6,
+      "infinite": 8,
+      "liveSweep": 0,
+      "marquee": 0
+    },
+    "registerMatch": "arrival; no flip, fill, live-sweep or ticker",
+    "overlap": "hero and what-is-a-cinewright overlap 130-230px is the intended rising plate (by design)",
+    "revealReachability": "fixed: triggers capped to max scroll; verified at 1440, 1920, 2560, 768, 390",
+    "screenshots": [
+      "stardust/validation/index/cine-top.png",
+      "cine-mid.png",
+      "cine-deep.png",
+      "cine-mobile.png"
+    ],
+    "transientHidden": "below-fold reveals mid-scroll are by design"
+  },
+  "visionCheck": {
+    "method": "downsized 1440 and 360 renders",
+    "result": "matches the shape brief; logo, navy and orange kept; no clipped or crowded text"
+  },
+  "contentSourcing": {
+    "textNodesChecked": 220,
+    "notVerbatim": [
+      "Skip to content",
+      "placeholder labels (5)"
+    ],
+    "authoredAriaLabels": [
+      "section label 'What a Cinewright workshop is'",
+      "Maine Media logo alt",
+      "three video play labels composed from captured names and titles"
+    ]
+  },
+  "motion": {
+    "register": "arrival",
+    "registerSource": "direct",
+    "runtimeVersion": "v1",
+    "registerRationale": "stardust/direction.json#motion.registerRationale",
+    "lenisAssets": {
+      "js": "lenis.min.js",
+      "css": "lenis.min.css"
+    },
+    "attributesEmitted": [
+      "data-anim",
+      "data-countup"
+    ],
+    "hooks": [
+      ".hero-marquee (hero photo layer parallax)",
+      ".post-hero (rising plate)",
+      "CSS: hero-fade, hero-push, enterUp"
+    ],
+    "scope": "hero sequence (crossfade 1400ms, hold 6000ms, 8 percent push-in), hero text entrance (700ms, 90ms stagger), scroll reveals on gallery/cards/quotes/stats/closing (data-anim x21), one-time stat count-up; nothing else moves",
+    "choreographies": [
+      "hero crossfade + push-in",
+      "hero photo parallax (35vh) + rising plate (16vh) + scrim deepening",
+      "hero text enterUp",
+      "scroll reveals",
+      "stat count-up"
+    ],
+    "reducedMotion": "first photograph only, no advance/push/parallax/entrance, content visible, counters final",
+    "noJs": "noscript override; CSS-only crossfade and enterUp still run (end states visible)"
+  },
+  "writtenBy": "stardust:prototype+impeccable:craft"
+}
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop - Cinewright</title>
+<link rel="icon" href="assets/favicon.jpg" type="image/jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&display=swap">
+<link rel="stylesheet" href="lenis.min.css">
+<style>
+/* Generated from design/tokens by design-tokens.mjs — edit design/tokens/tokens.json, never this file. */
+
+:root {
+  --color-slate: #101830;
+  --color-slate-raised: #1f1d3a;
+  --color-safelight: #f25a28;
+  --color-leader: #ffffff;
+  --color-proof: #f2f2f2;
+  --color-script: #4a4a4a;
+  --color-script-bold: #333333;
+  --color-cue-blue: #1e73be;
+  --color-bg: var(--color-slate);
+  --color-fg: var(--color-leader);
+  --color-accent: var(--color-safelight);
+  --font-heading: Montserrat, sans-serif;
+  --font-body: "Lucida Sans Unicode", "Lucida Grande", sans-serif;
+  --heading-font-family: var(--font-heading);
+  --heading-display: 104px;
+  --heading-display-fluid: clamp(3rem, 8vw, 6.5rem);
+  --heading-xxl: 76px;
+  --heading-xl: 57px;
+  --heading-lg: 43px;
+  --heading-md: 32px;
+  --heading-sm: 24px;
+  --body-font-family: var(--font-body);
+  --body: 18px;
+  --body-sm: 16px;
+  --line-height-heading: 1.1;
+  --line-height-body: 1.65;
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 48px;
+  --spacing-2xl: 64px;
+  --section-padding: 64px;
+  --section-padding-tablet: 48px;
+  --section-padding-mobile: 32px;
+  --max-width: 1200px;
+  --max-prose: 720px;
+  --radius: 2px;
+  --radius-button: 23px;
+  --radius-round: 50%;
+  --shadow-frame: 0 0 0 1px rgba(255, 255, 255, 0.14);
+  --shadow-lift: 0 24px 48px -16px rgba(0, 0, 0, 0.55);
+  --shadow-pill-glow: 0 2px 12px 0 rgba(255, 255, 255, 0.45);
+  --scrim-hero: linear-gradient(to top, rgba(16, 24, 48, 0.92) 0%, rgba(16, 24, 48, 0.72) 40%, rgba(16, 24, 48, 0.3) 100%);
+  --scrim-side: linear-gradient(to right, rgba(16, 24, 48, 0.85) 0%, rgba(16, 24, 48, 0) 100%);
+  --breakpoint-tablet: 1024px;
+  --breakpoint-mobile: 640px;
+  --ease-out-cubic: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-out-quart: cubic-bezier(0.42, 0, 0, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --enter-duration: 700ms;
+  --enter-stagger: 90ms;
+  --parallax-translate: 35;
+  --parallax-fade: 0.55;
+  --parallax-progress: 0;
+  --crossfade-duration: 1400ms;
+  --slide-hold: 6000ms;
+  --components-button-primary-backgroundColor: var(--color-safelight);
+  --components-button-primary-textColor: var(--color-slate);
+  --components-button-primary-rounded: var(--radius-button);
+  --components-button-primary-padding: 14px 28px;
+  --components-button-secondary-backgroundColor: var(--color-slate-raised);
+  --components-button-secondary-textColor: var(--color-leader);
+  --components-button-secondary-rounded: var(--radius-button);
+  --components-button-secondary-padding: 14px 28px;
+  --components-card-backgroundColor: var(--color-slate-raised);
+  --components-card-textColor: var(--color-proof);
+  --components-card-rounded: var(--radius);
+  --components-card-padding: 24px;
+  --components-badge-backgroundColor: var(--color-safelight);
+  --components-badge-textColor: var(--color-slate);
+  --components-badge-rounded: var(--radius-button);
+  --components-badge-padding: 4px 12px;
+  --components-link-textColor: var(--color-leader);
+  --components-link-paper-textColor: var(--color-cue-blue);
+}
+
+/* ---------- Base (phone first; every @media is width >= N) ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; color-scheme: dark; scrollbar-color: var(--color-safelight) var(--color-slate-raised); }
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-proof);
+  font-family: var(--body-font-family);
+  font-size: var(--body);
+  line-height: var(--line-height-body);
+  letter-spacing: 0.2px;
+  overflow-x: clip;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+::selection { background: var(--color-safelight); color: var(--color-slate); }
+:focus-visible { outline: 3px solid var(--color-safelight); outline-offset: 3px; }
+h1, h2, h3, p, figure, ul, blockquote { margin: 0; padding: 0; }
+ul { list-style: none; }
+.wrap { width: 100%; max-width: var(--max-width); margin-inline: auto; padding-inline: var(--spacing-md); }
+.skip { position: absolute; left: var(--spacing-md); top: -80px; z-index: 10; background: var(--color-safelight); color: var(--color-slate); font-family: var(--heading-font-family); font-weight: 600; padding: 10px 18px; border-radius: var(--radius-button); }
+.skip:focus { top: var(--spacing-md); }
+
+.h-section {
+  font-family: var(--heading-font-family);
+  font-weight: 800;
+  font-size: clamp(2rem, 1.1rem + 3.6vw, var(--heading-xl));
+  line-height: var(--line-height-heading);
+  letter-spacing: -0.5px;
+  color: var(--color-leader);
+  text-wrap: balance;
+}
+.text-link { display: inline-block; padding-top: 10px; padding-bottom: 10px; color: var(--color-leader); text-decoration: underline; text-decoration-color: var(--color-safelight); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.text-link:hover { text-decoration-thickness: 4px; }
+
+.btn {
+  display: inline-block;
+  background: var(--components-button-primary-backgroundColor);
+  color: var(--components-button-primary-textColor);
+  border-radius: var(--components-button-primary-rounded);
+  padding: var(--components-button-primary-padding);
+  font-family: var(--heading-font-family);
+  font-weight: 600;
+  font-size: var(--body-sm);
+  letter-spacing: 0.4px;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: box-shadow 220ms var(--ease-out-cubic), background-color 220ms var(--ease-out-cubic);
+}
+.btn:hover, .btn:focus-visible { box-shadow: var(--shadow-pill-glow); background: #ff7142; }
+.btn--lg { padding: 18px 36px; font-size: var(--body); }
+
+/* ---------- Header (white band: the logo needs a light ground) ---------- */
+.site-header { background: var(--color-leader); color: var(--color-script-bold); }
+.site-header__in { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px var(--spacing-md); padding-top: 12px; padding-bottom: 12px; }
+.brand img { height: 52px; width: auto; }
+.mm img { height: 44px; width: auto; }
+.site-header nav { grid-column: 1 / -1; }
+.site-header nav ul { display: grid; grid-template-columns: repeat(2, max-content); gap: 0 var(--spacing-xl); }
+.site-header nav a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0;
+  font-family: var(--heading-font-family); font-weight: 600; font-size: var(--body-sm); letter-spacing: 0.4px;
+  color: var(--color-script-bold); text-decoration: none; border-bottom: 2px solid transparent;
+}
+.site-header nav a:hover { border-bottom-color: var(--color-safelight); }
+.site-header :focus-visible { outline-color: var(--color-script-bold); }
+
+/* ---------- Hero sequence ---------- */
+.hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; min-height: 600px; background: var(--color-slate); }
+.hero__media { position: absolute; inset: 0; z-index: -2; }
+.hero__slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: hero-fade calc((var(--crossfade-duration) + var(--slide-hold)) * 4) linear infinite; }
+.hero__slide:nth-child(1) { animation-name: hero-fade-first; }
+.hero__slide { animation-fill-mode: backwards; }
+.hero__slide:nth-child(2) { animation-delay: calc(var(--crossfade-duration) + var(--slide-hold)); }
+.hero__slide:nth-child(3) { animation-delay: calc((var(--crossfade-duration) + var(--slide-hold)) * 2); }
+.hero__slide:nth-child(4) { animation-delay: calc((var(--crossfade-duration) + var(--slide-hold)) * 3); }
+/* cycle = 4 x 7400ms = 29600ms; fade-in 4.73%, hold to 25%, fade-out to 29.73% */
+@keyframes hero-fade { 0% { opacity: 0; } 4.73% { opacity: 1; } 25% { opacity: 1; } 29.73% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes hero-fade-first { 0% { opacity: 1; } 25% { opacity: 1; } 29.73% { opacity: 0; } 95.27% { opacity: 0; } 100% { opacity: 1; } }
+.hero__scrim { position: absolute; inset: 0; z-index: -1; background: var(--scrim-side), var(--scrim-hero); }
+.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 96px; z-index: -1; background: linear-gradient(to bottom, rgba(16, 24, 48, 0), var(--color-slate)); }
+.hero__text { padding-top: var(--spacing-xl); padding-bottom: var(--section-padding-mobile); }
+.hero h1 {
+  font-family: var(--heading-font-family); font-weight: 800;
+  font-size: clamp(2.25rem, 9.5vw, var(--heading-display));
+  line-height: var(--line-height-heading); letter-spacing: -1px; color: var(--color-leader);
+  max-width: 13ch; text-wrap: balance;
+}
+.hero__lede { margin-top: var(--spacing-lg); max-width: 36em; font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); line-height: 1.5; color: var(--color-leader); }
+.hero__lede strong { font-family: var(--heading-font-family); font-weight: 800; display: block; margin-bottom: 4px; }
+.hero__actions { margin-top: var(--spacing-lg); display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-md) var(--spacing-lg); }
+
+/* ---------- First-timer triptych ---------- */
+.first-timer { position: relative; z-index: 1; background: var(--color-bg); padding-top: var(--section-padding-mobile); padding-bottom: var(--section-padding-mobile); }
+.panels { display: grid; gap: var(--spacing-xl) var(--spacing-lg); }
+.panel { position: relative; }
+.panel__frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius); box-shadow: var(--shadow-frame); }
+.panel__frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-expo); }
+.panel__frame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(16, 24, 48, 0.9) 0%, rgba(16, 24, 48, 0.55) 30%, rgba(16, 24, 48, 0) 60%); pointer-events: none; }
+.panel__title { position: absolute; left: var(--spacing-md); right: var(--spacing-md); bottom: var(--spacing-md); z-index: 1; font-family: var(--heading-font-family); font-weight: 800; font-size: var(--heading-md); line-height: 1.1; letter-spacing: -0.3px; color: var(--color-leader); }
+.panel__title a { text-decoration: none; }
+.panel__title a::after { content: ""; position: absolute; inset: 0; }
+.panel__title a:focus-visible { outline: none; }
+.panel:has(a:focus-visible) .panel__frame { outline: 3px solid var(--color-safelight); outline-offset: 3px; }
+.panel__title::before { content: ""; display: block; width: 48px; height: 3px; background: var(--color-safelight); margin-bottom: var(--spacing-sm); }
+.panel p { margin-top: var(--spacing-md); max-width: 30em; }
+.panel:hover .panel__frame img { transform: scale(1.04); }
+
+/* ---------- Workshops ledger ---------- */
+.workshops { padding-top: var(--section-padding-mobile); padding-bottom: var(--section-padding-mobile); }
+.workshops__head { display: grid; gap: var(--spacing-sm); max-width: var(--max-prose); }
+.workshops__head h2 a { text-decoration: none; }
+.workshops__head p { font-size: var(--body); color: var(--color-proof); }
+.ledger { margin-top: var(--spacing-xl); border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+.row { position: relative; display: grid; gap: var(--spacing-md); padding-top: var(--spacing-lg); padding-bottom: var(--spacing-lg); border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.row__frame { aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius); box-shadow: var(--shadow-frame); background: var(--color-slate-raised); }
+.row__frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-expo); }
+.row:hover .row__frame img { transform: scale(1.04); }
+.row__body { display: grid; align-content: center; gap: var(--spacing-md); justify-items: start; }
+.row h3 { font-family: var(--heading-font-family); font-weight: 600; font-size: clamp(1.5rem, 1rem + 2.2vw, var(--heading-lg)); line-height: var(--line-height-heading); color: var(--color-leader); }
+.row h3 a { text-decoration: none; }
+.row h3 a::after { content: ""; position: absolute; inset: 0; }
+.row h3 a:focus-visible { outline: none; }
+.row:has(h3 a:focus-visible) { outline: 3px solid var(--color-safelight); outline-offset: -3px; }
+.row:hover h3 a { text-decoration: underline; text-decoration-color: var(--color-safelight); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.facts { display: flex; flex-wrap: wrap; gap: var(--spacing-sm) var(--spacing-lg); font-family: var(--heading-font-family); font-weight: 600; font-size: var(--body-sm); letter-spacing: 0.4px; color: var(--color-leader); }
+.facts li { padding-right: var(--spacing-md); }
+
+/* Placeholder signature (mandatory; see proposed-file-shell.md) */
+.ph { display: inline-flex; flex-direction: column; gap: 2px; padding: 10px 14px; border: 2px dashed var(--color-safelight); border-radius: var(--radius); background: color-mix(in srgb, var(--color-slate-raised) 70%, transparent); max-width: 100%; }
+.ph__eyebrow { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: var(--body-sm); color: var(--color-safelight); letter-spacing: 0.4px; }
+.ph__shape { font-size: var(--body-sm); color: var(--color-proof); }
+
+/* ---------- Testimonials ---------- */
+.proof { padding-top: var(--section-padding-mobile); padding-bottom: var(--section-padding-mobile); background: var(--color-slate-raised); }
+.proof__grid { display: grid; gap: var(--spacing-xl); margin-top: var(--spacing-xl); }
+.quotes { display: grid; gap: var(--spacing-xl); align-content: start; }
+.quote { display: grid; gap: var(--spacing-lg); max-width: var(--max-prose); }
+.quote + .quote { padding-top: var(--spacing-xl); border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.quote blockquote p { font-size: var(--body); line-height: var(--line-height-body); color: var(--color-proof); }
+.quote--lead blockquote p { font-family: var(--heading-font-family); font-weight: 600; font-size: clamp(1.25rem, 1rem + 1.1vw, 1.75rem); line-height: 1.4; color: var(--color-leader); }
+.lower-third { display: block; }
+.lower-third::before { content: ""; display: block; width: 48px; height: 3px; background: var(--color-safelight); margin-bottom: var(--spacing-sm); }
+.lower-third cite { font-style: normal; font-family: var(--heading-font-family); font-weight: 600; font-size: var(--heading-sm); line-height: 1.25; color: var(--color-leader); }
+.reel { display: grid; gap: var(--spacing-lg); align-content: start; }
+.video { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius); box-shadow: var(--shadow-frame); background: var(--color-slate); }
+.video img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-expo); }
+.video:hover img { transform: scale(1.04); }
+.video__play { position: absolute; right: var(--spacing-md); bottom: var(--spacing-md); width: 56px; height: 56px; border-radius: var(--radius-round); background: var(--color-safelight); box-shadow: var(--shadow-lift); }
+.video__play::after { content: ""; position: absolute; left: 22px; top: 17px; border-left: 18px solid var(--color-slate); border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
+.video:hover .video__play { box-shadow: var(--shadow-pill-glow), var(--shadow-lift); }
+
+/* ---------- Stats ---------- */
+.stats { padding-top: var(--section-padding-mobile); padding-bottom: var(--section-padding-mobile); }
+.stats__in { display: grid; gap: var(--spacing-xl); }
+.stats__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-md); }
+.stat { display: grid; gap: var(--spacing-xs); align-content: start; padding-top: var(--spacing-md); border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.stat__n { font-family: var(--heading-font-family); font-weight: 800; font-size: clamp(1.75rem, 0.6rem + 5vw, var(--heading-xl)); line-height: 1; letter-spacing: -0.5px; color: var(--color-safelight); font-variant-numeric: tabular-nums; }
+.stat__l { font-family: var(--heading-font-family); font-weight: 600; font-size: var(--body-sm); letter-spacing: 0.4px; color: var(--color-leader); }
+
+/* ---------- Closing CTA ---------- */
+.closing { padding-top: var(--section-padding-mobile); padding-bottom: var(--section-padding-mobile); background: var(--color-slate-raised); }
+.closing__in { display: grid; gap: var(--spacing-lg); justify-items: start; }
+.closing h2 { font-family: var(--heading-font-family); font-weight: 800; font-size: clamp(2.25rem, 1rem + 5.4vw, var(--heading-xxl)); line-height: var(--line-height-heading); letter-spacing: -0.5px; color: var(--color-leader); text-wrap: balance; max-width: 14ch; }
+.closing p { font-family: var(--heading-font-family); font-weight: 600; font-size: clamp(1.25rem, 1rem + 1.1vw, var(--heading-md)); line-height: 1.25; color: var(--color-leader); max-width: 24ch; }
+
+/* ---------- Footer ---------- */
+.site-footer { background: var(--color-bg); border-top: 1px solid rgba(255, 255, 255, 0.14); padding-top: var(--spacing-xl); padding-bottom: var(--spacing-xl); }
+.site-footer__in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--spacing-md) var(--spacing-xl); font-size: var(--body-sm); }
+.site-footer ul { display: flex; gap: var(--spacing-lg); }
+
+/* ---------- Placeholder tint for no-photo moments ---------- */
+
+@media (width >= 640px) {
+  .wrap { padding-inline: var(--spacing-xl); }
+  .site-header__in { grid-template-columns: auto 1fr auto; }
+  .site-header nav { grid-column: auto; justify-self: center; }
+  .site-header nav ul { display: flex; gap: var(--spacing-lg); }
+  .brand img { height: 64px; }
+  .mm img { height: 52px; }
+  .hero { min-height: 680px; }
+  .hero__text { padding-top: var(--spacing-xl); padding-bottom: var(--section-padding-tablet); }
+  .first-timer, .workshops, .proof, .stats, .closing { padding-top: var(--section-padding-tablet); padding-bottom: var(--section-padding-tablet); }
+  .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel--3 { grid-column: 1 / -1; }
+  .stats__row { gap: var(--spacing-lg); }
+  .reel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (width >= 1024px) {
+  .hero { min-height: min(86svh, 820px); }
+  .hero__text { padding-top: var(--spacing-2xl); padding-bottom: var(--section-padding); }
+  .first-timer, .workshops, .proof, .stats, .closing { padding-top: var(--section-padding); padding-bottom: var(--section-padding); }
+  .panels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .panel--3 { grid-column: auto; }
+  .panel--2 { margin-top: var(--spacing-xl); }
+  .row { grid-template-columns: minmax(0, 480px) 1fr; gap: var(--spacing-xl); }
+  .proof__grid { grid-template-columns: 7fr 5fr; gap: var(--spacing-2xl); }
+  .reel { grid-template-columns: 1fr; }
+  .stats__in { grid-template-columns: 5fr 7fr; align-items: end; gap: var(--spacing-2xl); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__slide { animation: none !important; }
+  .hero__slide:nth-child(1) { opacity: 1; }
+  .hero__slide:nth-child(n+2) { display: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Cinematic layer: register arrival (hero + gallery reveals only) ---------- */
+@keyframes enterUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes hero-push { 0% { transform: scale(1); } 29.73% { transform: scale(1.08); } 29.74% { transform: scale(1); } 100% { transform: scale(1); } }
+.hero__slide {
+  animation-name: hero-fade, hero-push;
+  animation-duration: calc((var(--crossfade-duration) + var(--slide-hold)) * 4);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: backwards;
+}
+.hero__slide:nth-child(1) { animation-name: hero-fade-first, hero-push; }
+.hero__media.hero-marquee { bottom: calc(var(--parallax-translate) * -1vh); will-change: transform; }
+.hero__scrim::before { content: ""; position: absolute; inset: 0; background: var(--color-slate); opacity: calc(var(--parallax-progress) * var(--parallax-fade)); }
+.hero__text > * { animation: enterUp var(--enter-duration) var(--ease-out-cubic) both; }
+.hero__text > h1 { animation-delay: 120ms; }
+.hero__text > .hero__lede { animation-delay: calc(120ms + var(--enter-stagger)); }
+.hero__text > .hero__actions { animation-delay: calc(120ms + var(--enter-stagger) * 2); }
+.post-hero { position: relative; z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  [data-anim], [data-tile-anim], [data-split] span { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; }
+  .hero__slide, .hero__text > * { animation: none !important; }
+  .hero__media.hero-marquee, .post-hero { transform: none !important; }
+  .hero__scrim::before { opacity: 0; }
+}
+</style>
+<noscript>
+<style>
+  [data-anim], [data-tile-anim], [data-split] span { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; }
+  .word { clip-path: none !important; transform: none !important; }
+  [data-parallax] { transform: none !important; }
+  .hero-marquee { transform: none !important; }
+  .post-hero { transform: none !important; }
+</style>
+</noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header data-section="header" data-intent="navigate" data-layout="contained" class="site-header">
+  <div class="wrap site-header__in">
+    <a class="brand" href="https://cinewright.com/"><img src="https://cinewright.com/wp-content/uploads/2022/03/Cinewright-logo-practice-1024x515.png" alt="Cinewright Productions &amp; Workshops" width="1024" height="515"></a>
+    <a class="mm" href="https://www.mainemedia.edu/faculty/list/tom-donohue/"><img src="https://cinewright.com/wp-content/uploads/2022/04/Maine-Media-2022.jpg" alt="Maine Media Workshops + College" width="640" height="265"></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="https://cinewright.com/workshop/">Home</a></li>
+        <li><a href="https://cinewright.com/calendar/">Calendar</a></li>
+        <li><a href="https://cinewright.com/contact/">Inquiries</a></li>
+        <li><a href="https://cinewright.com/production-splash-page/">Productions</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section data-section="hero" data-intent="emotional hook and primary action" data-layout="full-bleed" data-media="image" data-items="4" class="hero" aria-labelledby="hero-title">
+    <div class="hero__media hero-marquee" aria-hidden="true">
+      <img class="hero__slide" src="https://cinewright.com/wp-content/uploads/2017/09/slider01-1-1.jpg" alt="" fetchpriority="high" loading="eager" decoding="async">
+      <img class="hero__slide" src="https://cinewright.com/wp-content/uploads/2017/10/slider0202.jpg" alt="" loading="lazy" decoding="async">
+      <img class="hero__slide" src="https://cinewright.com/wp-content/uploads/2021/03/kevin-beck-QcymFCzRYLI-unsplash-scaled.jpg" alt="" loading="lazy" decoding="async">
+      <img class="hero__slide" src="https://cinewright.com/wp-content/uploads/2018/12/Taxi-wobilisque-scaled.jpg" alt="" loading="lazy" decoding="async">
+    </div>
+    <div class="hero__scrim" aria-hidden="true"></div>
+    <div class="wrap hero__text">
+      <h1 id="hero-title">Documentary Travel Workshops</h1>
+      <p class="hero__lede"><strong>Become a Cinewright!</strong> Learn to shoot, edit and tell a story in an exotic location or on-line with MAINE MEDIA WORKSHOPS +College</p>
+      <div class="hero__actions">
+        <a class="btn btn--lg" href="sms:++12022463321">Chat with Us</a>
+        <a class="text-link" href="#workshops">Upcoming 2026 Workshops</a>
+      </div>
+    </div>
+  </section>
+
+  <section data-section="what-is-a-cinewright" data-intent="answer the first-timer" data-layout="grid" data-items="3" data-media="image" class="first-timer post-hero" aria-label="What a Cinewright workshop is">
+    <div class="wrap panels">
+      <article data-anim class="panel panel--1">
+        <div class="panel__frame">
+          <img src="https://cinewright.com/wp-content/uploads/2021/03/supportive-caring-1024x1024-1.jpg" alt="" width="1024" height="1024" loading="lazy" decoding="async">
+          <h2 class="panel__title"><a href="https://cinewright.com/what-is-a-cinewright">What is a Cinewright?</a></h2>
+        </div>
+        <p>From first shot to final edit you'll have hands on experience creating a documentary...</p>
+      </article>
+      <article data-anim class="panel panel--2">
+        <div class="panel__frame">
+          <img src="https://cinewright.com/wp-content/uploads/2021/03/3.jpg" alt="" width="1000" height="1215" loading="lazy" decoding="async">
+          <h2 class="panel__title"><a href="https://cinewright.com/who-we-are/">Who We Are.</a></h2>
+        </div>
+        <p>Tom Donohue, EMMY-nominated National Geographic filmmaker and Maine Media Workshops faculty member leads small group expeditions to explore and document life in culturally rich settings.</p>
+      </article>
+      <article data-anim class="panel panel--3">
+        <div class="panel__frame">
+          <img src="https://cinewright.com/wp-content/uploads/2021/03/seakayak-regular.jpg" alt="" width="1000" height="1000" loading="lazy" decoding="async">
+          <h2 class="panel__title"><a href="https://cinewright.com/why-an-expedition/">Why a Workshop?</a></h2>
+        </div>
+        <p>The ultimate immersive educational experience.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="workshops" data-section="upcoming-workshops" data-intent="help the visitor compare workshops" data-layout="stack" data-items="5" data-media="image" class="workshops" aria-labelledby="workshops-title">
+    <div class="wrap">
+      <div class="workshops__head" data-anim>
+        <h2 id="workshops-title" class="h-section"><a href="https://cinewright.com/calendar/">Upcoming 2026 Workshops</a></h2>
+        <p>Experiential learning in Argentina, Maine and virtually on-line.</p>
+      </div>
+      <ul class="ledger">
+        <li class="row" data-anim>
+          <div class="row__frame"><img src="https://cinewright.com/wp-content/uploads/elementor/thumbs/carousel-4-week_-p551fwhylfky4h821m7lfubtj0cwy6epjs4hoxd54k.jpg" alt="" width="400" height="210" loading="lazy" decoding="async"></div>
+          <div class="row__body">
+            <h3><a href="https://cinewright.com/calendar/">4 Week Doc School</a></h3>
+            <span class="ph" data-placeholder="true" data-placeholder-type="other" data-placeholder-source="design demanded a dates and price line; not in current/pages/index.json"><span class="ph__eyebrow">PLACEHOLDER · other</span><span class="ph__shape">e.g. dates, place and price</span></span>
+          </div>
+        </li>
+        <li class="row" data-anim>
+          <div class="row__frame"><img src="https://cinewright.com/wp-content/uploads/elementor/thumbs/carousel_Launching-Pad-p5511vqmnedyxvl8x20xqvpaj3gt4pqumdsqzc5jxw.jpg" alt="" width="400" height="210" loading="lazy" decoding="async"></div>
+          <div class="row__body">
+            <h3><a href="https://cinewright.com/calendar/">Launching Pad</a></h3>
+            <ul class="facts" data-source="stardust/current/pages/documentary-launching-pad.json (page dated 2021; owner to confirm for 2026)">
+              <li>Max: 8 students</li>
+              <li>One Hour Zoom Class per week</li>
+            </ul>
+            <span class="ph" data-placeholder="true" data-placeholder-type="other" data-placeholder-source="2026 dates and price not captured; the captured Launching Pad page is dated 2021"><span class="ph__eyebrow">PLACEHOLDER · other</span><span class="ph__shape">e.g. dates and price</span></span>
+          </div>
+        </li>
+        <li class="row" data-anim>
+          <div class="row__frame"><img src="https://cinewright.com/wp-content/uploads/elementor/thumbs/Mexico-pacific-p5511r1fp87jbts2ohzswevzk63z2886xqjbkycit0.jpg" alt="" width="400" height="210" loading="lazy" decoding="async"></div>
+          <div class="row__body">
+            <h3><a href="https://cinewright.com/calendar/">Mexico Introduction</a></h3>
+            <span class="ph" data-placeholder="true" data-placeholder-type="other" data-placeholder-source="design demanded a dates and price line; not in current/pages/index.json"><span class="ph__eyebrow">PLACEHOLDER · other</span><span class="ph__shape">e.g. dates, place and price</span></span>
+          </div>
+        </li>
+        <li class="row" data-anim>
+          <div class="row__frame"><img src="https://cinewright.com/wp-content/uploads/elementor/thumbs/Catrina-Carousel-p551fzbh5xot3b3yl5fh5bm7b5z0l9pwk62y4r8ylw.jpg" alt="" width="400" height="210" loading="lazy" decoding="async"></div>
+          <div class="row__body">
+            <h3><a href="https://cinewright.com/calendar/">Mexico Advanced Project</a></h3>
+            <span class="ph" data-placeholder="true" data-placeholder-type="other" data-placeholder-source="design demanded a dates and price line; not in current/pages/index.json"><span class="ph__eyebrow">PLACEHOLDER · other</span><span class="ph__shape">e.g. dates, place and price</span></span>
+          </div>
+        </li>
+        <li class="row" data-anim>
+          <div class="row__frame"><img src="https://cinewright.com/wp-content/uploads/elementor/thumbs/carousel-_tango-p5511tuy9qbeannz817olw6dcbq2pbjdy4hs0s8cac.jpg" alt="" width="400" height="210" loading="lazy" decoding="async"></div>
+          <div class="row__body">
+            <h3><a href="https://cinewright.com/calendar/">Buenos Aires</a></h3>
+            <span class="ph" data-placeholder="true" data-placeholder-type="other" data-placeholder-source="design demanded a dates and price line; not in current/pages/index.json"><span class="ph__eyebrow">PLACEHOLDER · other</span><span class="ph__shape">e.g. dates, place and price</span></span>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section data-section="student-testimonials" data-intent="build trust" data-layout="split-media" data-items="6" data-media="video" class="proof" aria-labelledby="proof-title">
+    <div class="wrap">
+      <h2 id="proof-title" class="h-section" data-anim>Testimonials from our students</h2>
+      <div class="proof__grid">
+        <div class="quotes">
+          <figure data-anim class="quote quote--lead">
+            <blockquote><p>“A year ago I left home to follow a dream of mine, and spent a month of immersive, creative study at Maine Media’s 4-Week Documentary Film School taught by Tom Donohue. A year later my team’s class project, Champ 5, has been accepted at two film festivals.”</p></blockquote>
+            <figcaption class="lower-third"><cite>David Jester</cite></figcaption>
+          </figure>
+          <figure data-anim class="quote">
+            <blockquote><p>Tom really took time early on to understand my project and even went out of his way to research the content, the targeted audience and the context around the film. Tom’s criticism of my successive cuts during the 4 weeks were candid, to the point but was also delivered in a very tactful and efficient way. He kept raising the bar for me and that was my motivation to complete a solid rough cut by the end of the course.</p></blockquote>
+            <figcaption class="lower-third"><cite>Gaetan Pelletier</cite></figcaption>
+          </figure>
+          <figure data-anim class="quote">
+            <blockquote><p>I was an editor for years, looking to broaden my filmmaking knowledge with this doc workshop. In a few short weeks, I contacted and interviewed a stranger, filmed his family event and came away with an 8-minute documentary that I am looking to expand into something much bigger. This class gave me a new confidence, what once seemed daunting now feels doable.</p></blockquote>
+            <figcaption class="lower-third"><cite>Sharon Hughes</cite></figcaption>
+          </figure>
+        </div>
+        <ul class="reel" data-anim>
+          <li><a class="video" href="https://player.vimeo.com/video/699437002" target="_blank" rel="noopener"><img src="https://cinewright.com/wp-content/uploads/2022/04/Seth-sin-letras-1024x577.png" alt="Play the testimonial video of Seth Young, Student, Cinewright Argentina" width="1024" height="577" loading="lazy" decoding="async"><span class="video__play" aria-hidden="true"></span></a></li>
+          <li><a class="video" href="https://player.vimeo.com/video/699376626" target="_blank" rel="noopener"><img src="https://cinewright.com/wp-content/uploads/2022/04/Gabriella-sin-letras-1024x556.png" alt="Play the testimonial video of Gabriella Loubriel, 4 Week Doc School (on-line)" width="1024" height="556" loading="lazy" decoding="async"><span class="video__play" aria-hidden="true"></span></a></li>
+          <li><a class="video" href="https://player.vimeo.com/video/699378058" target="_blank" rel="noopener"><img src="https://cinewright.com/wp-content/uploads/2022/04/Sorrel-sin-Letras-1024x564.png" alt="Play the testimonial video of Sorrel Watson, 4 Week Doc School (on-line)" width="1024" height="564" loading="lazy" decoding="async"><span class="video__play" aria-hidden="true"></span></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section data-section="tom-since-2002" data-intent="build trust" data-layout="grid" data-items="3" data-media="none" class="stats" aria-labelledby="stats-title">
+    <div class="wrap stats__in">
+      <h2 id="stats-title" class="h-section" data-anim>Tom's workshops since 2002</h2>
+      <div class="stats__row">
+        <p class="stat" data-anim><span class="stat__n">+<span data-countup="30">30</span></span><span class="stat__l">Workshop</span></p>
+        <p class="stat" data-anim><span class="stat__n">+<span data-countup="200">200</span></span><span class="stat__l">Students</span></p>
+        <p class="stat" data-anim><span class="stat__n">+<span data-countup="6">6</span></span><span class="stat__l">Countries</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section data-section="closing-cta" data-intent="drive action" data-layout="full-bleed" data-media="none" class="closing" aria-labelledby="closing-title">
+    <div class="wrap closing__in">
+      <h2 id="closing-title" data-anim>Join me in Maine for CIFF.</h2>
+      <p data-anim>Make the film only you can make.</p>
+      <a class="btn btn--lg" data-anim href="sms:++12022463321">Chat with Us</a>
+    </div>
+  </section>
+</main>
+
+<footer data-section="footer" data-intent="navigate" data-layout="contained" class="site-footer">
+  <div class="wrap site-footer__in">
+    <p>© COPYRIGHT - CINEWRIGHT</p>
+    <ul>
+      <li><a class="text-link" href="https://www.facebook.com/cinewrightworkshops">Facebook</a></li>
+      <li><a class="text-link" href="https://www.instagram.com/cinewright/">Instagram</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="lenis.min.js"></script>
+<script>
+(function () {
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ── Lenis bootstrap ────────────────────────────────────────────
+  const lenis = new Lenis({ lerp: 0.1, smoothWheel: !prefersReducedMotion });
+  window.__lenis = lenis;
+  (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(performance.now());
+
+  // ── Nav scrolled state ─────────────────────────────────────────
+  const nav = document.getElementById('nav');
+  if (nav) lenis.on('scroll', ({ scroll }) => {
+    nav.classList.toggle('scrolled', scroll > 40);
+  });
+
+  // ── Helpers ────────────────────────────────────────────────────
+  const clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
+  const easeOut3 = t => 1 - Math.pow(1 - t, 3);
+  const getDocTop = el => el.getBoundingClientRect().top + (window.__lenis ? window.__lenis.scroll : window.scrollY);
+
+  // ── Register-specific configuration ────────────────────────────
+  // `prototype --cinematic` rewrites this block per the active register.
+  const rootCS = getComputedStyle(document.documentElement);
+  const tok = (n, d) => { const v = parseFloat(rootCS.getPropertyValue(n)); return isNaN(v) ? d : v; };
+  const animConfig = {
+    parallax:      { translate: tok('--parallax-translate', 35), fade: tok('--parallax-fade', 0.55), rangeStart: 0, range: 80 },
+    plansParallax: { translate: 16, rangeStart: 0, range: 80 },
+    cards:         { trigger: 0.85, range: 0.32, slide: 40, stagger: 0.12 },
+    wordmark:      { range: 0.6, clip: 80 },
+  };
+
+  // ── data-split: pre-process letter spans ───────────────────────
+  document.querySelectorAll('[data-split]').forEach((el) => {
+    const text = el.textContent;
+    el.textContent = '';
+    text.split('').forEach((ch) => {
+      const s = document.createElement('span');
+      s.textContent = ch === ' ' ? ' ' : ch;
+      s.style.opacity = '0';
+      s.style.transform = 'translateY(60%)';
+      s.style.filter = 'blur(8px)';
+      el.appendChild(s);
+    });
+  });
+
+  // ── Register lists ─────────────────────────────────────────────
+  const animList = [];     // [data-anim] / [data-tile-anim]
+  const headWords = [];    // .display-head .word — clip-path reveals
+  const splitLetters = []; // [data-split] letters
+  let wordmarkEl = null, wordmarkTop = 0;
+
+  function measure() {
+    const postHeroEl = document.querySelector('.post-hero');
+    const savedTransform = postHeroEl ? postHeroEl.style.transform : '';
+    if (postHeroEl) postHeroEl.style.transform = '';
+
+    animList.forEach(({ el }) => { el.style.opacity = el.style.transform = el.style.willChange = ''; });
+    animList.length = 0;
+    headWords.length = 0;
+    splitLetters.length = 0;
+
+    document.querySelectorAll('[data-anim], [data-tile-anim]').forEach((el) => {
+      const parent = el.closest('.band, .ops-band, .alerts, .access, .news, .ops-section > div, .ops-tiles, .ops-alerts, .ops-mini, section');
+      let stagger = 0;
+      if (parent) {
+        const peers = parent.querySelectorAll('[data-anim], [data-tile-anim]');
+        const idx = Array.prototype.indexOf.call(peers, el);
+        stagger = (idx % 8) * animConfig.cards.stagger;
+      }
+      el.style.opacity = '0';
+      el.style.transform = el.hasAttribute('data-tile-anim')
+        ? `translateY(28px) rotateX(8deg)`
+        : `translateY(${animConfig.cards.slide}px)`;
+      el.style.willChange = 'opacity, transform';
+      const _reach = document.documentElement.scrollHeight - (animConfig.cards.range + stagger + (1 - animConfig.cards.trigger)) * window.innerHeight - 24;
+      animList.push({ el, triggerTop: Math.min(getDocTop(el), _reach), staggerDelay: stagger });
+    });
+
+    // Display-head word clip-path reveals (kinetic-display register)
+    document.querySelectorAll('.display-head, .terminals-band__head h2').forEach((head) => {
+      const words = head.querySelectorAll('.word');
+      const top = getDocTop(head);
+      words.forEach((w, i) => {
+        w.style.clipPath = 'inset(0 100% 0 0)';
+        w.style.transform = 'translateY(110%)';
+        w.style.willChange = 'clip-path, transform';
+        headWords.push({ el: w, triggerTop: top, staggerDelay: i * 0.15 });
+      });
+    });
+
+    // [data-split] letter list
+    document.querySelectorAll('[data-split]').forEach((el) => {
+      const top = getDocTop(el);
+      el.querySelectorAll('span').forEach((s, i) => {
+        splitLetters.push({ el: s, triggerTop: top, staggerDelay: i * 0.05 });
+      });
+    });
+
+    // Footer wordmark wipe-up
+    wordmarkEl = document.querySelector('.site-footer__wordmark');
+    if (wordmarkEl) {
+      wordmarkTop = getDocTop(wordmarkEl);
+      wordmarkEl.style.clipPath = `inset(${animConfig.wordmark.clip}% 0 0 0)`;
+      wordmarkEl.style.willChange = 'clip-path';
+    }
+
+    if (postHeroEl) postHeroEl.style.transform = savedTransform;
+  }
+
+  // ── [data-countup]: IO-triggered numeric tween ─────────────────
+  const countSeen = new WeakSet();
+  const countObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting || countSeen.has(entry.target)) return;
+      countSeen.add(entry.target);
+      const target = +entry.target.getAttribute('data-countup');
+      const duration = target > 20 ? 1400 : target > 5 ? 900 : 600;
+      const start = performance.now();
+      (function step(now) {
+        const t = clamp((now - start) / duration, 0, 1);
+        entry.target.textContent = String(Math.round(easeOut3(t) * target));
+        if (t < 1) requestAnimationFrame(step);
+      })(performance.now());
+    });
+  }, { threshold: 0.4 });
+  document.querySelectorAll('[data-countup]').forEach((el) => countObserver.observe(el));
+
+  // ── [data-flip]: IO-triggered split-flap digit randomization ───
+  const flipObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting || entry.target.dataset.flipped === '1') return;
+      entry.target.dataset.flipped = '1';
+      const target = +entry.target.getAttribute('data-flip');
+      const total = 8 + Math.floor(Math.random() * 4);
+      let i = 0;
+      (function flap() {
+        if (i >= total) { entry.target.textContent = String(target); return; }
+        entry.target.textContent = String(Math.floor(Math.random() * 10));
+        i++;
+        setTimeout(flap, 60);
+      })();
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('[data-flip]').forEach((el) => flipObserver.observe(el));
+
+  // ── [data-fill]: IO-triggered bar fill ─────────────────────────
+  const fillObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting || entry.target.dataset.filled === '1') return;
+      entry.target.dataset.filled = '1';
+      const pct = +entry.target.getAttribute('data-fill');
+      setTimeout(() => { entry.target.style.width = pct + '%'; }, 120);
+    });
+  }, { threshold: 0.4 });
+  document.querySelectorAll('[data-fill]').forEach((el) => fillObserver.observe(el));
+
+  // ── Live refresh sweep (live-systems register) ─────────────────
+  const sweepEl = document.querySelector('.live-sweep');
+  if (sweepEl && !prefersReducedMotion) {
+    setInterval(() => {
+      sweepEl.classList.add('sweep');
+      setTimeout(() => sweepEl.classList.remove('sweep'), 1700);
+    }, 5400);
+  }
+
+  // ── rAF loop: scroll-progress reveals + parallax ───────────────
+  const heroMarqueeEl = document.querySelector('.hero-marquee');
+  const postHeroEl = document.querySelector('.post-hero');
+  let _lastMB = null;
+
+  (function tick() {
+    if (prefersReducedMotion) { requestAnimationFrame(tick); return; }
+    const sY = window.__lenis ? window.__lenis.scroll : window.scrollY;
+    const vh = window.innerHeight;
+    const isDesktop = window.innerWidth > 767;
+
+    // Hero parallax
+    if (heroMarqueeEl) {
+      const pp = animConfig.parallax;
+      if (isDesktop) {
+        const rs = pp.rangeStart / 100 * vh;
+        const re = pp.range / 100 * vh;
+        const p = easeOut3(clamp((sY - rs) / (re - rs), 0, 1));
+        heroMarqueeEl.style.transform = `translateY(${p * -pp.translate}vh)`;
+        document.documentElement.style.setProperty('--parallax-progress', p);
+      } else {
+        heroMarqueeEl.style.transform = '';
+        document.documentElement.style.setProperty('--parallax-progress', 0);
+      }
+    }
+
+    // Post-hero rises faster
+    let postHeroOffsetPx = 0;
+    if (postHeroEl) {
+      const pp2 = animConfig.plansParallax;
+      if (isDesktop) {
+        const rs = pp2.rangeStart / 100 * vh;
+        const re = pp2.range / 100 * vh;
+        const p = easeOut3(clamp((sY - rs) / (re - rs), 0, 1));
+        postHeroOffsetPx = p * -pp2.translate / 100 * vh;
+        postHeroEl.style.transform = `translateY(${p * -pp2.translate}vh)`;
+        const newMB = `${p * -pp2.translate}vh`;
+        if (newMB !== _lastMB) { postHeroEl.style.marginBottom = newMB; _lastMB = newMB; }
+      } else {
+        postHeroEl.style.transform = '';
+        if (_lastMB !== '') { postHeroEl.style.marginBottom = ''; _lastMB = ''; }
+      }
+    }
+
+    // Scroll-progress entrances
+    for (let i = 0; i < animList.length; i++) {
+      const item = animList[i];
+      const { trigger, range, slide } = animConfig.cards;
+      const raw = (sY + vh * trigger - (item.triggerTop + postHeroOffsetPx)) / (vh * range);
+      const p = easeOut3(clamp(raw - item.staggerDelay, 0, 1));
+      item.el.style.opacity = String(p);
+      if (item.el.hasAttribute('data-tile-anim')) {
+        item.el.style.transform = `translateY(${(1 - p) * 28}px) rotateX(${(1 - p) * 8}deg)`;
+      } else {
+        item.el.style.transform = `translateY(${(1 - p) * slide}px)`;
+      }
+    }
+
+    // Display-head clip-path word reveals
+    for (let i = 0; i < headWords.length; i++) {
+      const item = headWords[i];
+      const raw = (sY + vh * 0.85 - (item.triggerTop + postHeroOffsetPx)) / (vh * 0.30);
+      const p = easeOut3(clamp(raw - item.staggerDelay, 0, 1));
+      item.el.style.clipPath = `inset(0 ${(1 - p) * 100}% 0 0)`;
+      item.el.style.transform = `translateY(${(1 - p) * 110}%)`;
+    }
+
+    // [data-split] letter reveals
+    for (let i = 0; i < splitLetters.length; i++) {
+      const item = splitLetters[i];
+      const raw = (sY + vh * 0.85 - (item.triggerTop + postHeroOffsetPx)) / (vh * 0.35);
+      const p = easeOut3(clamp(raw - item.staggerDelay, 0, 1));
+      item.el.style.opacity = String(p);
+      item.el.style.transform = `translateY(${(1 - p) * 60}%)`;
+      item.el.style.filter = `blur(${(1 - p) * 8}px)`;
+    }
+
+    // Footer wordmark wipe-up
+    if (wordmarkEl) {
+      const adjustedTop = wordmarkTop + postHeroOffsetPx;
+      const wP = easeOut3(clamp((sY + vh - adjustedTop) / (vh * animConfig.wordmark.range), 0, 1));
+      wordmarkEl.style.clipPath = `inset(${(1 - wP) * animConfig.wordmark.clip}% 0 0 0)`;
+    }
+
+    requestAnimationFrame(tick);
+  })();
+
+  measure();
+  window.addEventListener('load',   () => requestAnimationFrame(measure), { once: true });
+  window.addEventListener('resize', measure, { passive: true });
+
+  // ── Reduced-motion: force final states ─────────────────────────
+  if (prefersReducedMotion) {
+    document.querySelectorAll('[data-anim], [data-tile-anim], [data-split] span').forEach((el) => {
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+      el.style.filter = 'none';
+      el.style.clipPath = 'none';
+    });
+    document.querySelectorAll('.word').forEach((el) => {
+      el.style.clipPath = 'none';
+      el.style.transform = 'none';
+    });
+    document.querySelectorAll('[data-countup]').forEach((el) => { el.textContent = el.getAttribute('data-countup'); });
+    document.querySelectorAll('[data-flip]').forEach((el) => { el.textContent = el.getAttribute('data-flip'); });
+    document.querySelectorAll('[data-fill]').forEach((el) => { el.style.width = el.getAttribute('data-fill') + '%'; });
+  }
+})();
+</script>
+</body>
+</html>

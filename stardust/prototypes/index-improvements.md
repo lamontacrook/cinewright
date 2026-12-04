@@ -1,0 +1,36 @@
+<!--
+_provenance:
+  writtenBy: stardust:direct
+  writtenAt: 2026-12-04T14:41:50Z
+  readArtifacts:
+    - stardust/current/_brand-extraction.json
+    - stardust/current/_computed-styles.json
+    - stardust/current/brand-review.html
+    - stardust/current/pages/index.json
+    - stardust/current/pages/documentary-launching-pad.json
+    - stardust/current/pages/india-up-close.json
+    - stardust/current/pages/dancing-in-the-streets.json
+    - stardust/current/pages/newsletter.json
+    - stardust/current/assets/screenshots/index.png (thumbnail and crops, read at 480px or less)
+  synthesizedInputs: []
+  stardustVersion: 0.55.0
+-->
+
+# Improvements — index (home), with site-wide scope noted per item
+
+Brief for the brand-faithful redesign of https://cinewright.com/. Descriptive of the gap between the captured site and a competent 2026 execution of the same brand (navy, orange, Montserrat, the logo, the four-photo hero). Not prescriptive of visuals. No audit findings were available (`stardust/audit/` does not exist); items come from the brand-review tensions, the per-page JSON, the computed-style census and the screenshots, which were looked at as thumbnails and crops. Contrast ratios are WCAG 2.x, computed from the captured hex values.
+
+1. **[contrast / dated-pattern]** The home hero is white text over a bright photograph with no scrim, held up only by a text shadow. In the full-page capture the title ("Documentary Travel Workshops", Raleway ~50px) and a 16px arial subcopy sit over a pink sunset and a flagged horizon; the median backdrop luminance behind the title on slide 1 gives white text about 4.6:1, and the 16px subcopy has no margin above the 4.5:1 floor. Slides 2 to 4 were not captured, so their ratios are unknown. The only call to action, "Chat with Us" (an `sms:` link), sits about 300px to the right of the text block it belongs to (title block x 130–630, pill x 930–1270 at 1440 wide), so headline and action read as two unrelated objects. This is the headline-over-photo-plus-floating-pill hero of the 2015 parallax template.
+   *Fix:* keep the four-photo slideshow as the hero and add a slate (#101830) scrim that is at least 0.65 opaque under the text zone (white text stays at or above 5.5:1 even over a pure-white photo), drop the text shadow, set the subcopy at body-lg or larger, and place the single primary action directly under the subcopy with a quiet text link as the secondary.
+
+2. **[contrast / cliché]** The orange is four different oranges and most of its uses fail AA. #f25a28 on white is 3.35:1 (launching-pad sub-heads, the logo's "CINE" excepted as a logo); the same orange as interior footer links on #f2f2f2 is 2.99:1; white labels on the #e15e2f "Chat with Us" fill are 3.59:1 at 15px regular; the link hover amber #dd9933 on white is 2.42:1; #f56d01 and the nav hover #ff4900 are two more near-duplicates (brand-review `T-color-imbalance`: #f25a28 appears in a single context, text). The brand orange #f25a28 is itself never a fill in the capture; the fills are the two neighbouring values.
+   *Fix:* collapse the family to the one captured value #f25a28; use it as a fill with slate (#101830) label text (5.24:1) and as text only on slate or slate-raised (5.24:1 and 4.84:1) or at 24px and above; retire the amber and #ff4900 hovers in favour of an underline and a fill shift; links on white stay #1e73be (4.94:1) and links on slate become white with an orange underline (#1e73be on slate is only 3.56:1).
+
+3. **[hierarchy]** The type has no scale and no consistent family. Heading sizes seen are 70, 50, 49, 41, 25, 23, 20 and 15px with ratios between steps of 1.02 to 1.64 (`T-scale`); headings render in Raleway (home), Roboto (launching-pad), Montserrat (policy page) and Josefin Sans (the Dancing in the Streets title) for the same level. The only `h1` on any captured page is 23px against 15px body, while the home page marks 7 of its 9 headings as `h2`, including the three student names, and 4-to-6-line student testimonials are set centred at 15px in white tiles. Body copy at 15px/27px over 18 text elements is small for the cinematic image sizes it sits beside.
+   *Fix:* one heading family (Montserrat, already the cross-page mode) on one 1.333 ratio scale from 16px to a 104px hero display, 18px body at 1.65 line height, exactly one `h1` per page, quote text left-aligned at body size with the attribution as the heading-weight element.
+
+4. **[ia-clutter / missed-opportunity]** Workshop discovery gives a visitor deciding whether to sign up almost nothing to compare. The "Upcoming 2026 Workshops" carousel holds five cards (4 Week Doc School, Launching Pad, Mexico Introduction, Mexico Advanced Project, Buenos Aires), each a 400×210 crop captioned with its name only at about 15px: no dates, place, length or price. All five cards, and the three testimonial names, link to the same URL (`/calendar/`), eight links to one destination. The detail pages that were captured show the facts the cards omit, and bury them: india-up-close fuses the dates into its first paragraph ("Feb 16th – March 4th, 2018Old ways of life…") and the launching-pad facts ("Max: 8 students", "One Hour Zoom Class per week") are four small centred lines over a banner photo. Freshness is contradictory: the 2026 carousel includes Launching Pad, whose own page is dated "November 8th – December 13th, 2021", and india-up-close still shows "LAST MINUTE PROMOTIONAL PRICE: $6280 USD (SAVE 20%) – FOUR SPOTS LEFT!" against a February 2018 trip.
+   *Fix:* render each workshop as a large photographic card (16:9, at least 560px wide) with the name in display type and a facts line that uses only values the capture holds (for Launching Pad: group size, class format) plus an explicit `data-placeholder` slot where dates or price were not captured; give detail pages a four-cell facts strip directly under the title; add a "past workshop" state that drops price and "spots left" copy. The owner must supply 2026 dates and prices; none are invented here.
+
+5. **[ia-clutter / density]** The site reads as two sites with dead zones between the parts. Home is a navy Elementor landing page with its own header and footer sections (footer white on navy); the four other pages use a white OceanWP template with `header#site-header` and an orange-on-#f2f2f2 footer (2.99:1). Within the pages: on home, a 364px white band (y 718–1081 in the capture) separates the hero from the navy field, and the first photo tiles straddle the seam so their white glow disappears on the white half; on Dancing in the Streets an empty band about 890px tall (y 528–1416) sits between a one-line paragraph and the photograph (a YouTube iframe, "Je Suis Lacan", is in the DOM but painted nothing in the capture); `/newsletter/` renders only the literal text "[newsletter]" and no heading; india-up-close is an 11,485px column with nine policy `h2` headings at 20px and no in-page navigation.
+   *Fix:* one shell for every page type (white header band that carries the logo, four-link nav and Maine Media mark, slate body, one footer); end the hero directly on the slate field so no band shows; give the newsletter page a labelled empty-state panel instead of the raw shortcode (no form fields invented); give long pages a sticky in-page contents rail so the policy list reads as chapters, not a wall.

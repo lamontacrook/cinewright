@@ -1,0 +1,89 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/newsletter.html"
+        ],
+        "createdAt": "2026-12-04T14:26:00.349Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/newsletter.html"
+        ],
+        "createdAt": "2026-12-04T14:26:00.366Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/dancing-in-the-streets.html"
+        ],
+        "createdAt": "2026-12-04T14:26:00.381Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/dancing-in-the-streets.html"
+        ],
+        "createdAt": "2026-12-04T14:26:00.395Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/brand-review.html"
+        ],
+        "createdAt": "2026-12-04T14:36:03.319Z",
+        "reason": "Claude: brand-review.html documents the current site in its own captured colours/fonts (orange #f25a28 pairings, Montserrat) as evidence; not a shipped design"
+      },
+      {
+        "rule": "wide-tracking",
+        "value": "*",
+        "files": [
+          "stardust/current/brand-review.html"
+        ],
+        "createdAt": "2026-12-04T14:36:03.332Z",
+        "reason": "Claude: brand-review.html documents the current site in its own captured colours/fonts (orange #f25a28 pairings, Montserrat) as evidence; not a shipped design"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/brand-review.html"
+        ],
+        "createdAt": "2026-12-04T14:36:03.345Z",
+        "reason": "Claude: brand-review.html documents the current site in its own captured colours/fonts (orange #f25a28 pairings, Montserrat) as evidence; not a shipped design"
+      },
+      {
+        "rule": "overused-font",
+        "value": "montserrat",
+        "files": [
+          "stardust/prototypes/index-cinematic.html"
+        ],
+        "createdAt": "2026-12-04T14:57:01.012Z",
+        "reason": "Claude: Mode A brand-faithful pins the captured Cinewright heading family (Montserrat); user asked to keep the brand identity, bolder type via scale/weight not new fonts"
+      },
+      {
+        "rule": "overused-font",
+        "value": "montserrat",
+        "files": [
+          "stardust/prototypes/index-proposed.html"
+        ],
+        "createdAt": "2026-12-04T14:57:01.032Z",
+        "reason": "Claude: Mode A brand-faithful pins the captured Cinewright heading family (Montserrat); user asked to keep the brand identity, bolder type via scale/weight not new fonts"
+      }
+    ]
+  }
+}

@@ -1,0 +1,287 @@
+{
+  "_provenance": {
+    "writtenBy": "stardust:direct",
+    "writtenAt": "2026-12-04T14:44:40Z",
+    "readArtifacts": [
+      "stardust/state.json",
+      "stardust/current/_brand-extraction.json",
+      "stardust/current/_computed-styles.json",
+      "stardust/current/brand-review.html",
+      "stardust/current/design/tokens/tokens.json",
+      "stardust/current/pages/index.json",
+      "stardust/current/pages/documentary-launching-pad.json",
+      "stardust/current/pages/india-up-close.json",
+      "stardust/current/pages/dancing-in-the-streets.json",
+      "stardust/current/pages/newsletter.json"
+    ],
+    "synthesizedInputs": [],
+    "stardustVersion": "0.55.0"
+  },
+  "phrase": "More expressive and cinematic. Primary audience: new visitors deciding whether to sign up for a documentary travel workshop. Keep the Cinewright brand identity (logo, navy and orange), push toward bolder type, imagery and motion.",
+  "mode": "A",
+  "signal": "signal-strong",
+  "iaFidelity": "reimagined",
+  "variants": 1,
+  "divergence": {
+    "toolkit_version": "v1.0 (stardust v2)",
+    "mode": {
+      "resolved": "A (brand-faithful)",
+      "reason": "captured signal is signal-strong (8 palette colours, Montserrat and Lucida Sans Unicode named); no rebrand phrase, no --rebrand",
+      "pin_conflict": "none: the phrase asks to keep logo, navy and orange and to push type, imagery and motion, so failure mode (c) does not fire"
+    },
+    "seed": {
+      "input": "Cinewright|2026-12-04",
+      "md5": "16075ac6e96d0a2f749b91f35ea6a1b5",
+      "rolled": {
+        "decade": "1950s",
+        "craft": "Cross-stitch sampler",
+        "register": "Broadcast captioning",
+        "ground_family": "cream"
+      },
+      "decade": "2025-now",
+      "craft": "Photogram",
+      "register": "Broadcast captioning",
+      "ground_family": "stark-white / slate (brand-native)",
+      "picked_by": "deterministic roll, then designer overrides",
+      "overrides": [
+        {
+          "dimension": "decade",
+          "from": "1950s",
+          "to": "2025-now",
+          "reason": "the phrase asks for cinematic and the improvements list is written against a competent 2026 execution; a 1950s period idiom would age the brand it is meant to keep"
+        },
+        {
+          "dimension": "craft",
+          "from": "Cross-stitch sampler",
+          "to": "Photogram",
+          "reason": "a stitched-sampler idiom has no tie to a documentary photography workshop; photogram (light and shadow printed by exposure) gives tonal vignette and scrim falloff and rules out grain or texture overlays"
+        },
+        {
+          "dimension": "ground_family",
+          "from": "cream",
+          "to": "brand-native (slate #101830 with white header band)",
+          "override": "brand-faithful",
+          "reason": "Mode C: the captured home ground is navy and the other pages white; the brand ground wins and the roll is not used for an alt-section surface"
+        }
+      ],
+      "retained": [
+        {
+          "dimension": "register",
+          "value": "Broadcast captioning",
+          "use": "lower-third attribution for quotes and video, and facts-strip labelling; both already appear in the captured video tiles"
+        }
+      ]
+    },
+    "ground_family_override": "brand-faithful",
+    "font_deck": {
+      "name": "brand-inherited",
+      "picked_by": "user-constraint",
+      "families": {
+        "heading": "Montserrat",
+        "body": "\"Lucida Sans Unicode\", \"Lucida Grande\", sans-serif"
+      },
+      "retired_captured_families": [
+        "Raleway",
+        "Roboto",
+        "Josefin Sans",
+        "Calibri",
+        "arial"
+      ],
+      "note": "bolder type is a larger scale, heavier weight (800 and 600, both captured) and higher contrast within the captured families; no new family"
+    },
+    "palette_source": {
+      "source": "inherited from _brand-extraction.json",
+      "picked_by": "user-constraint",
+      "roles_renamed": {
+        "#101830": "slate",
+        "#1f1d3a": "slate-raised",
+        "#f25a28": "safelight",
+        "#ffffff": "leader",
+        "#f2f2f2": "proof",
+        "#4a4a4a": "script",
+        "#333333": "script-bold",
+        "#1e73be": "cue-blue"
+      },
+      "collapsed": [
+        "#e15e2f -> #f25a28",
+        "#f56d01 -> #f25a28",
+        "#ff4900 (nav hover) -> underline and fill shift",
+        "#dd9933 (link hover) -> underline"
+      ],
+      "dropped_unused": [
+        "#000000 (ink)"
+      ],
+      "new_colours": "none (scrims and shadows are alpha values of captured slate, white and black)"
+    },
+    "type_scale": {
+      "ratio": 1.333,
+      "base_px": 18,
+      "steps_px": [
+        16,
+        18,
+        24,
+        32,
+        43,
+        57,
+        76,
+        104
+      ],
+      "note": "above the committed default of 1.25 on purpose: the user asked for bolder type; hero display is fluid clamp(48px, 8vw, 104px)"
+    },
+    "density": {
+      "tier": "balanced",
+      "source": "default (phrase did not move it)",
+      "section_padding_px": {
+        "desktop": 64,
+        "tablet": 48,
+        "mobile": 32
+      },
+      "hard_floor": "multi-section brand page (home has more than 5 sections): desktop padding bounded to 40-64px, 64 chosen"
+    },
+    "container": {
+      "max_width_px": 1200,
+      "captured": "Elementor boxed 1140",
+      "prose_px": 720,
+      "captured_prose": "700"
+    },
+    "anti_toolbox_count": 2,
+    "anti_toolbox_hits": [
+      {
+        "move": "Stat-callout bar",
+        "justification": "the capture already carries a three-counter row (\"Tom's workshops since 2002\": +30 Workshop, +200 Students, +6 Countries); it is the brand's own proof of 24 years of teaching, kept with captured figures only and mixed-case labels rather than all-caps"
+      },
+      {
+        "move": "Palette family: dark-mode editorial (dark ground, light text, one saturated accent)",
+        "justification": "inherited, not chosen: the captured home field is #101830 over 4.3M px with orange as the only warm colour, and Mode A pins the palette; text is white and grey, not cream, and the header and paper sections stay white"
+      }
+    ],
+    "near_hits_audited": [
+      {
+        "move": "Generic-2026-SaaS silhouette",
+        "result": "not a hit: oversized sans hero is the only one of the four composite parts; one primary action plus a text link (no solid-plus-outlined pair), no sticky nav, no serial footer"
+      },
+      {
+        "move": "Hero text on photographic background without contrast scrim",
+        "result": "not a hit in the target: slate scrim at least 0.65 under the text zone (5.49:1 over pure white); the captured hero was the hit and is improvement 1"
+      },
+      {
+        "move": "Cream-family ground",
+        "result": "not a hit: grounds are #101830 and #ffffff; #f2f2f2 has R-B = 0"
+      },
+      {
+        "move": "UPPERCASE condensed sans display",
+        "result": "not a hit: mixed-case Montserrat 800"
+      }
+    ],
+    "off_toolbox_moves": [
+      {
+        "move": "Frame-ratio system",
+        "description": "every photograph lives in a named film frame (2.39:1 hero and gallery bands, 16:9 cards, 4:5 portraits) cropped from the captured photographs",
+        "brand_reason": "the business teaches framing and shooting, so the page demonstrates it; a non-film brand would have no reason to name its crops"
+      },
+      {
+        "move": "Lower-third attribution on written quotes",
+        "description": "name, role and cohort set bottom-left in the quote as a broadcast lower-third",
+        "brand_reason": "the captured Vimeo tiles already carry on-screen name, role and cohort captions (\"Seth Young / Student / Cinewright Argentina\"); written quotes take the same device so text and video proof read as one system"
+      }
+    ],
+    "audit_adjustments": [
+      {
+        "from": "candidate",
+        "to": "removed",
+        "move": "SVG grain / noise overlay on photographs",
+        "reason": "toolbox motif; cinema-by-reflex, and a photogram craft reading argues for clean tonal falloff"
+      },
+      {
+        "from": "candidate",
+        "to": "removed",
+        "move": "Letterboxed black bars as hero ornament",
+        "reason": "would be a dressed-up default; the frame-ratio crop gives the cinematic proportion without bars"
+      },
+      {
+        "from": "candidate",
+        "to": "removed",
+        "move": "Sticky top navigation",
+        "reason": "the header stays static; a sticky contents rail is used only on long pages"
+      },
+      {
+        "from": "candidate",
+        "to": "removed",
+        "move": "Marquee / ticker band",
+        "reason": "arrival register does not use it and the brand has no scrolling-text content"
+      }
+    ],
+    "references_used": [],
+    "references_note": "Mode A: no reference research run; the brand surface supplies the anchors",
+    "brand_faithful_inversions": [
+      {
+        "inversion": "pure-white retention",
+        "line": "#ffffff retained as the header band, paper-section ground and headline colour (existing brand decision; the logo is orange and black on transparent and needs a light ground). The no-pure-black-or-white rule is inverted per brand-faithful direction."
+      },
+      {
+        "inversion": "hex format retention",
+        "line": "Colour tokens stay in hex (matches the captured surface and the DESIGN.md Stitch front matter). OKLCH applies to new authoring; this is inheritance."
+      },
+      {
+        "inversion": "saturated color retention",
+        "line": "Saturated #f25a28 (safelight) retained as the one action colour (existing brand uses it as the canonical voice). The reflex toward tinted-neutral primaries is inverted per brand-faithful direction."
+      },
+      {
+        "inversion": "sharp corner retention (photography frames)",
+        "line": "2px corners retained on photographs, cards and frames because the capture shows every photo tile, banner and callout square; buttons keep the captured 23px pill. Note: the literal applies-when (motifs.borderRadius.primary at or under 2px) is not met because the captured mode is 19px on four countdown tiles of one page; the retention is invoked on the photography, which the capture shows square."
+      },
+      {
+        "inversion": "reserved color",
+        "line": "#1e73be (cue-blue) retained as a reserved colour for links on paper surfaces only (14 captured link uses, one semantic role). The reflex to spread it as a second accent, or to reject it as a third hue, is inverted; on slate it fails contrast (3.56:1) and is not used."
+      }
+    ]
+  },
+  "iaPriorities": [
+    {
+      "signal": "primary-conversion-route",
+      "trigger_note": "no listed trigger verb fires (buy, donate, apply); recorded because the page has a single conversion path",
+      "evidence": "pages/index.json ctas: \"Chat with Us\" (sms:++12022463321) in the hero and again in the call-to-action band; nav \"Inquiries\" -> /contact/; nav \"Calendar\" -> /calendar/. No enrolment form or \"Enrol\" verb captured.",
+      "preserveAs": "first-viewport",
+      "verbs": [
+        "Chat with Us",
+        "Inquiries",
+        "Calendar"
+      ],
+      "verb_rule": "reuse verbatim; do not introduce Enrol or Register",
+      "scope": "site-wide",
+      "mutability": "movable"
+    },
+    {
+      "signal": "workshop-routing",
+      "trigger_note": "near the audience-routing and commercial-conversion triggers: five program cards before the proof section",
+      "evidence": "pages/index.json: \"Upcoming 2026 Workshops\" carousel with 4 Week Doc School, Launching Pad, Mexico Introduction, Mexico Advanced Project, Buenos Aires, all linking to /calendar/",
+      "preserveAs": "before-testimonials",
+      "scope": "home",
+      "mutability": "movable"
+    },
+    {
+      "signal": "signature-hero-photo-sequence",
+      "trigger_note": "intent-dimensions 8b signature preservation (background slideshow, not a video); exempt from the surprise budget and from ia-fidelity",
+      "evidence": "_brand-extraction.json voice.heroImage.slides: slider01-1-1.jpg, slider0202.jpg, kevin-beck-QcymFCzRYLI-unsplash-scaled.jpg, Taxi-wobilisque-scaled.jpg; heroMedium null",
+      "preserveAs": "first-viewport",
+      "requirements": [
+        "four photographs reused from the captured URLs at the hero position",
+        "crossfade sequence kept, not flattened to a still",
+        "static first-photograph fallback under prefers-reduced-motion",
+        "slate scrim under the text zone"
+      ],
+      "scope": "home",
+      "mutability": "locked"
+    }
+  ],
+  "motion": {
+    "register": "arrival",
+    "registerRationale": "user-phrase: \"push toward bolder type, imagery and motion\" (with \"cinematic\"). PRODUCT.md Brand Personality tags place-led, first-person, aspirational match no row cleanly, so the heuristic default arrival applies; tie-break against editorial, whose refuses clause bans the count-ups the captured stat row uses; arrival refuses only padding above 96px (we use 64px) and decorative motion on search surfaces (none exist).",
+    "source": "user-phrase",
+    "scope": "hero photograph sequence, hero text entrance, gallery and card reveals, one-time stat count-up; nothing else moves",
+    "reduced_motion": "required: under prefers-reduced-motion: reduce the hero shows its first photograph without advancing or push-in, parallax and entrance transforms are off (content visible immediately), counters show final values",
+    "tokens": "design/tokens/tokens.json#motion (arrival defaults copied verbatim; --crossfade-duration 1400ms and --slide-hold 6000ms added for the hero sequence)",
+    "applied_at": "prototype --cinematic; direct only selects"
+  },
+  "capOverrides": []
+}

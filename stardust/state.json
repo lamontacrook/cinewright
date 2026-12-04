@@ -1,0 +1,146 @@
+{
+  "_provenance": {
+    "writtenBy": "stardust:direct",
+    "writtenAt": "2026-12-04T14:45:25Z",
+    "stardustVersion": "0.55.0"
+  },
+  "site": {
+    "originUrl": "https://cinewright.com",
+    "deployUrl": null,
+    "extractedAt": "2026-12-04T14:34:59.389Z",
+    "pageCap": 5,
+    "totalDiscovered": null,
+    "crawled": 5
+  },
+  "direction": {
+    "resolvedAt": "2026-12-04T14:45:00Z",
+    "phrase": "More expressive and cinematic. Primary audience: new visitors deciding whether to sign up for a documentary travel workshop. Keep the Cinewright brand identity (logo, navy and orange), push toward bolder type, imagery and motion.",
+    "directionFile": "stardust/direction.md",
+    "iaFidelity": "reimagined"
+  },
+  "flow": "redesign",
+  "flowChosenAt": "2026-12-04T14:34:59.389Z",
+  "flowSource": "user-phrase",
+  "pages": [
+    {
+      "slug": "dancing-in-the-streets",
+      "url": "https://cinewright.com/dancing-in-the-streets/",
+      "title": "Dancing in the Streets - Cinewright",
+      "type": "content",
+      "status": "directed",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-04T14:34:59.389Z"
+        },
+        {
+          "status": "directed",
+          "at": "2026-12-04T14:45:25Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/dancing-in-the-streets.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "documentary-launching-pad",
+      "url": "https://cinewright.com/documentary-launching-pad/",
+      "title": "Documentary Launching Pad - Cinewright",
+      "type": "content",
+      "status": "directed",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-04T14:34:59.389Z"
+        },
+        {
+          "status": "directed",
+          "at": "2026-12-04T14:45:25Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/documentary-launching-pad.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "index",
+      "url": "https://cinewright.com/",
+      "title": "Workshop - Cinewright",
+      "type": "landing",
+      "status": "prototyped",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-04T14:34:59.389Z"
+        },
+        {
+          "status": "directed",
+          "at": "2026-12-04T14:45:25Z"
+        },
+        {
+          "status": "prototyped",
+          "at": "2026-12-04T15:10:23Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/index.json",
+      "prototypePath": "stardust/prototypes/index-proposed.html",
+      "migratedPath": null,
+      "cinematicPath": "stardust/prototypes/index-cinematic.html",
+      "againstDirection": {
+        "phrase": "More expressive and cinematic. Primary audience: new visitors deciding whether to sign up for a documentary travel workshop. Keep the Cinewright brand identity (logo, navy and orange), push toward bolder type, imagery and motion.",
+        "resolvedAt": "2026-12-04T14:45:00Z"
+      },
+      "approved": false
+    },
+    {
+      "slug": "india-up-close",
+      "url": "https://cinewright.com/india-up-close/",
+      "title": "India Up Close - Cinewright",
+      "type": "content",
+      "status": "directed",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-04T14:34:59.389Z"
+        },
+        {
+          "status": "directed",
+          "at": "2026-12-04T14:45:25Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/india-up-close.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "newsletter",
+      "url": "https://cinewright.com/newsletter/",
+      "title": "Newsletter - Cinewright",
+      "type": "content",
+      "status": "directed",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-04T14:34:59.389Z"
+        },
+        {
+          "status": "directed",
+          "at": "2026-12-04T14:45:25Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/newsletter.json",
+      "prototypePath": null,
+      "migratedPath": null
+    }
+  ]
+}

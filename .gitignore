@@ -1,0 +1,8 @@
+node_modules/
+
+# >>> stardust
+.env
+.env.*
+# <<< stardust
+
+.DS_Store

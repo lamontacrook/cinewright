@@ -1,0 +1,69 @@
+{
+  "discovery": {
+    "fetchTechnique": "chrome",
+    "count": 5,
+    "selection": "discovered",
+    "max": 5,
+    "concurrency": 4
+  },
+  "consent": {
+    "method": "auto"
+  },
+  "favicon": {
+    "url": "https://cinewright.com/wp-content/uploads/2020/08/cropped-Cinewright-logo-cropped-32x32.jpg",
+    "file": "assets/favicon.jpg"
+  },
+  "crawl": {
+    "failures": [],
+    "degraded": [],
+    "pageTimeoutMs": 60000
+  },
+  "captureGaps": {
+    "roots": [],
+    "detail": "uncaptured first-level targets: none (no locale root captured)"
+  },
+  "runs": [
+    {
+      "at": "2026-12-04T14:23:40.094Z",
+      "discovery": {
+        "fetchTechnique": "chrome",
+        "count": 5,
+        "selection": "discovered",
+        "max": 5,
+        "concurrency": 4
+      },
+      "crawl": {
+        "failures": [],
+        "degraded": [],
+        "pageTimeoutMs": 60000
+      }
+    }
+  ],
+  "visionCheck": [
+    {
+      "slug": "index",
+      "verdict": "ok",
+      "notes": "Hero (Documentary Travel Workshops), Maine Media Workshops + College co-brand, navy/orange palette, workshop grid, testimonials match record."
+    },
+    {
+      "slug": "dancing-in-the-streets",
+      "verdict": "ok",
+      "notes": "Short workshop page; 2 images, 1 heading matches."
+    },
+    {
+      "slug": "documentary-launching-pad",
+      "verdict": "ok",
+      "notes": "Text-heavy program page; matches record."
+    },
+    {
+      "slug": "india-up-close",
+      "verdict": "ok",
+      "notes": "Long policy/itinerary page; thumbnail covers 60% of page; record matches."
+    },
+    {
+      "slug": "newsletter",
+      "verdict": "ok",
+      "notes": "Screenshot shows an unrendered [newsletter] shortcode on the live site; record faithfully reflects a near-empty page. Source defect, not a capture failure."
+    }
+  ]
+}

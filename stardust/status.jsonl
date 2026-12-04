@@ -1,0 +1,26 @@
+{"ts":"2026-12-04T14:22:59Z","skill":"stardust:extract","phase":"discovery","event":"start","detail":"cinewright.com cap 5"}
+{"ts":"2026-12-04T14:23:43Z","skill":"stardust:extract","phase":"discovery","event":"end"}
+{"ts":"2026-12-04T14:23:59Z","skill":"stardust:extract","phase":"vision-verification","event":"end"}
+{"ts":"2026-12-04T14:24:02Z","skill":"stardust:extract","phase":"brand-surface-extraction","event":"start"}
+{"ts":"2026-12-04T14:31:01Z","skill":"stardust:extract","phase":"brand-surface-extraction","event":"end","detail":"5 pages, 8 palette colors","artifact":"stardust/current/_brand-extraction.json"}
+{"ts":"2026-12-04T14:31:04Z","skill":"stardust:extract","phase":"seed","event":"start"}
+{"ts":"2026-12-04T14:32:03Z","skill":"stardust:extract","phase":"seed","event":"end","detail":"validate exit 0","artifact":"stardust/current/design/"}
+{"ts":"2026-12-04T14:32:03Z","skill":"stardust:extract","phase":"brand-review","event":"start"}
+{"ts":"2026-12-04T14:34:38Z","skill":"stardust:extract","phase":"brand-review","event":"end","detail":"3 detector tensions + 3 added; screenshot ok","artifact":"stardust/current/brand-review.html"}
+{"ts":"2026-12-04T14:34:59Z","skill":"stardust:extract","phase":"state-and-report","event":"end"}
+{"ts":"2026-12-04T14:41:13Z","skill":"stardust:direct","phase":"divergence","event":"start","detail":"phase 2 divergence inputs (mode A, brand-faithful)"}
+{"ts":"2026-12-04T14:41:30Z","skill":"stardust:direct","phase":"divergence","event":"end","detail":"mode A pinned; seed rolled 1950s x Cross-stitch sampler x Broadcast captioning x cream, decade/craft overridden, ground overridden brand-faithful"}
+{"ts":"2026-12-04T14:41:30Z","skill":"stardust:direct","phase":"improvements","event":"start","detail":"phase 2.5 improvements list"}
+{"ts":"2026-12-04T14:41:57Z","skill":"stardust:direct","phase":"improvements","event":"end","detail":"5 items meeting the specificity bar","artifact":"stardust/prototypes/index-improvements.md"}
+{"ts":"2026-12-04T14:41:57Z","skill":"stardust:direct","phase":"product","event":"start","detail":"phase 3 PRODUCT.md"}
+{"ts":"2026-12-04T14:42:57Z","skill":"stardust:direct","phase":"product","event":"end","detail":"PRODUCT.md resolved","artifact":"design/PRODUCT.md"}
+{"ts":"2026-12-04T14:42:57Z","skill":"stardust:direct","phase":"design","event":"start","detail":"phase 4 design context authoring"}
+{"ts":"2026-12-04T14:44:40Z","skill":"stardust:direct","phase":"design","event":"end","detail":"design/ authored; validate exit 0; sidecar written","artifact":"design/"}
+{"ts":"2026-12-04T14:44:42Z","skill":"stardust:direct","phase":"direction","event":"start","detail":"phase 5 direction.md and state"}
+{"ts":"2026-12-04T14:45:37Z","skill":"stardust:direct","phase":"direction","event":"end","detail":"direction.md, direction.json written; 5 pages extracted->directed","artifact":"stardust/direction.md"}
+{"ts":"2026-12-04T14:47:32Z","skill":"stardust:prototype","phase":"plan","event":"start","detail":"Phase 1 shape brief for index"}
+{"ts":"2026-12-04T14:47:32Z","skill":"stardust:prototype","phase":"plan","event":"start","detail":"Phase 1 shape brief for index"}
+{"ts":"2026-12-04T14:51:06Z","skill":"stardust:prototype","phase":"plan","event":"end","detail":"index-shape.md written","artifact":"stardust/prototypes/index-shape.md"}
+{"ts":"2026-12-04T14:51:07Z","skill":"stardust:prototype","phase":"render","event":"start","detail":"Phase 2 render index-proposed.html via impeccable craft"}
+{"ts":"2026-12-04T15:10:23Z","skill":"stardust:prototype","phase":"render","event":"end"}
+{"ts":"2026-12-04T15:10:23Z","skill":"stardust:prototype","phase":"quality-gates","event":"end"}

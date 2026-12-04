@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T14:43:48.591Z",
+  "title": "Cinewright",
+  "generatedFrom": "design/tokens (design-tokens.mjs sidecar)",
+  "extensions": {
+    "colorMeta": {
+      "slate": {
+        "role": "surface-dark",
+        "displayName": "Slate: the deep navy ground of the whole site, the home field the capture already carries"
+      },
+      "slate-raised": {
+        "role": "surface-dark-2",
+        "displayName": "Slate raised: night violet for cards, countdown and stat tiles sitting on slate"
+      },
+      "safelight": {
+        "role": "primary",
+        "displayName": "Safelight: Cinewright orange, the single warm light in the frame; fills with slate text, text on slate"
+      },
+      "leader": {
+        "role": "background",
+        "displayName": "Leader: white for the header band, paper sections and headlines on slate"
+      },
+      "proof": {
+        "role": "text-on-dark",
+        "displayName": "Proof grey: the captured footer grey, now the body copy colour on slate"
+      },
+      "script": {
+        "role": "text-primary",
+        "displayName": "Script grey: body copy on paper (white) surfaces"
+      },
+      "script-bold": {
+        "role": "heading",
+        "displayName": "Script bold: headings on paper surfaces"
+      },
+      "cue-blue": {
+        "role": "link",
+        "displayName": "Cue blue: the captured link blue, reserved for links on paper surfaces"
+      },
+      "bg": {},
+      "fg": {},
+      "accent": {}
+    },
+    "typographyMeta": {
+      "display": {
+        "purpose": "Hero display: one per site, first viewport only"
+      },
+      "h1": {
+        "purpose": "Page title"
+      },
+      "h2": {
+        "purpose": "Section title"
+      },
+      "h3": {
+        "purpose": "Card and subsection title"
+      },
+      "h4": {
+        "purpose": "Lower-third name and strip title"
+      },
+      "h5": {
+        "purpose": "Small title and quote attribution"
+      },
+      "body": {
+        "purpose": "Body copy"
+      },
+      "body-sm": {
+        "purpose": "Captions, fine print, footer"
+      },
+      "label": {
+        "purpose": "Buttons, nav, countdown units"
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-frame",
+        "value": "0 0 0 1px rgba(255, 255, 255, 0.14)"
+      },
+      {
+        "name": "shadow-lift",
+        "value": "0 24px 48px -16px rgba(0, 0, 0, 0.55)"
+      },
+      {
+        "name": "shadow-pill-glow",
+        "value": "0 2px 12px 0 rgba(255, 255, 255, 0.45)"
+      }
+    ],
+    "motion": [
+      {
+        "name": "motion-ease-out-cubic",
+        "value": "cubic-bezier(0.25, 0.46, 0.45, 0.94)"
+      },
+      {
+        "name": "motion-ease-out-quart",
+        "value": "cubic-bezier(0.42, 0, 0, 1)"
+      },
+      {
+        "name": "motion-ease-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)"
+      },
+      {
+        "name": "motion-enter-duration",
+        "value": "700ms"
+      },
+      {
+        "name": "motion-enter-stagger",
+        "value": "90ms"
+      },
+      {
+        "name": "motion-crossfade-duration",
+        "value": "1400ms"
+      },
+      {
+        "name": "motion-slide-hold",
+        "value": "6000ms"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "1024px"
+      },
+      {
+        "name": "mobile",
+        "value": "640px"
+      }
+    ]
+  }
+}

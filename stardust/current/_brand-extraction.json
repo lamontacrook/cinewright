@@ -1,0 +1,815 @@
+{
+  "_provenance": {
+    "writtenBy": "stardust:extract",
+    "writtenAt": "2026-12-04T14:30:01.953Z",
+    "readArtifacts": [
+      "stardust/current/pages/index.json",
+      "stardust/current/pages/dancing-in-the-streets.json",
+      "stardust/current/pages/documentary-launching-pad.json",
+      "stardust/current/pages/india-up-close.json",
+      "stardust/current/pages/newsletter.json",
+      "stardust/current/pages/index.html",
+      "stardust/current/pages/dancing-in-the-streets.html",
+      "stardust/current/pages/documentary-launching-pad.html",
+      "stardust/current/pages/india-up-close.html",
+      "stardust/current/pages/newsletter.html",
+      "stardust/current/_computed-styles.json",
+      "stardust/current/_crawl-log.json",
+      "https://cinewright.com/"
+    ],
+    "synthesizedInputs": [],
+    "stardustVersion": "0.55.0",
+    "notes": [
+      "Phase 3 run on 5 captured pages of https://cinewright.com/ (cap 5): /, /dancing-in-the-streets/, /documentary-launching-pad/, /india-up-close/, /newsletter/. Page slugs: index, dancing-in-the-streets, documentary-launching-pad, india-up-close, newsletter.",
+      "Page records are the lean crawl shape (headings[].tag/text, body[], ctas[], media.imgs/cssBackgrounds, customProps); they carry no per-heading computed style, landmarks or components. All computed style (palette, type, radii, shadows, gradients, hover, icon font) comes from _computed-styles.json aggregate; structure and copy from the page JSONs and .html sidecars.",
+      "Source defect: /newsletter/ renders an unrendered \"[newsletter]\" shortcode (og:description and body are literally \"[newsletter]\"; no headings, 1 image). It is a near-empty page, not a capture failure (visionCheck verdict ok).",
+      "Sample bias: india-up-close is a long policy/itinerary page (11485px tall, 9 numbered policy h2s, 17932 chars of main text). It contributes 10 of the 21 census heading elements and all Montserrat headings, which is why the cross-page heading family is Montserrat.",
+      "Home vs cross-page divergence (type): home headings are Raleway (49-50px, weights 600-800; 7 of 9 home headings) with Roboto body text; the cross-page mode named by the census is Montserrat (10 headings, 9 from the policy page) with Lucida Sans Unicode body (OceanWP default, 13 text elements). Cross-page value is used per brand-surface.md; Raleway, Roboto, Josefin Sans, Calibri and arial are kept in type.secondaryFamilies. Five families plus a Montserrat/Josefin Google Fonts pair are in play across 5 pages.",
+      "Home vs cross-page divergence (heading sizes): census per-level score picks h2 = 70px/600 (Josefin Sans page title on the single post page dancing-in-the-streets, score 105, count 1) over Raleway 49px/600 on home (score ~104, count 2) and Montserrat 20px/600 (9 policy h2s, score 90). h1 = 23px (the only h1, india-up-close). h3 = 49px (home \"Testimonials from our students\"). Scores are close; levels are weakly supported.",
+      "Home vs cross-page divergence (radius): the census mode is 19px (4 home countdown tiles). 50% (9 elements) is treated as the pill value. No radius is used on more than one page except 2px (#scroll-top) and 50%.",
+      "Palette: no value clusters at dE<5 (CIE76; nearest pair #1f1d3a/#101830 = 6.0, #f25a28/#e15e2f = 9.9). Kept top 8 by weight, with #101830 kept over #f2f2f2 because it covers 4.33M px of background area on home. Dropped: #f2f2f2 (interior #footer-bottom, weight 4), #f56d01 (4), #e15e2f (orange button fill, 1; recorded in componentStyle), #c8c8c8 (1), #32595b (1, launching-pad banner background). Semi-transparent colours not entered as palette roles: rgba(0,0,0,0.4) #scroll-top, rgba(224,100,52,0.44) tile captions, rgba(236,55,55,0.11) list band, rgba(255,167,141,0.42) callout. No fully transparent values were present. Palette occurrences are the census weight (element count), not pixel area; bgAreaPx is given where measured.",
+      "Orange note: #f25a28 appears as text only in the aggregate (17 text, 1 heading); the orange fills (#e15e2f buttons, #f56d01 small chips) are separate, nearby values.",
+      "Spacing, containerMaxWidth, gridGap, baseUnit: not measured (census padding 0px on landmarks; cap probe skipped), so spacing.scale is [] and the other fields null.",
+      "Cap probe (replica/cap-probe.mjs, stardust/replica/sizing.json) intentionally skipped: it is replica-only and not needed for a redesign.",
+      "Fonts: @font-face rules are in external stylesheets (not in the .html sidecars) and no font files were captured, so type.files is []. Google Fonts and Elementor-local font CSS links are cited in type.loadStrategyNote.",
+      "Hero: home hero is a background slideshow of 4 still photos (first slide slider01-1-1.jpg, rect 0,182 1440x900); the hero image was not downloaded (localPath null). heroMedium is null (no video/canvas/lottie). Three Vimeo embeds sit in the testimonials grid (iframes at y 2752-3714); they are not the hero.",
+      "Site tagline: og:description and metaDescription of / are a dump of nav text (\"Menu Home Calendar Inquiries Productions ...\"), so site.tagline uses the hero subcopy line instead. Page <title> of / is \"Workshop - Cinewright\"; \"Home\" in the nav links to /workshop/.",
+      "Page templates differ: / is an Elementor full-width landing page with no header#site-header or footer#footer landmark; the other four use the OceanWP theme template (header#site-header, main#main, footer#footer). Header and footer system components therefore carry per-page variants in their notes.",
+      "voiceTable: ctaFrequency and headingFrequency are empty. No CTA label matches the closed list (nav and card labels only) and no heading text repeats on 3 or more pages. headingsUppercasePercent is 5 (1 of 22).",
+      "crossPromo: not detected.",
+      "embedDominance: not recorded in the lean page records; no page was marked embed-dominated. Vimeo and YouTube iframes appear on home and dancing-in-the-streets as supporting content.",
+      "System components: 5 pages crawled (>=3), detection ran on landmark fingerprints from the .html sidecars. Shared CSS backgrounds across pages: none (only the logo <img> repeats on all 5; Logo-Header-The-college-of-Wooster.jpg repeats on 2 pages as an <img>).",
+      "Design tokens: home declares 55 custom properties: WordPress/Gutenberg defaults (--wp-admin-theme-color #007cba, --wp--preset--color--vivid-cyan-blue #0693e3 and the rest of the preset set) plus plugin variables (--swiper-theme-color #007aff, --swiper-navigation-size 44px, --fa-*, --page-title-display). None defines a Cinewright brand colour or font, so the site has no brand token layer."
+    ]
+  },
+  "site": {
+    "name": "Cinewright",
+    "tagline": "Become a Cinewright! Learn to shoot, edit and tell a story in an exotic location or on-line with MAINE MEDIA WORKSHOPS +College",
+    "originUrl": "https://cinewright.com"
+  },
+  "origins": [
+    {
+      "origin": "https://cinewright.com",
+      "role": "primary",
+      "pagesCaptured": 5,
+      "contributedSignals": []
+    }
+  ],
+  "logo": {
+    "source": "img",
+    "sourceSelector": "section:nth-of-type(1) > div > div:nth-of-type(2) > div > div > div > a > img (https://cinewright.com/wp-content/uploads/2022/03/Cinewright-logo-practice-1024x515.png)",
+    "localPath": "stardust/current/assets/logo.png",
+    "format": "png",
+    "intrinsicWidth": 1024,
+    "intrinsicHeight": 515,
+    "synthesized": false,
+    "synthesizedBasis": null,
+    "renderedSize": {
+      "width": 259,
+      "height": 130
+    },
+    "alt": "",
+    "favicon": {
+      "localPath": "stardust/current/assets/favicon.jpg",
+      "sourceUrl": "https://cinewright.com/wp-content/uploads/2020/08/cropped-Cinewright-logo-cropped-32x32.jpg"
+    }
+  },
+  "palette": [
+    {
+      "role": "background",
+      "value": "#ffffff",
+      "occurrences": 100,
+      "sourceSelectors": [
+        "div > section:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > div > div:nth-of-type(1) > div > h2",
+        "body",
+        "div > section:nth-of-type(1) > div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > h2"
+      ],
+      "sources": [
+        "index",
+        "documentary-launching-pad",
+        "india-up-close"
+      ],
+      "usedAs": [
+        "text",
+        "background",
+        "border"
+      ],
+      "bgAreaPx": 31980157
+    },
+    {
+      "role": "text-primary",
+      "value": "#4a4a4a",
+      "occurrences": 61,
+      "sourceSelectors": [
+        "#content > article > div > p:nth-of-type(1)",
+        "#content > article > div:nth-of-type(1) > p",
+        "#content > article > div > p"
+      ],
+      "sources": [
+        "india-up-close",
+        "dancing-in-the-streets",
+        "newsletter"
+      ],
+      "usedAs": [
+        "text"
+      ]
+    },
+    {
+      "role": "heading",
+      "value": "#333333",
+      "occurrences": 27,
+      "sourceSelectors": [
+        "#content > article > div > h1",
+        "div > section:nth-of-type(6) > div:nth-of-type(2) > div > div > div > div > h3",
+        "header > h2"
+      ],
+      "sources": [
+        "india-up-close",
+        "index",
+        "dancing-in-the-streets"
+      ],
+      "usedAs": [
+        "text"
+      ]
+    },
+    {
+      "role": "ink",
+      "value": "#000000",
+      "occurrences": 57,
+      "sourceSelectors": [
+        "nav > ul > li:nth-of-type(1) > a",
+        "#menu-1-24ef0a2d > li:nth-of-type(1) > a"
+      ],
+      "sources": [
+        "documentary-launching-pad",
+        "index",
+        "dancing-in-the-streets"
+      ],
+      "usedAs": [
+        "text",
+        "background"
+      ],
+      "bgAreaPx": 548368
+    },
+    {
+      "role": "primary",
+      "value": "#f25a28",
+      "occurrences": 18,
+      "sourceSelectors": [
+        "div > div:nth-of-type(1) > div > div > div > div > div:nth-of-type(2) > span:nth-of-type(1)",
+        "div > div:nth-of-type(1) > div > div:nth-of-type(1) > div > h2 > p:nth-of-type(1) > span",
+        "#menu-footer-menu > li:nth-of-type(1) > a"
+      ],
+      "sources": [
+        "index",
+        "documentary-launching-pad",
+        "dancing-in-the-streets"
+      ],
+      "usedAs": [
+        "text"
+      ]
+    },
+    {
+      "role": "surface-dark",
+      "value": "#101830",
+      "occurrences": 3,
+      "sourceSelectors": [
+        "body > div > section:nth-of-type(3)"
+      ],
+      "sources": [
+        "index"
+      ],
+      "usedAs": [
+        "background"
+      ],
+      "bgAreaPx": 4327898
+    },
+    {
+      "role": "surface-dark-2",
+      "value": "#1f1d3a",
+      "occurrences": 12,
+      "sourceSelectors": [
+        "body > div > section:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > div > div > div"
+      ],
+      "sources": [
+        "index"
+      ],
+      "usedAs": [
+        "background"
+      ],
+      "bgAreaPx": 428842
+    },
+    {
+      "role": "link",
+      "value": "#1e73be",
+      "occurrences": 14,
+      "sourceSelectors": [
+        "div > section:nth-of-type(3) > div:nth-of-type(2) > div:nth-of-type(1) > div > div:nth-of-type(1) > div > a",
+        "div > div:nth-of-type(2) > div > div > div > ul > li:nth-of-type(1) > a",
+        "#content > article > div:nth-of-type(1) > p > a"
+      ],
+      "sources": [
+        "index",
+        "dancing-in-the-streets",
+        "india-up-close"
+      ],
+      "usedAs": [
+        "text"
+      ]
+    }
+  ],
+  "type": {
+    "headingFamily": {
+      "name": "Montserrat",
+      "stack": "Montserrat",
+      "weights": [
+        300,
+        600,
+        800
+      ],
+      "sizes": [
+        "70px",
+        "50px",
+        "49px",
+        "41px",
+        "25px",
+        "23px",
+        "20px",
+        "15px"
+      ],
+      "lineHeights": [
+        "98px",
+        "50px",
+        "58.8px",
+        "41px",
+        "32.2px",
+        "28px",
+        "25px",
+        "20px",
+        "15px"
+      ],
+      "letterSpacing": [
+        "0.6px",
+        "0.2px"
+      ],
+      "sourceSelectors": [
+        "header > h2 (dancing-in-the-streets, Josefin Sans 70px)",
+        "#content > article > div > h1 and > h2 (india-up-close, Montserrat 23px/20px)",
+        "div > section > div > div > div > div > h2 (home, Raleway 49-50px)"
+      ],
+      "sizesByLevel": {
+        "h1": {
+          "fontSize": "23px",
+          "fontWeight": "600",
+          "lineHeight": "32.2px",
+          "letterSpacing": "0.2px"
+        },
+        "h2": {
+          "fontSize": "70px",
+          "fontWeight": "600",
+          "lineHeight": "98px",
+          "letterSpacing": "0.6px"
+        },
+        "h3": {
+          "fontSize": "49px",
+          "fontWeight": "600",
+          "lineHeight": "58.8px",
+          "letterSpacing": "0.2px"
+        }
+      }
+    },
+    "bodyFamily": {
+      "name": "Lucida Sans Unicode",
+      "stack": "\"Lucida Sans Unicode\", \"Lucida Grande\", sans-serif",
+      "weights": [
+        400
+      ],
+      "sizes": [
+        "15px",
+        "16px",
+        "19px",
+        "20px"
+      ],
+      "lineHeights": [
+        "27px",
+        "28.8px",
+        "36px"
+      ],
+      "letterSpacing": [
+        "0.2px"
+      ],
+      "sourceSelectors": [
+        "#content > article > div > p",
+        "#content > article > div:nth-of-type(1) > p"
+      ]
+    },
+    "monoFamily": null,
+    "secondaryFamilies": [
+      {
+        "name": "Raleway",
+        "stack": "Raleway, sans-serif",
+        "count": 11,
+        "headings": 7,
+        "text": 4,
+        "where": "home h2/h3 (49-50px, 600-800) and hero/section subcopy (20px)"
+      },
+      {
+        "name": "Roboto",
+        "stack": "Roboto, sans-serif",
+        "count": 12,
+        "headings": 4,
+        "text": 8,
+        "where": "documentary-launching-pad h2 (41px/20px), home testimonial text (15px), nav links"
+      },
+      {
+        "name": "Josefin Sans",
+        "stack": "\"Josefin Sans\"",
+        "count": 1,
+        "headings": 1,
+        "text": 0,
+        "where": "dancing-in-the-streets page title (70px)"
+      },
+      {
+        "name": "Calibri",
+        "stack": "Calibri, sans-serif",
+        "count": 7,
+        "headings": 0,
+        "text": 7,
+        "where": "documentary-launching-pad body paragraphs (16px)"
+      },
+      {
+        "name": "arial",
+        "stack": "arial, sans-serif",
+        "count": 3,
+        "headings": 0,
+        "text": 3,
+        "where": "home hero lede (16px)"
+      }
+    ],
+    "scaleRatio": null,
+    "scaleAudit": {
+      "kind": "ad-hoc",
+      "ratios": [
+        1.4,
+        1.02,
+        1.195,
+        1.64,
+        1.087,
+        1.15,
+        1.333
+      ],
+      "matchedScale": null,
+      "sizesPx": [
+        70,
+        50,
+        49,
+        41,
+        25,
+        23,
+        20,
+        15
+      ],
+      "basis": "distinct computed heading/text sizes >0 headings across 5 pages, _computed-styles.json aggregate.type.sizes"
+    },
+    "loadStrategy": "swap",
+    "loadStrategyNote": "Montserrat and Josefin Sans load from fonts.googleapis.com with display=swap (index.html <link id=\"oceanwp-google-font-montserrat-css\">); Raleway/Roboto/Roboto Slab load from local Elementor google-fonts CSS under /wp-content/uploads/elementor/google-fonts/css/. Lucida Sans Unicode, Calibri and arial are not loaded: system fonts",
+    "files": [],
+    "filesNote": "@font-face rules live in external stylesheets, not in the captured .html sidecars, and no font files were downloaded; files[] is empty by capture gap, not because the site uses only system fonts",
+    "levelsSource": "_computed-styles.json aggregate.type.levels (score = px x weight/400 x sqrt(count))"
+  },
+  "spacing": {
+    "baseUnit": null,
+    "scale": [],
+    "sectionPadding": null,
+    "containerMaxWidth": null,
+    "gridGap": null,
+    "note": "No spacing rhythm was measured: census surfaces report padding 0px on landmarks; only interior entry-header measures maxWidth 700px (dancing-in-the-streets header, 20px side padding). Cap probe skipped."
+  },
+  "motifs": {
+    "borderRadius": {
+      "primary": "19px",
+      "secondary": "2px",
+      "pill": "50%",
+      "primarySources": [
+        "index"
+      ],
+      "occurrences": {
+        "50%": 9,
+        "19px": 4,
+        "2px": 3,
+        "23px": 2
+      },
+      "note": "19px = home countdown tiles (#eael-countdown-16fd31b2 li > div); 23px = home chat-pill buttons; 2px = #scroll-top (3 interior pages); 50% = hero slider dots and small circles. Counts are low (12 non-zero radii across 5 pages)."
+    },
+    "shadows": [
+      {
+        "value": "rgba(255, 255, 255, 0.5) 0px 4px 4px 0px",
+        "uses": "countdown tiles",
+        "count": 4
+      },
+      {
+        "value": "rgb(255, 255, 255) 0px 0px 10px 0px",
+        "uses": "home image tiles (What is a Cinewright? / Who We Are. / Why a Workshop?)",
+        "count": 3
+      },
+      {
+        "value": "rgb(255, 255, 255) 0px 2px 12px 0px",
+        "uses": "chat-with-us pill buttons",
+        "count": 2
+      }
+    ],
+    "gradients": [
+      {
+        "value": "linear-gradient(to right, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0))",
+        "uses": "dark left-to-right scrim on carousel slides (documentary-launching-pad, india-up-close)",
+        "count": 4
+      }
+    ],
+    "patterns": [
+      {
+        "name": "hero-with-image",
+        "evidence": "home: full-bleed background slideshow of 4 photos (slider01-1-1.jpg first), white Raleway h2 + subcopy over it, rect 0,182 1440x900"
+      },
+      {
+        "name": "hero-with-image",
+        "evidence": "documentary-launching-pad: framed banner photo with white centred Roboto title and date/format lines over a left-to-right dark scrim"
+      },
+      {
+        "name": "feature-3up",
+        "evidence": "home: three square photo tiles with white glow and captions (What is a Cinewright? / Who We Are. / Why a Workshop?), centre tile larger and offset"
+      },
+      {
+        "name": "image-carousel",
+        "evidence": "home: Upcoming 2026 Workshops swiper, 5 slides (4 visible), captioned with workshop names, chevron arrows and dot pagination"
+      },
+      {
+        "name": "testimonial-grid",
+        "evidence": "home: 2-column checkerboard of 3 text quotes and 3 Vimeo video tiles with play overlays"
+      },
+      {
+        "name": "stat-row",
+        "evidence": "home: three counters (+30 Workshop, +200 Students, +6 Countries; count-up from 0, so captured as +0)"
+      },
+      {
+        "name": "countdown",
+        "evidence": "home: Days/Hours/Minutes/Seconds tiles (eael-countdown), captured as 00"
+      },
+      {
+        "name": "cta-band",
+        "evidence": "home: orange italic Raleway \"Join me in Maine for CIFF. / Make the film only you can make.\" with an orange Chat with Us pill"
+      },
+      {
+        "name": "co-brand-mark",
+        "evidence": "home header: Maine Media Workshops + College logo (Maine-Media-2022.jpg, 240x100) right of the Cinewright logo"
+      },
+      {
+        "name": "tinted-callout",
+        "evidence": "documentary-launching-pad: peach (rgba 255,167,141,0.42) text callout and pink (rgba 236,55,55,0.11) numbered-list band"
+      }
+    ]
+  },
+  "componentStyle": {
+    "buttons": {
+      "primary": {
+        "background": "#e15e2f",
+        "color": "#ffffff",
+        "borderRadius": "23px",
+        "shadow": "rgb(255, 255, 255) 0px 2px 12px 0px",
+        "fontWeight": 400,
+        "hoverDelta": "text colour unchanged (white); census flags a change on border-colour only",
+        "label": "Chat with Us",
+        "note": "Elementor icon-list item styled as a pill; orange #e15e2f variant on the CIFF cta band. #e15e2f is outside the 8-entry palette cap"
+      },
+      "secondary": {
+        "background": "#1f1d3a",
+        "color": "#ffffff",
+        "borderRadius": "23px",
+        "shadow": "rgb(255, 255, 255) 0px 2px 12px 0px",
+        "fontWeight": 400,
+        "label": "Chat with Us",
+        "note": "navy variant in the home hero"
+      }
+    },
+    "dualCTAPattern": null,
+    "cards": {
+      "background": null,
+      "borderRadius": null,
+      "padding": null,
+      "shadow": "rgb(255, 255, 255) 0px 0px 10px 0px",
+      "border": null,
+      "note": "No card surface measured; only the white glow on the three home image tiles. Countdown tiles: #1f1d3a, 19px radius, rgba(255,255,255,0.5) 0 4px 4px"
+    },
+    "inputs": null,
+    "links": {
+      "color": "#1e73be",
+      "textDecoration": "underline (in body copy)",
+      "hoverColor": "#dd9933",
+      "navColor": "#000000",
+      "navWeight": 600,
+      "navHoverColor": "#ff4900",
+      "sources": [
+        "#content > article > div:nth-of-type(1) > p > a",
+        "#menu-1-24ef0a2d > li:nth-of-type(1) > a"
+      ]
+    }
+  },
+  "systemComponents": [
+    {
+      "name": "site-header",
+      "kind": "header",
+      "occurrences": 5,
+      "headingSequence": [],
+      "ctaLabels": [
+        "Home",
+        "Calendar",
+        "Inquiries",
+        "Productions"
+      ],
+      "domFingerprintHash": null,
+      "exampleSlug": "dancing-in-the-streets",
+      "exampleSelector": "header#site-header",
+      "examplePages": [
+        "index",
+        "dancing-in-the-streets",
+        "documentary-launching-pad",
+        "india-up-close",
+        "newsletter"
+      ],
+      "note": "Centred Cinewright logo (259x130) between a 4-link left nav (Home, Calendar, Inquiries, Productions; 600-weight black Roboto) and, on home, the Maine Media co-brand mark at right. Home builds it as the first Elementor section (body > div > section:nth-of-type(1)) rather than header#site-header. A hidden 30-link sitemap nav.clr (0x0) also sits in the interior header."
+    },
+    {
+      "name": "site-footer",
+      "kind": "footer",
+      "occurrences": 5,
+      "headingSequence": [
+        "© COPYRIGHT - CINEWRIGHT"
+      ],
+      "ctaLabels": [
+        "Facebook",
+        "Instagram"
+      ],
+      "domFingerprintHash": null,
+      "exampleSlug": "dancing-in-the-streets",
+      "exampleSelector": "footer#footer > #footer-bottom",
+      "examplePages": [
+        "index",
+        "dancing-in-the-streets",
+        "documentary-launching-pad",
+        "india-up-close",
+        "newsletter"
+      ],
+      "note": "Copyright line left, Facebook and Instagram right (orange uppercase links on #f2f2f2 on interior pages; white on navy on home). Interior footers also carry icon links (envelope, facebook, instagram, whatsapp). Home uses the last Elementor section, interior pages use footer#footer."
+    },
+    {
+      "name": "carousel-controls",
+      "kind": "other",
+      "occurrences": 4,
+      "headingSequence": [],
+      "ctaLabels": [
+        "Previous",
+        "Next"
+      ],
+      "domFingerprintHash": null,
+      "exampleSlug": "documentary-launching-pad",
+      "exampleSelector": ".elementor-swiper-button",
+      "examplePages": [
+        "dancing-in-the-streets",
+        "documentary-launching-pad",
+        "india-up-close",
+        "newsletter"
+      ],
+      "note": "Swiper prev/next buttons and dot pagination in the interior header band (top right)"
+    },
+    {
+      "name": "logo-image",
+      "kind": "background-motif",
+      "occurrences": 5,
+      "headingSequence": [],
+      "ctaLabels": [],
+      "domFingerprintHash": null,
+      "exampleSlug": "index",
+      "exampleSelector": "img.wp-image-6644 (Cinewright-logo-practice-1024x515.png)",
+      "examplePages": [
+        "index",
+        "dancing-in-the-streets",
+        "documentary-launching-pad",
+        "india-up-close",
+        "newsletter"
+      ],
+      "note": "Same image URL on every page; listed as a shared asset, not a CSS background"
+    }
+  ],
+  "iconFont": {
+    "family": "multiple: FontAwesome 5/6 (Free, Brands), eicons, simple-line-icons, Happy Icons",
+    "families": [
+      "Font Awesome 5 Brands",
+      "Font Awesome 5 Free",
+      "Font Awesome 6 Brands",
+      "Font Awesome 6 Free",
+      "FontAwesome",
+      "Happy Icons",
+      "eicons",
+      "simple-line-icons",
+      "swiper-icons"
+    ],
+    "localPath": null,
+    "sourceCss": "external stylesheets (font-awesome all.min.css 6.4.2 in OceanWP; elementor eicons; happy-elementor-addons style.min.css); not downloaded",
+    "glyphCount": 11,
+    "glyphs": [
+      {
+        "class": "eicon-chevron-left",
+        "codepoint": "\\E87E",
+        "name": "left",
+        "fontFamily": "eicons",
+        "count": 5,
+        "pages": [
+          "https://cinewright.com/",
+          "https://cinewright.com/dancing-in-the-streets/",
+          "https://cinewright.com/documentary-launching-pad/"
+        ]
+      },
+      {
+        "class": "eicon-chevron-right",
+        "codepoint": "\\E87D",
+        "name": "right",
+        "fontFamily": "eicons",
+        "count": 5,
+        "pages": [
+          "https://cinewright.com/",
+          "https://cinewright.com/dancing-in-the-streets/",
+          "https://cinewright.com/documentary-launching-pad/"
+        ]
+      },
+      {
+        "class": "fab fa-instagram",
+        "codepoint": "\\F16D",
+        "name": "instagram",
+        "fontFamily": "\"Font Awesome 5 Brands\"",
+        "count": 5,
+        "pages": [
+          "https://cinewright.com/",
+          "https://cinewright.com/dancing-in-the-streets/",
+          "https://cinewright.com/documentary-launching-pad/"
+        ]
+      },
+      {
+        "class": "fas fa-align-justify",
+        "codepoint": "\\F039",
+        "name": "justify",
+        "fontFamily": "\"Font Awesome 5 Free\"",
+        "count": 5,
+        "pages": [
+          "https://cinewright.com/",
+          "https://cinewright.com/dancing-in-the-streets/",
+          "https://cinewright.com/documentary-launching-pad/"
+        ]
+      },
+      {
+        "class": "fa fa-angle-up",
+        "codepoint": "\\F106",
+        "name": "up",
+        "fontFamily": "\"Font Awesome 5 Free\"",
+        "count": 4,
+        "pages": [
+          "https://cinewright.com/dancing-in-the-streets/",
+          "https://cinewright.com/documentary-launching-pad/",
+          "https://cinewright.com/india-up-close/"
+        ]
+      },
+      {
+        "class": "fab fa-facebook",
+        "codepoint": "\\F09A",
+        "name": "facebook",
+        "fontFamily": "\"Font Awesome 5 Brands\"",
+        "count": 4,
+        "pages": [
+          "https://cinewright.com/dancing-in-the-streets/",
+          "https://cinewright.com/documentary-launching-pad/",
+          "https://cinewright.com/india-up-close/"
+        ]
+      },
+      {
+        "class": "fab fa-whatsapp",
+        "codepoint": "\\F232",
+        "name": "whatsapp",
+        "fontFamily": "\"Font Awesome 5 Brands\"",
+        "count": 4,
+        "pages": [
+          "https://cinewright.com/dancing-in-the-streets/",
+          "https://cinewright.com/documentary-launching-pad/",
+          "https://cinewright.com/india-up-close/"
+        ]
+      },
+      {
+        "class": "fas fa-envelope",
+        "codepoint": "\\F0E0",
+        "name": "envelope",
+        "fontFamily": "\"Font Awesome 5 Free\"",
+        "count": 4,
+        "pages": [
+          "https://cinewright.com/dancing-in-the-streets/",
+          "https://cinewright.com/documentary-launching-pad/",
+          "https://cinewright.com/india-up-close/"
+        ]
+      },
+      {
+        "class": "eicon-play",
+        "codepoint": "\\E89D",
+        "name": "play",
+        "fontFamily": "eicons",
+        "count": 1,
+        "pages": [
+          "https://cinewright.com/"
+        ]
+      },
+      {
+        "class": "fab fa-facebook-square",
+        "codepoint": "\\F082",
+        "name": "square",
+        "fontFamily": "\"Font Awesome 5 Brands\"",
+        "count": 1,
+        "pages": [
+          "https://cinewright.com/"
+        ]
+      },
+      {
+        "class": "far fa-comment-dots",
+        "codepoint": "\\F4AD",
+        "name": "dots",
+        "fontFamily": "\"Font Awesome 5 Free\"",
+        "count": 1,
+        "pages": [
+          "https://cinewright.com/"
+        ]
+      }
+    ]
+  },
+  "voice": {
+    "heroHeadline": "Documentary Travel Workshops",
+    "heroSubcopy": "Become a Cinewright! Learn to shoot, edit and tell a story in an exotic location or on-line with MAINE MEDIA WORKSHOPS +College",
+    "heroImage": {
+      "url": "https://cinewright.com/wp-content/uploads/2017/09/slider01-1-1.jpg",
+      "alt": null,
+      "source": "css-background",
+      "domPath": "div.elementor-background-slideshow__slide__i (first of 4 slides)",
+      "localPath": null,
+      "rect": {
+        "x": 0,
+        "y": 182,
+        "width": 1440,
+        "height": 900
+      },
+      "slides": [
+        "https://cinewright.com/wp-content/uploads/2017/09/slider01-1-1.jpg",
+        "https://cinewright.com/wp-content/uploads/2017/10/slider0202.jpg",
+        "https://cinewright.com/wp-content/uploads/2021/03/kevin-beck-QcymFCzRYLI-unsplash-scaled.jpg",
+        "https://cinewright.com/wp-content/uploads/2018/12/Taxi-wobilisque-scaled.jpg"
+      ]
+    },
+    "heroMedium": null,
+    "heroMediumNote": "The hero is an Elementor background slideshow cross-fading 4 still photos; not a video/canvas/lottie, so heroMedium is null. The slideshow itself is a motion signature a redesign may want to know about.",
+    "primaryCTALabel": "Chat with Us",
+    "ctaSamples": [
+      "Chat with Us",
+      "Upcoming 2026 Workshops",
+      "What is a Cinewright?",
+      "Who We Are.",
+      "Why a Workshop?"
+    ],
+    "navItems": [
+      "Home",
+      "Calendar",
+      "Inquiries",
+      "Productions"
+    ],
+    "footerHeadings": [
+      "© COPYRIGHT - CINEWRIGHT"
+    ],
+    "firstParagraph": "Tom Donohue, EMMY-nominated National Geographic filmmaker and Maine Media Workshops faculty member leads small group expeditions to explore and document life in culturally rich settings.",
+    "tone": {
+      "guess": "aspirational",
+      "evidence": "first-person invitations (\"Join me in Maine for CIFF.\", \"Make the film only you can make.\", \"Become a Cinewright!\"), credentials stated plainly (EMMY-nominated, National Geographic, since 2002), student testimonials carry the proof"
+    }
+  },
+  "voiceTable": {
+    "ctaFrequency": [],
+    "headingFrequency": [],
+    "toneMetrics": {
+      "headingsTotal": 22,
+      "headingsUppercasePercent": 5,
+      "distinctHeadings": 22,
+      "distinctCtaLabels": 24,
+      "headingsUppercaseNote": "1 of 22 headings (\"© COPYRIGHT - CINEWRIGHT\") equals its uppercase form; the others are sentence/title case"
+    }
+  },
+  "crossPromo": {
+    "detected": false,
+    "anchorHeading": null,
+    "cluster": [],
+    "pages": [],
+    "pageCount": 0,
+    "totalPages": 5,
+    "note": "No heading repeats on 3 or more pages, so no cluster could be anchored"
+  },
+  "register": "brand"
+}
