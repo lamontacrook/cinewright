@@ -25,7 +25,7 @@ $cw_org = cw_org();
 		<?php if ( has_custom_logo() ) : ?>
 			<?php echo get_custom_logo(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup. ?>
 		<?php else : ?>
-			<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/img/logo.webp' ) ); ?>" alt="<?php echo esc_attr( $cw_org['name'] ); ?>" width="512" height="258" fetchpriority="high"></a>
+			<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/img/logo.webp' ) ); ?>" alt="<?php echo esc_attr( $cw_org['name'] ); ?>" width="512" height="258"<?php echo cw_logo_is_priority() ? ' fetchpriority="high"' : ''; ?> loading="eager"></a>
 		<?php endif; ?>
 		<details class="nav-menu">
 			<summary class="nav-menu__toggle"><?php esc_html_e( 'Menu', 'cinewright' ); ?></summary>

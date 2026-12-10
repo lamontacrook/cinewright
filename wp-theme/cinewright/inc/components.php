@@ -156,7 +156,7 @@ function cw_page_head( array $args = array() ): void {
 /**
  * Closing band with the call-to-action pair. Renders nothing without a heading.
  *
- * Args: heading (string, required), past (bool: "See the calendar" and Contact for a past offer).
+ * Args: heading (string, required), lede (string, optional line under the heading), past (bool: "See the calendar" and Contact for a past offer).
  *
  * @param array $args Arguments.
  */
@@ -165,11 +165,15 @@ function cw_closing( array $args = array() ): void {
 	if ( '' === $heading ) {
 		return;
 	}
-	$id = wp_unique_id( 'closing-title-' );
+	$lede = isset( $args['lede'] ) ? trim( (string) $args['lede'] ) : '';
+	$id   = wp_unique_id( 'closing-title-' );
 	?>
 <section data-section="closing-cta" class="closing" aria-labelledby="<?php echo esc_attr( $id ); ?>">
 	<div class="wrap closing__in">
 		<h2 id="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $heading ); ?></h2>
+		<?php if ( '' !== $lede ) : ?>
+			<p class="closing__lede"><?php echo esc_html( $lede ); ?></p>
+		<?php endif; ?>
 		<?php
 		get_template_part(
 			'template-parts/cta',

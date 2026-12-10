@@ -83,8 +83,8 @@ function cw_read_css( string $name ): string {
  * adding a branch here.
  *
  * Always loaded: tokens, base, shell, components. Files:
- *  - content:  singular pages (and the front page until it has its own template), 404
- *  - workshop: facts, placeholders, past label, workshop cards: front page, workshop and calendar templates
+ *  - content:  singular pages, 404
+ *  - workshop: facts, placeholders, past label, workshop cards: workshop and calendar templates (the front page adds its own through cw_home_css())
  *  - video:    video facade: workshop template, or content that mentions a YouTube or Vimeo video
  *  - cards:    link cards, post cards, pagination, empty state: blog, archives, search
  *
@@ -96,8 +96,6 @@ function cw_css_for_request(): array {
 		$files[] = 'content';
 	} elseif ( is_home() || ( ! is_singular() && ( is_archive() || is_search() ) ) ) {
 		$files[] = 'cards';
-	} elseif ( is_front_page() ) {
-		array_push( $files, 'content', 'workshop' );
 	} elseif ( is_singular() ) {
 		$files[] = 'content';
 		$post    = get_post();

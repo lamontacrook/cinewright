@@ -8,4 +8,9 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-cw_closing( array( 'heading' => cw_home_text( 'cw_closing_title' ) ) );
+cw_closing(
+	array(
+		'heading' => cw_home_text( 'cw_closing_title' ),
+		'lede'    => cw_home_text( 'cw_closing_lede' ),
+	)
+);

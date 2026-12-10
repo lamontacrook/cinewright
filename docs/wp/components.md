@@ -6,7 +6,7 @@ The nine Task 3 prototypes (`stardust/prototypes/{spain,what-is-a-cinewright-2,b
 
 1. One `.page-head` with modifiers `--media` and `--type` and inner `.page-head__in`. `.workshop-head`, `.film-hero` text block and `__text` are retired (film hero stays as `.page-head--split`).
 2. The summary is `p.summary`. Not `.page-lead`, `.page-head__lede`, `.hero__lede`.
-3. Closing band: `section.closing[data-section="closing-cta"]` with `.closing__in` and `.closing__actions`. Not `.page-cta`, not `.actions`.
+3. Closing band: `section.closing[data-section="closing-cta"]` with `.closing__in`, an optional `p.closing__lede` (the `lede` argument of `cw_closing()`, omitted when empty) and `.closing__actions`. Not `.page-cta`, not `.actions`.
 4. Past label: `p.label-past`, in the page head and on cards. Templates derive it from the dates; never hard-code it.
 5. `.entry-content` base CSS from what-is, plus `min-width:0` (contact) and 44px link targets (dancing `padding-block:7px`).
 6. Body wrapper: `section[data-section="body"] > .wrap > div.entry-content`.
@@ -57,7 +57,7 @@ The nine Task 3 prototypes (`stardust/prototypes/{spain,what-is-a-cinewright-2,b
 </section>
 <section data-section="body" class="body"><div class="wrap"><div class="entry-content"></div></div></section>
 <section data-section="closing-cta" class="closing" aria-labelledby="c">
-  <div class="wrap closing__in"><h2 id="c"></h2>
+  <div class="wrap closing__in"><h2 id="c"></h2><p class="closing__lede"></p><!-- optional -->
     <div class="closing__actions"><a class="btn btn--lg" href="sms:++12022463321">Text Me</a><a class="text-link" href="/contact/">Contact</a></div></div>
 </section>
 <figure class="wp-block-embed is-type-video"><div class="wp-block-embed__wrapper">

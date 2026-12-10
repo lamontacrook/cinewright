@@ -15,7 +15,7 @@ $cw_intro     = cw_home_text( 'cw_workshops_intro' );
 <section id="workshops" data-section="upcoming-workshops" class="workshops" aria-labelledby="workshops-title">
 	<div class="wrap">
 		<div class="workshops__head">
-			<h2 id="workshops-title" class="h-section"><a href="<?php echo esc_url( wp_make_link_relative( home_url( '/calendar/' ) ) ); ?>"><?php echo esc_html( cw_home_text( 'cw_workshops_title' ) ); ?></a></h2>
+			<h2 id="workshops-title" class="h-section"><a href="<?php echo esc_url( cw_home_path( '/calendar/' ) ); ?>"><?php echo esc_html( cw_home_text( 'cw_workshops_title' ) ); ?></a></h2>
 			<?php if ( '' !== $cw_intro ) : ?>
 				<p><?php echo esc_html( $cw_intro ); ?></p>
 			<?php endif; ?>

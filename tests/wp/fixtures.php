@@ -505,10 +505,24 @@ function cw_test_home_state( string $state ): bool {
 	return isset( $_GET['cw_test_home'] ) && in_array( $state, explode( ',', sanitize_text_field( wp_unslash( $_GET['cw_test_home'] ) ) ), true );
 }
 
-// Default fixture state: four hero photos and three panel photos. ?cw_test_home=noimg removes them.
+// Default fixture state: four hero photos and three panel photos (through the older comma-separated mods,
+// which the theme reads when no slot is set). States: noimg (none), badimg (a missing id and a non-image post),
+// p1 p2 p3 (fewer hero photos), slots (media-control slots 1 and 3 of the hero, slot 2 of the panels).
+function cw_test_bad_ids(): string {
+	$page = get_page_by_path( 'contact' );
+	return '999999999,' . ( $page ? $page->ID : 1 );
+}
 add_filter( 'theme_mod_cw_hero_images', function ( $value ) {
 	if ( cw_test_home_state( 'noimg' ) ) {
 		return '';
+	}
+	if ( cw_test_home_state( 'badimg' ) ) {
+		return cw_test_bad_ids();
+	}
+	foreach ( array( 'p1' => 1, 'p2' => 2, 'p3' => 3 ) as $state => $n ) {
+		if ( cw_test_home_state( $state ) ) {
+			return implode( ',', array_slice( cw_test_image_set(), 0, $n ) );
+		}
 	}
 	return implode( ',', cw_test_image_set() );
 } );
@@ -516,8 +530,16 @@ add_filter( 'theme_mod_cw_panel_images', function ( $value ) {
 	if ( cw_test_home_state( 'noimg' ) ) {
 		return '';
 	}
+	if ( cw_test_home_state( 'badimg' ) ) {
+		return cw_test_bad_ids();
+	}
 	return implode( ',', array_slice( cw_test_image_set(), 0, 3 ) );
 } );
+foreach ( array( 'cw_hero_image_1' => 0, 'cw_hero_image_3' => 1, 'cw_panel_image_2' => 2 ) as $cw_key => $cw_n ) {
+	add_filter( 'theme_mod_' . $cw_key, function ( $value ) use ( $cw_n ) {
+		return cw_test_home_state( 'slots' ) ? cw_test_image_set()[ $cw_n ] : $value;
+	} );
+}
 add_filter( 'theme_mod_cw_stats', function ( $value ) {
 	if ( cw_test_home_state( 'nostats' ) ) {
 		return '';
@@ -544,7 +566,7 @@ add_action( 'init', function () {
 	$rows   = array(
 		't-one'   => array( 'Quote one', 'First quote text with a few words.', 'First Student, Test course', '12345678', 1 ),
 		't-two'   => array( 'Quote two', 'Second quote text.', 'Second Student', '23456789', 2 ),
-		't-three' => array( 'Quote three', 'Third quote text, no video.', 'Third Student', '', 3 ),
+		't-three' => array( 'Quote three', 'Third quote text, no video. <em>Emphasis</em> <a href="https://example.com/">link</a><img src="https://example.com/x.png"><script>alert(1)</script>', 'Third Student', '', 3 ),
 		't-video' => array( 'Video only', '', 'Video Student, Other course', '34567890', 4 ),
 	);
 	foreach ( $rows as $slug => $r ) {
@@ -604,7 +626,7 @@ add_action( 'template_redirect', function () {
 		$_POST = json_decode( wp_unslash( $_GET['f'] ?? '{}' ), true );
 		$n     = $_GET['nonce'] ?? 'good';
 		if ( 'good' === $n ) {
-			$_POST['cw_testimonial_nonce'] = wp_create_nonce( 'cw_save_testimonial' );
+			$_POST['cw_testimonial_nonce'] = wp_create_nonce( 'cw_save_testimonial_' . $id );
 		} elseif ( 'bad' === $n ) {
 			$_POST['cw_testimonial_nonce'] = 'not-a-nonce';
 		}
@@ -707,6 +729,45 @@ add_action( 'template_redirect', function () {
 		header( 'Content-Type: text/html' );
 		$r = wp_oembed_get( esc_url_raw( wp_unslash( $_GET['cw_test_oembed'] ) ) );
 		echo false === $r ? 'FALSE' : $r; // phpcs:ignore
+		exit;
+	}
+} );
+
+// Task 7 fix round 1 endpoints (front page): /?cw_test_notice=<slug>&as=admin|editor prints the front-page notice
+// for that page; /?cw_test_img=1 prints the image filter results; /?cw_test_front_blocks=1 prints 1 when the
+// front page's own content has blocks.
+add_action( 'template_redirect', function () {
+	if ( ! is_front_page() ) {
+		return;
+	}
+	if ( isset( $_GET['cw_test_notice'] ) ) {
+		$p = get_page_by_path( sanitize_key( wp_unslash( $_GET['cw_test_notice'] ) ) );
+		if ( 'editor' === ( $_GET['as'] ?? 'admin' ) ) {
+			$u   = get_user_by( 'login', 'cw_ed' );
+			$uid = $u ? $u->ID : wp_insert_user( array( 'user_login' => 'cw_ed', 'user_pass' => wp_generate_password(), 'role' => 'editor' ) );
+		} else {
+			$uid = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0];
+		}
+		wp_set_current_user( $uid );
+		header( 'Content-Type: text/html' );
+		cw_front_page_notice( $p ? $p->ID : 0 );
+		exit;
+	}
+	if ( isset( $_GET['cw_test_img'] ) ) {
+		header( 'Content-Type: application/json' );
+		echo wp_json_encode( array(
+			'supports' => wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ),
+			'jpeg'     => apply_filters( 'image_editor_output_format', array(), 'a.jpg', 'image/jpeg' ),
+			'png'      => apply_filters( 'image_editor_output_format', array(), 'a.png', 'image/png' ),
+			'q_webp'   => apply_filters( 'wp_editor_set_quality', 82, 'image/webp' ),
+			'q_jpeg'   => apply_filters( 'wp_editor_set_quality', 82, 'image/jpeg' ),
+			'q_png'    => apply_filters( 'wp_editor_set_quality', 82, 'image/png' ),
+		) );
+		exit;
+	}
+	if ( isset( $_GET['cw_test_front_blocks'] ) ) {
+		header( 'Content-Type: text/plain' );
+		echo has_blocks( get_post( (int) get_option( 'page_on_front' ) ) ) ? '1' : '0';
 		exit;
 	}
 } );

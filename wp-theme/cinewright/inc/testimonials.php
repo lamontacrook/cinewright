@@ -101,7 +101,7 @@ function cw_add_testimonial_meta_box(): void {
  * @param WP_Post $post Testimonial being edited.
  */
 function cw_testimonial_meta_box( WP_Post $post ): void {
-	wp_nonce_field( 'cw_save_testimonial', 'cw_testimonial_nonce' );
+	wp_nonce_field( 'cw_save_testimonial_' . $post->ID, 'cw_testimonial_nonce' );
 	$attribution = get_post_meta( $post->ID, '_cw_attribution', true );
 	$vimeo       = get_post_meta( $post->ID, '_cw_vimeo_id', true );
 	echo '<p class="description">' . esc_html__( 'The quote is the text above. The video poster is the featured image.', 'cinewright' ) . '</p>';
@@ -124,7 +124,7 @@ function cw_save_testimonial_meta( int $post_id ): void {
 		return;
 	}
 	$nonce = isset( $_POST['cw_testimonial_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['cw_testimonial_nonce'] ) ) : '';
-	if ( '' === $nonce || ! wp_verify_nonce( $nonce, 'cw_save_testimonial' ) || ! current_user_can( 'edit_post', $post_id ) ) {
+	if ( '' === $nonce || ! wp_verify_nonce( $nonce, 'cw_save_testimonial_' . $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
 		return;
 	}
 	$fields = array(
@@ -142,6 +142,24 @@ function cw_save_testimonial_meta( int $post_id ): void {
 			update_post_meta( $post_id, $key, $value );
 		}
 	}
+}
+
+/**
+ * Tags allowed in a quote: inline text formatting and links, never images, embeds or scripts.
+ *
+ * @return array<string, array<string, bool>>
+ */
+function cw_quote_tags(): array {
+	return array(
+		'p'      => array(),
+		'br'     => array(),
+		'em'     => array(),
+		'strong' => array(),
+		'a'      => array(
+			'href' => true,
+			'rel'  => true,
+		),
+	);
 }
 
 /**
@@ -178,7 +196,7 @@ function cw_get_testimonials(): array {
 		$vimeo       = cw_sanitize_vimeo_id( get_post_meta( $post->ID, '_cw_vimeo_id', true ) );
 		$items[]     = array(
 			'id'          => (int) $post->ID,
-			'quote'       => '' === $text ? '' : trim( wp_kses_post( wpautop( $text ) ) ),
+			'quote'       => '' === $text ? '' : trim( wp_kses( wpautop( $text ), cw_quote_tags() ) ),
 			'attribution' => $attribution,
 			'label'       => '' !== $attribution ? $attribution : get_the_title( $post ),
 			'vimeo_id'    => $vimeo,

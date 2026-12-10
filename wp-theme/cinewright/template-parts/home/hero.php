@@ -9,26 +9,27 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-$cw_images    = cw_hero_images();
-$cw_count     = count( $cw_images );
+$cw_images     = cw_hero_images();
+$cw_count      = count( $cw_images );
 $cw_standfirst = cw_home_text( 'cw_hero_standfirst' );
-$cw_link      = cw_home_text( 'cw_hero_link_label' );
+$cw_link       = cw_home_text( 'cw_hero_link_label' );
 ?>
 <section data-section="hero" class="hero<?php echo $cw_count ? '' : ' hero--type'; ?>" aria-labelledby="hero-title">
 	<?php if ( $cw_count ) : ?>
 		<div class="hero__media hero__media--<?php echo (int) $cw_count; ?>" aria-hidden="true">
 			<?php
 			foreach ( $cw_images as $cw_i => $cw_id ) {
-				echo cw_img( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-					$cw_id,
-					'cw-hero',
-					array(
-						'priority' => 0 === $cw_i,
-						'alt'      => '',
-						'class'    => 'hero__slide',
-						'sizes'    => '100vw',
-					)
+				$cw_attr = array(
+					'priority' => 0 === $cw_i,
+					'alt'      => '',
+					'class'    => 'hero__slide',
+					'sizes'    => '100vw',
 				);
+				if ( $cw_i > 0 ) {
+					// Later slides are lazy and low priority, so they do not compete with the first.
+					$cw_attr['fetchpriority'] = 'low';
+				}
+				echo cw_img( $cw_id, 'cw-hero', $cw_attr ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
 			?>
 		</div>

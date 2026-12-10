@@ -19,6 +19,7 @@
 .closing { padding-block: var(--section-padding-mobile); background: var(--color-slate-raised); }
 .closing__in { display: grid; gap: var(--spacing-lg); justify-items: start; }
 .closing h2 { max-width: 14ch; font-size: clamp(2.25rem, 1rem + 5.4vw, var(--heading-xxl)); text-wrap: balance; }
+.closing__lede { max-width: 24ch; font-family: var(--heading-font-family); font-weight: 600; font-size: clamp(1.25rem, 1rem + 1.1vw, var(--heading-md)); line-height: 1.25; color: var(--color-leader); }
 .closing__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-sm) var(--spacing-lg); }
 @media (hover: hover) and (pointer: fine) { .closing .cw-cta__secondary { padding: 16px 36px; font-size: var(--body); } }
 @media not all and (hover: hover) and (pointer: fine) { .closing .cw-cta__primary { padding: 16px 36px; font-size: var(--body); } }

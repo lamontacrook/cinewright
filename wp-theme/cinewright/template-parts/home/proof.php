@@ -31,7 +31,7 @@ if ( ! $cw_quotes && ! $cw_videos ) {
 				<div class="quotes">
 					<?php foreach ( $cw_quotes as $cw_i => $cw_item ) : ?>
 						<figure class="quote<?php echo ( 0 === $cw_i && mb_strlen( wp_strip_all_tags( $cw_item['quote'] ) ) <= 320 ) ? ' quote--lead' : ''; ?>">
-							<blockquote><?php echo $cw_item['quote']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post() in cw_get_testimonials(). ?></blockquote>
+							<blockquote><?php echo $cw_item['quote']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses() with cw_quote_tags() in cw_get_testimonials(). ?></blockquote>
 							<?php if ( '' !== $cw_item['attribution'] ) : ?>
 								<figcaption class="lower-third"><cite><?php echo esc_html( $cw_item['attribution'] ); ?></cite></figcaption>
 							<?php endif; ?>

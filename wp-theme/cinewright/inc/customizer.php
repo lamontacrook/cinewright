@@ -177,19 +177,49 @@ function cw_customize_register_home( WP_Customize_Manager $wp_customize ): void 
 		'cw_home',
 		array(
 			'title'       => __( 'Front page', 'cinewright' ),
-			'description' => __( 'Photos come from the Media Library: enter the image ids (shown in the address bar when you edit an image), separated by commas. With no photo the hero is type only. Testimonials are under Testimonials in the admin menu.', 'cinewright' ),
+			'description' => __( 'Choose photos from the Media Library. With no hero photo the hero is type only. Testimonials are under Testimonials in the admin menu.', 'cinewright' ),
 			'priority'    => 32,
 		)
 	);
 	$d = cw_home_defaults();
 
+	// Photo slots: one media control each, storing the attachment id.
+	$slots = array();
+	for ( $i = 1; $i <= 4; $i++ ) {
+		/* translators: %d: photo number. */
+		$slots[ 'cw_hero_image_' . $i ] = sprintf( __( 'Hero photo %d', 'cinewright' ), $i );
+	}
+	for ( $i = 1; $i <= 3; $i++ ) {
+		/* translators: %d: panel number. */
+		$slots[ 'cw_panel_image_' . $i ] = sprintf( __( 'Panel %d photo', 'cinewright' ), $i );
+	}
+	foreach ( $slots as $key => $label ) {
+		$wp_customize->add_setting(
+			$key,
+			array(
+				'default'           => 0,
+				'sanitize_callback' => 'absint',
+				'transport'         => 'refresh',
+			)
+		);
+		$wp_customize->add_control(
+			new WP_Customize_Media_Control(
+				$wp_customize,
+				$key,
+				array(
+					'section'   => 'cw_home',
+					'label'     => $label,
+					'mime_type' => 'image',
+				)
+			)
+		);
+	}
+
 	// key => [ label, sanitize callback, control type, description ].
 	$settings = array(
-		'cw_hero_images'     => array( __( 'Hero photos (up to 4 image ids)', 'cinewright' ), 'cw_sanitize_hero_images', 'text', '' ),
 		'cw_hero_title'      => array( __( 'Hero headline', 'cinewright' ), 'sanitize_text_field', 'text', '' ),
 		'cw_hero_standfirst' => array( __( 'Hero standfirst', 'cinewright' ), 'sanitize_textarea_field', 'textarea', '' ),
 		'cw_hero_link_label' => array( __( 'Hero link label (goes to the workshops)', 'cinewright' ), 'sanitize_text_field', 'text', '' ),
-		'cw_panel_images'    => array( __( 'Panel photos (up to 3 image ids)', 'cinewright' ), 'cw_sanitize_panel_images', 'text', '' ),
 		'cw_panel_1_title'   => array( __( 'Panel 1 title', 'cinewright' ), 'sanitize_text_field', 'text', '' ),
 		'cw_panel_1_text'    => array( __( 'Panel 1 text', 'cinewright' ), 'sanitize_textarea_field', 'textarea', '' ),
 		'cw_panel_1_url'     => array( __( 'Panel 1 link', 'cinewright' ), 'cw_sanitize_link', 'text', '' ),
@@ -205,6 +235,7 @@ function cw_customize_register_home( WP_Customize_Manager $wp_customize ): void 
 		'cw_stats_title'     => array( __( 'Stats heading', 'cinewright' ), 'sanitize_text_field', 'text', '' ),
 		'cw_stats'           => array( __( 'Stats (JSON)', 'cinewright' ), 'cw_sanitize_stats', 'textarea', __( 'A list of up to six items, each with a value and a label. Empty hides the section.', 'cinewright' ) ),
 		'cw_closing_title'   => array( __( 'Closing heading', 'cinewright' ), 'sanitize_text_field', 'text', '' ),
+		'cw_closing_lede'    => array( __( 'Closing line under the heading', 'cinewright' ), 'sanitize_text_field', 'text', '' ),
 	);
 	foreach ( $settings as $key => $def ) {
 		$wp_customize->add_setting(

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
 
 const PORT = Number(process.env.CW_PORT || 9400);
 const ORIGIN = `http://127.0.0.1:${PORT}`;
@@ -56,10 +57,33 @@ test.describe('front page: structure', () => {
     expect(await text('section[data-section="student-testimonials"] h2')).toBe('Testimonials from our students');
     expect(await text('section[data-section="tom-since-2002"] h2')).toBe("Tom's workshops since 2002");
     expect(await text('section[data-section="closing-cta"] h2')).toBe('Join me for Crafting Your Story.');
+    expect(await text('section[data-section="closing-cta"] p.closing__lede')).toBe('Make the film only you can make.');
     const stats = page.locator('section[data-section="tom-since-2002"] .stat');
     expect(await stats.evaluateAll((els) => els.map((e) => [e.querySelector('.stat__n').textContent, e.querySelector('.stat__l').textContent]))).toEqual([
       ['30+', 'Workshop'], ['200+', 'Students'], ['6', 'Countries'],
     ]);
+  });
+
+  test('every default string comes from the captured home page (index.json and index.html)', async ({ page }) => {
+    const norm = (s) => s.replace(/\s+/g, ' ').trim();
+    const cap = JSON.parse(fs.readFileSync('stardust/current/pages/index.json', 'utf8'));
+    const html = fs.readFileSync('stardust/current/pages/index.html', 'utf8');
+    const counters = [...html.matchAll(/elementor-counter-title">([^<]+)</g)].map((m) => m[1]);
+    const corpus = norm([...cap.body, ...cap.headings.map((h) => h.text), ...cap.ctas.map((c) => c.label), ...counters].join(' | '));
+    // Strings that are not in the capture. "Contact" is the secondary call to action: owner decision pending.
+    const EXEMPT = ['Contact'];
+    await page.goto('/');
+    const shown = await page.evaluate(() => {
+      const out = [];
+      const add = (sel) => document.querySelectorAll(sel).forEach((e) => out.push(e.textContent));
+      add('.hero h1'); add('.hero .summary'); add('.hero .text-link'); add('.hero .cw-cta a');
+      add('.panel h2'); add('.panel p'); add('.workshops__head h2'); add('.workshops__head p');
+      add('.proof h2'); add('.stats h2'); add('.stat__l'); add('.closing h2'); add('.closing__lede');
+      return out;
+    });
+    expect(shown.length).toBeGreaterThan(18);
+    for (const s of shown.map(norm)) if (!EXEMPT.includes(s)) expect(corpus, s).toContain(s);
+    for (const n of ['30', '200', '6']) expect(html).toContain(`data-to-value="${n}"`);
   });
 
   test('the workshops section lists exactly the upcoming workshops, in the same order', async ({ page, request }) => {
@@ -101,10 +125,13 @@ test.describe('front page: images', () => {
     expect(Number(await first.getAttribute('height'))).toBeGreaterThan(0);
     const others = await page.locator('main img').evaluateAll((els) => els.slice(1).map((e) => [e.getAttribute('loading'), e.getAttribute('fetchpriority'), e.src]));
     expect(others.length).toBeGreaterThan(3);
-    for (const [loading, priority, src] of others) {
+    others.forEach(([loading, priority, src], i) => {
       expect(loading, src).toBe('lazy');
-      expect(priority, src).toBeNull();
-    }
+      // Hero slides 2 to 4 are low priority; every other image has no hint.
+      if (i < 3) expect(priority, src).toBe('low');
+      else expect(priority, src).toBeNull();
+    });
+    expect(await page.locator('main img[fetchpriority="high"]').count()).toBe(1);
     expect(await page.locator('.hero__media').getAttribute('aria-hidden')).toBe('true');
   });
 
@@ -135,6 +162,75 @@ test.describe('front page: images', () => {
   });
 });
 
+test.describe('front page: photo settings', () => {
+  test('a missing id and a non-image post id give a type-only hero and type-only panels, without notices', async ({ page, request }) => {
+    const html = await (await request.get(home('badimg'))).text();
+    for (const w of NOTICE_WORDS) expect(textOf(html), w).not.toContain(w);
+    await page.goto(home('badimg'));
+    expect(await page.locator('section.hero').evaluate((e) => e.classList.contains('hero--type'))).toBe(true);
+    expect(await page.locator('section.hero img, .hero__media').count()).toBe(0);
+    expect(await page.locator('.panel__frame img').count()).toBe(0);
+    expect(await page.locator('main img[src=""], main img:not([src])').count()).toBe(0);
+  });
+
+  test('media-control slots win over the older id list; gaps keep their position', async ({ page }) => {
+    await page.goto(home('slots'));
+    expect(await page.locator('.hero__slide').count()).toBe(2);
+    expect(await page.locator('.hero__media').getAttribute('class')).toContain('hero__media--2');
+    const frames = await page.locator('.panel__frame').evaluateAll((els) => els.map((e) => e.querySelectorAll('img').length));
+    expect(frames).toEqual([0, 1, 0]);
+  });
+
+  test('a type-only hero has no minimum height at 768px, 1280px or 360px', async ({ page }) => {
+    for (const w of [360, 768, 1280]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto(home('noimg'));
+      const h = await page.locator('section.hero').evaluate((e) => [getComputedStyle(e).minHeight, e.getBoundingClientRect().height]);
+      expect(h[0], `${w}px`).toBe('0px');
+      if (w < 1024) expect(h[1], `${w}px`).toBeLessThan(600);
+    }
+  });
+
+  test('the header logo carries the priority hint only when no hero photo does', async ({ page }) => {
+    await page.goto('/');
+    expect(await page.locator('header img').getAttribute('fetchpriority')).toBeNull();
+    expect(await page.locator('header img').getAttribute('loading')).toBe('eager');
+    await page.goto(home('noimg'));
+    expect(await page.locator('header img').getAttribute('fetchpriority')).toBe('high');
+    await page.goto('/contact/');
+    expect(await page.locator('header img').getAttribute('fetchpriority')).toBe('high');
+  });
+
+  test('WebP output: JPEG maps to WebP only when the server can write it; PNG is untouched; quality 72 for WebP only', async ({ request }) => {
+    const o = await (await request.get('/?cw_test_img=1')).json();
+    if (o.supports) expect(o.jpeg).toEqual({ 'image/jpeg': 'image/webp' });
+    else expect(o.jpeg).toEqual([]);
+    expect(o.png['image/png']).toBeUndefined();
+    expect(o.q_webp).toBe(72);
+    expect(o.q_jpeg).toBe(82);
+    expect(o.q_png).toBe(82);
+    test.info().annotations.push({ type: 'webp-supported', description: String(o.supports) });
+  });
+});
+
+test.describe('front page notice on the edit screen', () => {
+  const notice = async (request, slug, as = 'admin') => (await request.get('/', { params: { cw_test_notice: slug, as } })).text();
+  test('shown on the page set as the front page, with links; absent on another page', async ({ request }) => {
+    const html = await notice(request, 'home');
+    expect(html).toContain('not shown on the front page');
+    expect(html).toContain('customize.php?autofocus%5Bsection%5D=cw_home');
+    expect(html).toContain('edit.php?post_type=cw_testimonial');
+    expect(await notice(request, 'contact')).toBe('');
+    expect(await notice(request, 'no-such-page')).toBe('');
+  });
+  test('users who cannot customize get no Customizer link', async ({ request }) => {
+    const html = await notice(request, 'home', 'editor');
+    expect(html).toContain('not shown on the front page');
+    expect(html).not.toContain('customize.php');
+    expect(html).toContain('edit.php?post_type=cw_testimonial');
+  });
+});
+
 test.describe('front page: testimonials and video', () => {
   test('quotes come from the testimonial posts; a post with no content only adds a video', async ({ page }) => {
     await page.goto('/');
@@ -145,6 +241,12 @@ test.describe('front page: testimonials and video', () => {
     expect(await quotes.first().locator('cite').innerText()).toBe('First Student, Test course');
     expect(await s.locator('.reel li').count()).toBe(3);
     expect(await s.innerText()).not.toContain('Video only');
+    // Inline formatting and links stay; images and scripts do not.
+    const third = quotes.nth(2);
+    expect(await third.locator('em').innerText()).toBe('Emphasis');
+    expect(await third.locator('a[href="https://example.com/"]').count()).toBe(1);
+    expect(await s.locator('.quotes img, .quotes script').count()).toBe(0);
+    expect(await third.innerHTML()).not.toContain('alert(1)');
   });
 
   test('each video is a plain link to vimeo.com with a poster; no iframe and no request to vimeo on load', async ({ page }) => {
@@ -225,6 +327,11 @@ test.describe('front page: stats', () => {
     expect(Object.keys(clean[0]).sort()).toEqual(['label', 'value']);
     expect(clean[0]).toEqual({ value: '0+', label: 'L0' });
     expect(JSON.parse(await san('[1,"x",{"value":"5","label":"Ok"}]'))).toEqual([{ value: '5', label: 'Ok' }]);
+    // Valid JSON that is not a list of items falls back to the default; an explicit empty list hides the section.
+    for (const bad of ['5', '"x"', '{"value":"5","label":"Ok"}', '[1,"x"]', '[{"label":"no value"}]']) {
+      expect(JSON.parse(await san(bad)).map((s) => s.value), bad).toEqual(['30+', '200+', '6']);
+    }
+    expect(await san('[]')).toBe('[]');
   });
 
   test('image id sanitizers keep up to four (hero) or three (panels) positive whole numbers', async ({ request }) => {
@@ -258,8 +365,34 @@ test.describe('front page: motion', () => {
       expect(a.d).toBe(4 * 7400);
       expect(a.it).toBe(Infinity);
     }
-    anims.forEach((a, i) => expect(a.delay).toBeCloseTo(i * 7400, 0));
+    // Each slide starts 1400ms before its hold; the first starts 1400ms in, so it is on at load.
+    anims.forEach((a, i) => expect(a.delay).toBeCloseTo(i * 7400 - 1400, 0));
   });
+
+  // At every sampled moment some slide is fully opaque: the outgoing one stays until the incoming one is in.
+  for (const [state, n] of [['p1', 1], ['p2', 2], ['p3', 3], ['', 4]]) {
+    test(`${n} hero photo(s): no blank frame at any time in a full cycle`, async ({ page }) => {
+      await page.goto(state ? home(state) : '/');
+      expect(await page.locator('.hero__slide').count()).toBe(n);
+      const cycle = n * 7400;
+      const worst = await page.evaluate((cycle) => {
+        const anims = document.getAnimations().filter((a) => a.effect?.target?.classList?.contains('hero__slide'));
+        anims.forEach((a) => a.pause());
+        const slides = [...document.querySelectorAll('.hero__slide')];
+        let min = 1;
+        const times = [];
+        for (let t = 0; t <= cycle * 2; t += 100) times.push(t);
+        // The instants a fade finishes, and just either side of them.
+        for (let k = 0; k < 2 * slides.length; k++) for (const d of [-1, 0, 1]) times.push(((k * 7400) % (cycle * 2)) + d);
+        for (const t of times.filter((x) => x >= 0)) {
+          anims.forEach((a) => { a.currentTime = t; });
+          min = Math.min(min, Math.max(...slides.map((s) => Number(getComputedStyle(s).opacity))));
+        }
+        return min;
+      }, cycle);
+      expect(worst).toBeGreaterThan(0.999);
+    });
+  }
 
   test('the home page script count is zero: no script runs on the front page', async ({ request }) => {
     const html = await (await request.get('/')).text();
@@ -298,6 +431,8 @@ test.describe('front page: CSS and layout', () => {
         const out = [];
         for (const el of document.querySelectorAll('main :is(a, button, input, select, textarea, summary)')) {
           if (!el.getClientRects().length) continue;
+          // A link inside a sentence of a quote is exempt from the target-size rule (WCAG 2.5.8).
+          if (el.closest('blockquote p')) continue;
           const r = el.getBoundingClientRect();
           if (r.width < 44 || r.height < 44) out.push(`${el.tagName} "${el.textContent.trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`);
         }

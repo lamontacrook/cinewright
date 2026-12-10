@@ -5,7 +5,7 @@
 
 /* Hero */
 .hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; min-height: 600px; background: var(--color-slate); }
-.hero--type { min-height: 0; }
+.hero.hero--type { min-height: 0; }
 .hero::after { content: ""; position: absolute; inset: auto 0 0; height: 96px; z-index: -1; background: linear-gradient(to bottom, rgba(16, 24, 48, 0), var(--color-slate)); }
 .hero__media { position: absolute; inset: 0; z-index: -2; --step: calc(var(--crossfade-duration) + var(--slide-hold)); }
 .hero__slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -16,21 +16,19 @@
 
 /* Crossfade: 1400ms fade, 6000ms hold, one photo after another. Each slide runs the full cycle,
    delayed by its position, and drifts in slowly. Reduced motion shows the first photo only. */
-.hero__media--2 { --n: 2; --kf: hero-2; --kf1: hero-2a; }
-.hero__media--3 { --n: 3; --kf: hero-3; --kf1: hero-3a; }
-.hero__media--4 { --n: 4; --kf: hero-4; --kf1: hero-4a; }
-@keyframes hero-2 { 0% { opacity: 0; transform: scale(1); } 9.46% { opacity: 1; } 50% { opacity: 1; } 59.46% { opacity: 0; transform: scale(1.08); } 59.47%, 100% { opacity: 0; transform: none; } }
-@keyframes hero-2a { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 1; } 59.46% { opacity: 0; transform: scale(1.08); } 59.47% { transform: none; } 90.54% { opacity: 0; } 100% { opacity: 1; transform: none; } }
-@keyframes hero-3 { 0% { opacity: 0; transform: scale(1); } 6.31% { opacity: 1; } 33.33% { opacity: 1; } 39.64% { opacity: 0; transform: scale(1.08); } 39.65%, 100% { opacity: 0; transform: none; } }
-@keyframes hero-3a { 0% { opacity: 1; transform: scale(1); } 33.33% { opacity: 1; } 39.64% { opacity: 0; transform: scale(1.08); } 39.65% { transform: none; } 93.69% { opacity: 0; } 100% { opacity: 1; transform: none; } }
-@keyframes hero-4 { 0% { opacity: 0; transform: scale(1); } 4.73% { opacity: 1; } 25% { opacity: 1; } 29.73% { opacity: 0; transform: scale(1.08); } 29.74%, 100% { opacity: 0; transform: none; } }
-@keyframes hero-4a { 0% { opacity: 1; transform: scale(1); } 25% { opacity: 1; } 29.73% { opacity: 0; transform: scale(1.08); } 29.74% { transform: none; } 95.27% { opacity: 0; } 100% { opacity: 1; transform: none; } }
+.hero__media--2 { --n: 2; --kf: hero-2; }
+.hero__media--3 { --n: 3; --kf: hero-3; }
+.hero__media--4 { --n: 4; --kf: hero-4; }
+/* One timeline per photo count: a slide fades in on top (z-index 2) over 1400ms, stays opaque until the
+   next one is fully in, then drops out. The first slide starts 1400ms in, so it is on at load. */
+@keyframes hero-2 { 0% { opacity: 0; transform: scale(1); z-index: 2; } 9.46% { opacity: 1; z-index: 2; } 9.47% { z-index: 1; } 59.46% { opacity: 1; transform: scale(1.08); } 59.47%, 100% { opacity: 0; transform: none; } }
+@keyframes hero-3 { 0% { opacity: 0; transform: scale(1); z-index: 2; } 6.31% { opacity: 1; z-index: 2; } 6.32% { z-index: 1; } 39.64% { opacity: 1; transform: scale(1.08); } 39.65%, 100% { opacity: 0; transform: none; } }
+@keyframes hero-4 { 0% { opacity: 0; transform: scale(1); z-index: 2; } 4.73% { opacity: 1; z-index: 2; } 4.74% { z-index: 1; } 29.73% { opacity: 1; transform: scale(1.08); } 29.74%, 100% { opacity: 0; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  .hero__media[class*="--"] .hero__slide { animation: var(--kf) calc(var(--step) * var(--n)) linear infinite backwards; }
-  .hero__media[class*="--"] .hero__slide:first-child { animation-name: var(--kf1); }
-  .hero__media[class*="--"] .hero__slide:nth-child(2) { animation-delay: var(--step); }
-  .hero__media[class*="--"] .hero__slide:nth-child(3) { animation-delay: calc(var(--step) * 2); }
-  .hero__media[class*="--"] .hero__slide:nth-child(4) { animation-delay: calc(var(--step) * 3); }
+  .hero__media[class*="--"] .hero__slide { animation: var(--kf) calc(var(--step) * var(--n)) linear infinite backwards; animation-delay: calc(var(--step) * (var(--i, 1) - 1) - var(--crossfade-duration)); }
+  .hero__media[class*="--"] .hero__slide:nth-child(2) { --i: 2; }
+  .hero__media[class*="--"] .hero__slide:nth-child(3) { --i: 3; }
+  .hero__media[class*="--"] .hero__slide:nth-child(4) { --i: 4; }
 }
 @media (prefers-reduced-motion: reduce) { .hero__slide:nth-child(n+2) { display: none; } }
 
@@ -46,7 +44,7 @@
 .panel__title::before { content: ""; display: block; width: 48px; height: 3px; margin-bottom: var(--spacing-sm); background: var(--color-safelight); }
 .panel__title a { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
 .panel__title a::after { content: ""; position: absolute; inset: 0; }
-.panel__title a:focus-visible { outline: 0; }
+@supports selector(:has(*)) { .panel__title a:focus-visible { outline: 0; } }
 .panel__frame:has(a:focus-visible) { outline: 3px solid var(--color-safelight); outline-offset: 3px; }
 .panel p { max-width: 30em; margin-top: var(--spacing-md); }
 
@@ -90,7 +88,7 @@
 }
 @media (min-width: 1024px) {
   .hero { min-height: min(86svh, 820px); }
-  .hero--type { min-height: 0; }
+  .hero.hero--type { min-height: 0; }
   .hero__text { padding-block: var(--spacing-2xl) var(--section-padding); }
   .first-timer, .workshops, .proof, .stats { padding-block: var(--section-padding); }
   .panels { grid-template-columns: repeat(3, minmax(0, 1fr)); }

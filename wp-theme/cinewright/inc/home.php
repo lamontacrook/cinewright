@@ -14,6 +14,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * A site path as a root-relative link that respects a subdirectory install: `/calendar/` becomes
+ * `/calendar/` (or `/site/calendar/` when WordPress lives in /site/).
+ *
+ * @param string $path Path starting with a slash.
+ */
+function cw_home_path( string $path ): string {
+	return wp_make_link_relative( home_url( $path ) );
+}
+
+/**
  * Default value for each front-page theme mod. `cw_stats` is JSON.
  *
  * @return array<string, string>
@@ -25,19 +35,20 @@ function cw_home_defaults(): array {
 		'cw_hero_link_label' => 'Upcoming 2027 Workshops',
 		'cw_panel_1_title'   => 'What is a Cinewright?',
 		'cw_panel_1_text'    => "From first shot to final edit you'll have hands on experience creating a documentary...",
-		'cw_panel_1_url'     => '/what-is-a-cinewright-2/',
+		'cw_panel_1_url'     => cw_home_path( '/what-is-a-cinewright-2/' ),
 		'cw_panel_2_title'   => 'Who am I?',
 		'cw_panel_2_text'    => 'Tom Donohue, EMMY-nominated National Geographic filmmaker and Maine Media Workshops faculty member leads small group expeditions to explore and document life in culturally rich settings.',
-		'cw_panel_2_url'     => '/who-we-are-4/',
+		'cw_panel_2_url'     => cw_home_path( '/who-we-are-4/' ),
 		'cw_panel_3_title'   => 'Why a Workshop?',
 		'cw_panel_3_text'    => 'The ultimate immersive educational experience.',
-		'cw_panel_3_url'     => '/why-a-workshop/',
+		'cw_panel_3_url'     => cw_home_path( '/why-a-workshop/' ),
 		'cw_workshops_title' => 'Upcoming 2027 Workshops',
 		'cw_workshops_intro' => 'Experiential learning in South America, Maine and virtually on-line.',
 		'cw_proof_title'     => 'Testimonials from our students',
 		'cw_stats_title'     => "Tom's workshops since 2002",
 		'cw_stats'           => '[{"value":"30+","label":"Workshop"},{"value":"200+","label":"Students"},{"value":"6","label":"Countries"}]',
 		'cw_closing_title'   => 'Join me for Crafting Your Story.',
+		'cw_closing_lede'    => 'Make the film only you can make.',
 	);
 }
 
@@ -49,7 +60,7 @@ function cw_home_defaults(): array {
  */
 function cw_home_text( string $key ): string {
 	$defaults = cw_home_defaults();
-	$hideable = array( 'cw_hero_standfirst', 'cw_hero_link_label', 'cw_workshops_intro', 'cw_stats_title', 'cw_panel_1_text', 'cw_panel_2_text', 'cw_panel_3_text' );
+	$hideable = array( 'cw_hero_standfirst', 'cw_hero_link_label', 'cw_workshops_intro', 'cw_stats_title', 'cw_closing_lede', 'cw_panel_1_text', 'cw_panel_2_text', 'cw_panel_3_text' );
 	return trim( cw_mod( $key, $defaults[ $key ] ?? '', in_array( $key, $hideable, true ) ) );
 }
 
@@ -101,29 +112,44 @@ function cw_sanitize_link( $value ): string {
 }
 
 /**
- * Media Library images saved in a theme mod, in order, skipping anything that is not an image.
+ * Media Library images chosen for a row of slots, keyed by slot number (1-based), skipping anything
+ * that is missing or not an image. Slots are the theme mods `{$prefix}_1` ... `{$prefix}_{$max}`
+ * (Customizer media controls, attachment ids). When no slot is set, the older comma-separated
+ * `$legacy_key` mod is read instead.
  *
- * @param string $key Theme mod name.
- * @param int    $max Most ids to return.
- * @return int[]
+ * @param string $prefix     Slot theme mod prefix, such as `cw_hero_image`.
+ * @param int    $max        Number of slots.
+ * @param string $legacy_key Older comma-separated theme mod.
+ * @return array<int, int> Slot number => attachment id.
  */
-function cw_home_images( string $key, int $max ): array {
+function cw_home_images( string $prefix, int $max, string $legacy_key ): array {
 	$ids = array();
-	foreach ( explode( ',', cw_sanitize_image_ids( get_theme_mod( $key, '' ), $max ) ) as $id ) {
-		if ( (int) $id > 0 && wp_attachment_is_image( (int) $id ) ) {
-			$ids[] = (int) $id;
+	for ( $i = 1; $i <= $max; $i++ ) {
+		$id = absint( get_theme_mod( "{$prefix}_{$i}", 0 ) );
+		if ( $id > 0 ) {
+			$ids[ $i ] = $id;
 		}
 	}
-	return $ids;
+	if ( ! $ids ) {
+		foreach ( array_values( array_filter( array_map( 'intval', explode( ',', cw_sanitize_image_ids( get_theme_mod( $legacy_key, '' ), $max ) ) ) ) ) as $n => $id ) {
+			$ids[ $n + 1 ] = $id;
+		}
+	}
+	return array_filter(
+		$ids,
+		static function ( $id ) {
+			return wp_attachment_is_image( $id );
+		}
+	);
 }
 
 /**
- * The hero photographs: up to four attachment ids. With none, the hero is type only.
+ * The hero photographs: up to four attachment ids in slot order. With none, the hero is type only.
  *
  * @return int[]
  */
 function cw_hero_images(): array {
-	return cw_home_images( 'cw_hero_images', 4 );
+	return array_values( cw_home_images( 'cw_hero_image', 4, 'cw_hero_images' ) );
 }
 
 /**
@@ -131,11 +157,12 @@ function cw_hero_images(): array {
  * without a value are dropped; at most six remain.
  *
  * @param string $json JSON text.
- * @return array<int, array{value: string, label: string}>|null Null when the text is not a JSON list.
+ * @return array<int, array{value: string, label: string}>|null Null when the text is not a JSON list of items; an empty list gives an empty array.
  */
 function cw_decode_stats( string $json ): ?array {
 	$data = json_decode( $json, true );
-	if ( ! is_array( $data ) ) {
+	// Not JSON, or JSON that is not a list (a number, a string, an object): not usable.
+	if ( ! is_array( $data ) || ( $data && array_keys( $data ) !== range( 0, count( $data ) - 1 ) ) ) {
 		return null;
 	}
 	$out = array();
@@ -156,7 +183,8 @@ function cw_decode_stats( string $json ): ?array {
 			break;
 		}
 	}
-	return $out;
+	// A list with no usable item is a mistake, not a request to hide the section; an empty list hides it.
+	return ( $data && ! $out ) ? null : $out;
 }
 
 /**
@@ -215,3 +243,53 @@ function cw_home_css( $files ): array {
 	return $files;
 }
 add_filter( 'cw_css_for_request', 'cw_home_css' );
+
+/**
+ * Whether the hero shows a photograph, so the header logo should not compete for fetch priority.
+ */
+function cw_logo_is_priority(): bool {
+	return ! ( ( is_front_page() && cw_hero_images() ) || ( is_singular() && has_post_thumbnail() ) );
+}
+
+/**
+ * Prints the notice for the page set as the front page: its own content is not shown. Prints nothing
+ * for any other page. Links to the Customizer only for users who can customize.
+ *
+ * @param int $post_id Page being edited.
+ */
+function cw_front_page_notice( int $post_id ): void {
+	if ( 'page' !== get_option( 'show_on_front' ) || $post_id <= 0 || (int) get_option( 'page_on_front' ) !== $post_id ) {
+		return;
+	}
+	$text = esc_html__( 'The text on this page is not shown on the front page. The front page is built from the Customizer, the workshop pages and the testimonials.', 'cinewright' );
+	$links = array();
+	if ( current_user_can( 'customize' ) ) {
+		$url     = add_query_arg( array( 'autofocus' => array( 'section' => 'cw_home' ) ), admin_url( 'customize.php' ) );
+		$links[] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Edit the text and photos under Appearance > Customize > Front page', 'cinewright' ) . '</a>';
+	}
+	if ( current_user_can( 'edit_posts' ) ) {
+		$links[] = '<a href="' . esc_url( admin_url( 'edit.php?post_type=cw_testimonial' ) ) . '">' . esc_html__( 'Edit the testimonials', 'cinewright' ) . '</a>';
+	}
+	echo '<div class="notice notice-info inline cw-front-notice"><p>' . $text . ( $links ? ' ' . implode( ' &middot; ', $links ) : '' ) . '</p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+}
+
+// Classic editor: under the title.
+add_action(
+	'edit_form_after_title',
+	static function ( $post ) {
+		if ( $post instanceof WP_Post && 'page' === $post->post_type ) {
+			cw_front_page_notice( (int) $post->ID );
+		}
+	}
+);
+
+// Block editor does not run edit_form_after_title; use the admin notice area there.
+add_action(
+	'admin_notices',
+	static function () {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( $screen && 'post' === $screen->base && 'page' === $screen->post_type && method_exists( $screen, 'is_block_editor' ) && $screen->is_block_editor() ) {
+			cw_front_page_notice( (int) get_the_ID() );
+		}
+	}
+);

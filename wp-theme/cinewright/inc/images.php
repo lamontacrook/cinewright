@@ -15,14 +15,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_filter( 'image_editor_output_format', 'cw_image_output_format' );
 
 /**
- * Writes JPEG uploads (and the sizes made from them) as WebP.
+ * Writes JPEG uploads (and the sizes made from them) as WebP, when the server's image editor can.
  *
  * @param array $formats Map of source mime type to output mime type.
  * @return array
  */
 function cw_image_output_format( $formats ): array {
-	$formats               = is_array( $formats ) ? $formats : array();
-	$formats['image/jpeg'] = 'image/webp';
+	$formats = is_array( $formats ) ? $formats : array();
+	if ( wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ) ) {
+		$formats['image/jpeg'] = 'image/webp';
+	}
 	return $formats;
 }
 

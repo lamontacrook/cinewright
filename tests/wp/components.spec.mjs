@@ -474,7 +474,7 @@ test.describe('central CSS map', () => {
   });
 
   test('a part used without its CSS reports a doing-it-wrong notice (video without video.css)', async ({ request }) => {
-    const bad = await (await request.get(comp('video', { url: 'https://vimeo.com/76979871', title: 'X' }, { noreg: '1', cw_test_home: 'notest' }))).text();
+    const bad = await (await request.get(comp('video', { url: 'https://vimeo.com/76979871', title: 'X' }, { noreg: '1' }))).text();
     expect(bad).toContain('cw_video_facade');
     expect(bad).toContain('video.css is not loaded');
     const good = await (await request.get(comp('video', { url: 'https://vimeo.com/76979871', title: 'X' }))).text();
