@@ -19,7 +19,9 @@ cw_require_css( 'cards', 'template-parts/post-card' );
 	<div class="post-card__body">
 		<h2><a href="<?php the_permalink(); ?>" rel="bookmark"><?php the_title(); ?></a></h2>
 		<p class="meta"><time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time></p>
-		<p class="post-card__excerpt"><?php echo esc_html( wp_strip_all_tags( get_the_excerpt() ) ); ?></p>
+		<?php if ( ! post_password_required() ) : ?>
+			<p class="post-card__excerpt"><?php echo esc_html( wp_strip_all_tags( get_the_excerpt() ) ); ?></p>
+		<?php endif; ?>
 		<a class="text-link post-card__more" href="<?php the_permalink(); ?>"><?php esc_html_e( 'Continue reading', 'cinewright' ); ?><span class="screen-reader-text"> <?php the_title(); ?></span></a>
 	</div>
 </article>

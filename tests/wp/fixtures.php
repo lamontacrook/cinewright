@@ -1196,3 +1196,26 @@ add_action( 'init', function () {
 	}
 	flush_rewrite_rules( false );
 }, 41 );
+
+// ---------------------------------------------------------------------------------------------
+// Task 9 fix round 1: locked calendar, locked post, default-category post, block-inserted form.
+// ---------------------------------------------------------------------------------------------
+add_action( 'init', function () {
+	if ( get_page_by_path( 'tpl-locked-post', OBJECT, 'post' ) && get_page_by_path( 'cal-locked' ) ) {
+		return;
+	}
+	if ( ! get_page_by_path( 'tpl-locked-post', OBJECT, 'post' ) ) {
+		wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_name' => 'tpl-locked-post', 'post_title' => 'Locked template post', 'post_date' => '2025-02-01 10:00:00', 'post_date_gmt' => '2025-02-01 10:00:00', 'post_password' => 'cw-test-password', 'post_excerpt' => 'quokkasecret excerpt', 'post_content' => '<p>Body with quokkaprotect inside.</p>', 'post_author' => 1 ) );
+		wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_name' => 'tpl-post-default', 'post_title' => 'Default category post', 'post_date' => '2025-01-01 10:00:00', 'post_date_gmt' => '2025-01-01 10:00:00', 'post_content' => '<p>Default category body.</p>', 'post_author' => 1 ) );
+	}
+	$pages = array(
+		'cal-locked' => array( 'Calendar locked', '<p>Locked calendar body.</p>', array( '_wp_page_template' => 'templates/calendar.php' ), 'cw-test-password' ),
+		'form-block' => array( 'Form block', "<!-- wp:forminator/forms {\"module_id\":\"1\"} /-->", array(), '' ),
+	);
+	foreach ( $pages as $slug => $d ) {
+		if ( ! get_page_by_path( $slug ) ) {
+			wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $d[0], 'post_content' => $d[1], 'meta_input' => $d[2], 'post_password' => $d[3] ) );
+		}
+	}
+	flush_rewrite_rules( false );
+}, 41 );

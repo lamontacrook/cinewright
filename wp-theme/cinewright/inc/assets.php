@@ -104,20 +104,25 @@ function cw_css_for_request(): array {
 	} elseif ( is_singular() ) {
 		$files[] = 'content';
 		$post    = get_post();
-		if ( is_page_template( 'templates/workshop.php' ) || ( $post && cw_is_workshop( $post->ID ) ) ) {
-			array_push( $files, 'workshop', 'video' );
-		}
-		if ( is_page_template( 'templates/calendar.php' ) ) {
-			$files[] = 'workshop';
-		}
-		if ( $post && ! post_password_required( $post ) && preg_match( '#video-facade|vimeo-facade|youtube\.com|youtu\.be|vimeo\.com#i', (string) $post->post_content ) ) {
-			$files[] = 'video';
-		}
-		if ( is_singular( 'post' ) ) {
-			$files[] = 'post';
-		}
-		if ( cw_request_has_form() ) {
+		if ( $post && post_password_required( $post ) ) {
+			// A locked page shows the title, the password form and the closing band only.
 			$files[] = 'forms';
+		} else {
+			if ( is_page_template( 'templates/workshop.php' ) || ( $post && cw_is_workshop( $post->ID ) ) ) {
+				array_push( $files, 'workshop', 'video' );
+			}
+			if ( is_page_template( 'templates/calendar.php' ) ) {
+				$files[] = 'workshop';
+			}
+			if ( $post && preg_match( '#video-facade|vimeo-facade|youtube\.com|youtu\.be|vimeo\.com#i', (string) $post->post_content ) ) {
+				$files[] = 'video';
+			}
+			if ( is_singular( 'post' ) ) {
+				$files[] = 'post';
+			}
+			if ( cw_request_has_form() ) {
+				$files[] = 'forms';
+			}
 		}
 	}
 	$files = apply_filters( 'cw_css_for_request', $files );

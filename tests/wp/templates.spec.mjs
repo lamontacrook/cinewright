@@ -279,9 +279,40 @@ test.describe('search', () => {
   });
 });
 
+test.describe('protected posts', () => {
+  test('search never finds a locked post by its body, and never lists it', async ({ page, request }) => {
+    await page.goto('/?s=quokkaprotect');
+    expect(await page.locator('article.post-card').count()).toBe(0);
+    expect(await page.locator('section[data-section="empty-state"]').count()).toBe(1);
+    const html = await (await request.get('/?s=quokkaprotect')).text();
+    expect(html).not.toContain('Locked template post');
+  });
+
+  test('a locked post in a list shows its title but no excerpt', async ({ page }) => {
+    await page.goto('/category/uncategorized/');
+    const card = page.locator('article.post-card', { hasText: 'Locked template post' });
+    expect(await card.count()).toBe(1);
+    expect(await card.locator('.post-card__excerpt').count()).toBe(0);
+    expect(await card.innerText()).not.toContain('quokka');
+  });
+
+  test('the default category is left out of the eyebrow', async ({ page }) => {
+    await page.goto('/tpl-post-default/');
+    expect(await page.locator('p.eyebrow').innerText()).toBe('January 1, 2025');
+  });
+
+  test('a locked calendar and a locked workshop show the form and the closing band', async ({ page }) => {
+    for (const p of ['/cal-locked/', '/ws-protected-full/']) {
+      await page.goto(p);
+      expect(await page.locator('form.post-password-form').count(), p).toBe(1);
+      expect(await page.locator('section[data-section="upcoming-workshops"], .workshop-card').count(), p).toBe(0);
+    }
+  });
+});
+
 test.describe('inline CSS budget (bytes)', () => {
   const css = async (request, p) => (await (await request.get(p)).text()).match(/<style id="cw-css">([\s\S]*?)<\/style>/)[1];
-  for (const p of ['/cal-test/', '/prod-test/', '/tpl-post-a/', '/category/tpl-notes/', '/?s=zebraquartz', '/?s=zzzqqqnothing', '/no-such-page-here/', '/nl-test/?cw_test_user=admin', '/reg-test/', '/private-videos/', '/']) {
+  for (const p of ['/cal-test/', '/prod-test/', '/tpl-post-a/', '/category/tpl-notes/', '/?s=zebraquartz', '/?s=zzzqqqnothing', '/no-such-page-here/', '/nl-test/?cw_test_user=admin', '/reg-test/', '/private-videos/', '/ws-protected-full/', '/cal-locked/', '/']) {
     test(`at most 24,576 on ${p}`, async ({ request }) => {
       const bytes = Buffer.byteLength(await css(request, p), 'utf8');
       console.log(`inline css ${p}: ${bytes}`);
@@ -298,6 +329,14 @@ test.describe('inline CSS budget (bytes)', () => {
     expect(await has('/nl-test/')).toBe(false);
     expect(await has('/tpl-post-a/')).toBe(false);
     expect(await has('/cal-test/')).toBe(false);
+    expect(await has('/form-block/')).toBe(true); // a Forminator block comment
+    // A locked page loads content and forms only.
+    for (const p of ['/ws-protected-full/', '/cal-locked/']) {
+      const c = await css(request, p);
+      expect(c, p).toContain('.search-form');
+      expect(c, p).not.toContain('.workshop-card');
+      expect(c, p).not.toContain('.video-facade');
+    }
     // The post navigation CSS is for single posts only.
     const hasNav = async (p) => (await css(request, p)).includes('.post-nav');
     expect(await hasNav('/tpl-post-a/')).toBe(true);

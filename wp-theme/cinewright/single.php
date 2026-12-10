@@ -18,7 +18,8 @@ while ( have_posts() ) :
 	$cw_image    = ( ! $cw_locked && has_post_thumbnail() ) ? (int) get_post_thumbnail_id() : 0;
 	$cw_eyebrow  = '';
 	if ( ! $cw_locked ) {
-		$cw_cats    = wp_list_pluck( (array) get_the_category(), 'name' );
+		$cw_cats    = wp_list_pluck( array_filter( (array) get_the_category(), static fn( $t ) => (int) $t->term_id !== (int) get_option( 'default_category' ) ), 'name' );
+		$cw_cats    = array_values( $cw_cats );
 		$cw_eyebrow = implode( ' · ', array_filter( array( get_the_date(), $cw_cats ? $cw_cats[0] : '' ) ) );
 	}
 	cw_page_head(

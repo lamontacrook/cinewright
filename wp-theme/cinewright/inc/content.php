@@ -23,8 +23,9 @@ function cw_demote_h1_blocks( $html, $block ) {
 	if ( ! is_string( $html ) || ! is_array( $block ) || 'core/heading' !== ( $block['blockName'] ?? '' ) || 1 !== (int) ( $block['attrs']['level'] ?? 2 ) || ! cw_is_front_end() ) {
 		return $html;
 	}
-	$html = (string) preg_replace( '#^(\s*)<h1\b#i', '$1<h2', $html, 1 );
-	return (string) preg_replace( '#</h1>(\s*)$#i', '</h2>$1', $html, 1 );
+	// One operation: both tags change, or the input comes back unchanged.
+	$out = preg_replace( '#^(\s*)<h1\b([^>]*)>(.*)</h1>(\s*)$#is', '$1<h2$2>$3</h2>$4', $html, 1 );
+	return is_string( $out ) ? $out : $html;
 }
 
 add_action( 'init', 'cw_register_newsletter_shortcode', 99 );
@@ -79,8 +80,22 @@ function cw_request_has_form(): bool {
 		return true;
 	}
 	$content = (string) $post->post_content;
-	if ( preg_match( '#<form\b|\[forminator|plugin-form#i', $content ) ) {
+	if ( preg_match( '#<form\b|\[forminator|<!-- wp:forminator/|<!-- wp:block |\[contact-form-7|\[wpforms|\[gravityform|\[ninja_form|plugin-form#i', $content ) ) {
 		return true;
 	}
 	return has_shortcode( $content, 'newsletter' ) && current_user_can( 'edit_pages' );
+}
+
+add_action( 'pre_get_posts', 'cw_search_hides_protected' );
+
+/**
+ * Front end search: core matches the body of password-protected posts, which would show their titles and
+ * excerpts. The main search query leaves them out.
+ *
+ * @param WP_Query $query Query.
+ */
+function cw_search_hides_protected( $query ): void {
+	if ( ! is_admin() && $query->is_main_query() && $query->is_search() ) {
+		$query->set( 'has_password', false );
+	}
 }
