@@ -1,0 +1,32 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "steps": [
+    {
+      "step": "login"
+    },
+    {
+      "step": "defineWpConfigConsts",
+      "consts": {
+        "WP_DEBUG": true,
+        "WP_DEBUG_DISPLAY": true,
+        "WP_DEBUG_LOG": false
+      }
+    },
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "blogname": "Cinewright",
+        "permalink_structure": "/%postname%/"
+      }
+    },
+    {
+      "step": "activateTheme",
+      "themeFolderName": "cinewright"
+    }
+  ]
+}

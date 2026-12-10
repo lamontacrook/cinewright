@@ -7,10 +7,12 @@ A redesign of https://cinewright.com/ (documentary travel workshops), produced w
 This started as a design project. The deliverable is now a standalone WordPress theme
 (`wp-theme/cinewright/`) built from the design and the homepage prototype. Prototypes and the
 design specification remain the source of truth for the look. Nothing here is deployed; the owner
-does the cut-over from a runbook.
+does the cut-over from a runbook that the plan produces later (`docs/wp/staging-runbook.md`, Task 18).
 
 ## Goal
 
+- **Deliverable:** a standalone WordPress theme, `wp-theme/cinewright/`, that implements the
+  design below, scores 100 on Lighthouse and gives clean structured facts to AI search.
 - **Direction:** more expressive and cinematic.
 - **Audience:** new visitors deciding whether to sign up for a documentary travel workshop.
 - **Mode:** brand-faithful. Palette, logo and font families are pinned to what was captured
@@ -28,6 +30,12 @@ does the cut-over from a runbook.
 | `stardust/state.json` | Per-page status. `index` is prototyped; the other four pages are directed. |
 | `stardust/journal.md`, `stardust/status.jsonl` | Append-only history. Add entries; never rewrite old ones. |
 | `stardust/scripts/` | Copies of the plugin scripts the pipeline runs. |
+| `wp-theme/cinewright/` | The WordPress theme (the deliverable). |
+| `tests/wp/` | Playground blueprints, fixtures mu-plugin and Playwright specs. |
+| `tools/` | Build scripts, such as `package.mjs`. |
+| `playwright.config.mjs` | Test config; starts the Playground server itself. |
+| `dist/` | Built `cinewright.zip` (git-ignored). |
+| `docs/superpowers/plans/` | The WordPress theme implementation plan. |
 | `.impeccable/` | Design-detector config, including narrowly scoped ignore entries. |
 
 Screenshots, `stardust/validation/` and `stardust/.work/` are git-ignored run residue.
@@ -54,7 +62,8 @@ node stardust/scripts/stardust/design-validate.mjs design
 WordPress theme (WordPress runs only through `@wp-playground/cli`; no PHP or Docker needed):
 
 ```bash
-npm run wp:start   # Playground on http://127.0.0.1:9400, admin logged in, theme mounted live
+npm run wp:start   # Playground on http://127.0.0.1:9400 (CW_PORT to change), admin logged in, theme mounted live
+npm run wp:serve   # same, anonymous; what the tests use
 npm test           # Playwright; starts and stops the Playground server itself
 npm run package    # writes dist/cinewright.zip (single top-level cinewright/ folder)
 ```

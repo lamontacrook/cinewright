@@ -4,9 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "wp:start": "wp-playground-cli server --port 9400 --blueprint tests/wp/blueprint.json --blueprint-may-read-adjacent-files --mount ./wp-theme/cinewright:/wordpress/wp-content/themes/cinewright --mount ./tests/wp/fixtures.php:/wordpress/wp-content/mu-plugins/cinewright-fixtures.php",
+    "wp:start": "wp-playground-cli server --port ${CW_PORT:-9400} --blueprint tests/wp/blueprint-admin.json --blueprint-may-read-adjacent-files --mount ./wp-theme/cinewright:/wordpress/wp-content/themes/cinewright --mount ./tests/wp/fixtures.php:/wordpress/wp-content/mu-plugins/cinewright-fixtures.php",
     "test": "playwright test",
-    "package": "node tools/package.mjs"
+    "package": "node tools/package.mjs",
+    "wp:serve": "wp-playground-cli server --port ${CW_PORT:-9400} --blueprint tests/wp/blueprint.json --blueprint-may-read-adjacent-files --mount ./wp-theme/cinewright:/wordpress/wp-content/themes/cinewright --mount ./tests/wp/fixtures.php:/wordpress/wp-content/mu-plugins/cinewright-fixtures.php"
   },
   "keywords": [],
   "author": "",
