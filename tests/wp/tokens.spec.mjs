@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { NAMED_COLORS } from './css-named-colors.mjs';
 import { generated, tokensPath } from '../../tools/build-tokens.mjs';
 
 // These checks read files on disk; they do not use the WordPress server.
@@ -12,39 +13,58 @@ const toRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const palette = hexes.map(toRgb);
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
 
-// Declarations as [property, value] pairs, so a rule can depend on the property name.
-function declarations(src) {
-  return [...stripComments(src).matchAll(/([\w-]+)\s*:\s*([^;{}]+);/g)].map((m) => [m[1], m[2]]);
-}
-
 test('there are exactly eight captured hex colours', () => {
   expect(hexes).toHaveLength(8);
 });
 
-test('tokens.css and base.css contain no colour outside the palette', () => {
-  const named = /\b(red|blue|green|black|white|gray|grey|orange|yellow|purple|pink|brown|cyan|magenta|navy|teal|silver|gold|lime|maroon|olive|aqua|fuchsia)\b/i;
-  for (const f of ['tokens.css', 'base.css']) {
-    const src = stripComments(css(f));
-    for (const h of src.match(/#[0-9a-fA-F]{3,8}\b/g) || []) expect(hexes, `${f}: ${h}`).toContain(h.toLowerCase());
-    expect(src, `${f}: hsl/oklch/lab/color-mix/color()`).not.toMatch(/\b(hsla?|oklch|oklab|lab|lch|hwb|color-mix|color)\(/i);
-    for (const [prop, val] of declarations(src)) {
-      // Font names and url() paths are not colours.
-      const v = val.replace(/--[\w-]+/g, '').replace(/url\([^)]*\)/g, '').replace(/"[^"]*"/g, '');
-      if (!/^(--)?(color|background|border|outline|box-shadow|text-shadow|accent|caret|fill|stroke|scrollbar|--[\w-]+)/.test(prop)) continue;
-      if (prop.startsWith('--font') || prop.startsWith('--body-font')) continue;
-      expect(v, `${f}: ${prop}: ${val}`).not.toMatch(named);
-    }
-    for (const [prop, val] of declarations(src)) {
-      for (const m of val.matchAll(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/gi)) {
-        const ch = [+m[1], +m[2], +m[3]];
-        const inPalette = palette.some((p) => p.every((v, i) => v === ch[i]));
-        // Black is allowed for shadow tokens only: black was a captured colour and
-        // tokens.json (the approved source) uses black-alpha for the lift shadow.
-        const blackShadow = ch.every((v) => v === 0) && prop.startsWith('--') && prop.includes('shadow');
-        expect(inPalette || blackShadow, `${f}: ${prop}: ${m[0]}`).toBe(true);
+// Returns a list of palette violations in a CSS source string.
+function checkCss(src) {
+  const bad = [];
+  const named = new RegExp(`(?<![\\w-])(${NAMED_COLORS.join('|')})(?![\\w-])`, 'i');
+  const text = stripComments(src);
+  for (const h of text.match(/#[0-9a-fA-F]{3,8}\b/g) || []) {
+    if (!hexes.includes(h.toLowerCase())) bad.push(`hex ${h}`);
+  }
+  // The last declaration in a block may have no trailing semicolon.
+  const decls = [...text.matchAll(/([\w-]+)\s*:\s*([^;{}]+?)\s*(?=;|\}|$)/g)].map((m) => [m[1], m[2]]);
+  for (const [prop, val] of decls) {
+    // Font names, url() paths and custom property names are not colours.
+    const v = val.replace(/url\([^)]*\)/gi, '').replace(/"[^"]*"|'[^']*'/g, '').replace(/--[\w-]+/g, '');
+    if (/(?<![\w-])(hsla?|oklch|oklab|lab|lch|hwb|color-mix|color)\(/i.test(v)) bad.push(`${prop}: non-rgb colour function in "${val}"`);
+    if (named.test(v)) bad.push(`${prop}: named colour in "${val}"`);
+    for (const m of v.matchAll(/rgba?\(([^)]*)\)/gi)) {
+      const ch = m[1].split(/[\s,/]+/).filter(Boolean).slice(0, 3);
+      if (ch.length < 3 || ch.some((c) => !/^\d+$/.test(c))) {
+        bad.push(`${prop}: rgb channels must be integers: ${m[0]}`);
+        continue;
       }
+      const n = ch.map(Number);
+      const inPalette = palette.some((p) => p.every((x, i) => x === n[i]));
+      // Black is allowed for shadow tokens only: black was a captured colour and
+      // tokens.json (the approved source) uses black-alpha for the lift shadow.
+      const blackShadow = n.every((x) => x === 0) && prop.startsWith('--') && prop.includes('shadow');
+      if (!inPalette && !blackShadow) bad.push(`${prop}: rgb outside palette: ${m[0]}`);
     }
   }
+  return bad;
+}
+
+test('palette checker self-test', () => {
+  const violations = [
+    'a{color: tomato}', 'a{color: rebeccapurple;}', 'a{background: crimson;}',
+    'a{color: rgb(100% 0% 0%);}', 'a{color: rgb(200.5 10 10);}', 'a{color: red}',
+    'a{color: rgb(200,10,10);}', 'a{color: rgba(0,0,0,.5);}', 'a{color: #ff0000;}', 'a{color: hsl(0 50% 50%);}',
+  ];
+  for (const css_ of violations) expect(checkCss(css_), css_).not.toHaveLength(0);
+  const ok = [
+    ':root{--x-shadow: rgba(0,0,0,.4)}', 'a{color: var(--color-safelight);}', 'a{color: transparent}',
+    'a{border-color: currentColor;}', 'a{color: rgb(16 24 48 / 0.5)}',
+  ];
+  for (const css_ of ok) expect(checkCss(css_), css_).toHaveLength(0);
+});
+
+test('tokens.css and base.css contain no colour outside the palette', () => {
+  for (const f of ['tokens.css', 'base.css']) expect(checkCss(css(f)), f).toEqual([]);
 });
 
 test('tokens.css defines every custom property in the prototype :root', () => {

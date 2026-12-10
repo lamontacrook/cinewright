@@ -33,6 +33,9 @@ function value(n, from) {
   throw new Error('Unhandled token value: ' + JSON.stringify(v));
 }
 
+if (!Object.values(tokens.color ?? {}).some((c) => c.$value?.hex)) {
+  throw new Error('No colour tokens found in design/tokens/tokens.json');
+}
 const lines = [];
 const seen = new Map();
 function walk(node, segs) {
@@ -53,9 +56,6 @@ function walk(node, segs) {
   }
 }
 walk(tokens, []);
-if (!Object.values(tokens.color ?? {}).some((c) => c.$value?.hex)) {
-  throw new Error('No colour tokens found in design/tokens/tokens.json');
-}
 
 const face = (w) => `@font-face {
   font-family: Montserrat;
