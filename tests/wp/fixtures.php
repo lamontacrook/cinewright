@@ -685,7 +685,7 @@ add_action( 'init', function () {
 	$img  = cw_test_image();
 	$meta = array( '_wp_page_template' => 'templates/workshop.php', '_thumbnail_id' => $img );
 	$new  = array(
-		'ws-full'           => array( 'Workshop full', cw_test_workshop_content( $img ), array_merge( $meta, array( '_cw_start_date' => '2099-03-02', '_cw_end_date' => '2099-03-09', '_cw_place' => 'Test place F', '_cw_price' => '5100', '_cw_capacity' => '7', '_cw_summary' => 'Full summary sentence.' ) ), '' ),
+		'ws-full'           => array( 'Workshop full', cw_test_workshop_content( $img ), array_merge( $meta, array( '_cw_start_date' => '2099-03-02', '_cw_end_date' => '2099-03-09', '_cw_place' => 'Test place F', '_cw_price' => '5100', '_cw_currency' => 'USD', '_cw_capacity' => '7', '_cw_summary' => 'Full summary sentence.' ) ), '' ),
 		'ws-past-full'      => array( 'Workshop past full', cw_test_workshop_content( $img ), array_merge( $meta, array( '_cw_status' => 'past', '_cw_start_date' => '2098-03-02', '_cw_summary' => 'Past full summary.' ) ), '' ),
 		'ws-long'           => array( 'A very long workshop title that goes on about shooting editing and telling stories about real people', '<p>Body.</p>', array( '_wp_page_template' => 'templates/workshop.php' ), '' ),
 		'ws-long-unbroken'  => array( str_repeat( 'Cinewright', 9 ), '<p>Body.</p>', array( '_wp_page_template' => 'templates/workshop.php' ), '' ),
@@ -932,3 +932,18 @@ add_action( 'init', function () {
 		}
 	}
 }, 27 );
+
+// Task 12 fix round 1: ?cw_test_nocurrency=1 hides the stored currency row of every workshop;
+// ?cw_test_org=founder sets the "founded" box and a year; ?cw_test_org=noname clears the person's name.
+add_filter( 'get_post_metadata', function ( $value, $post_id, $key ) {
+	return ( '_cw_currency' === $key && isset( $_GET['cw_test_nocurrency'] ) ) ? false : $value;
+}, 10, 3 );
+add_filter( 'theme_mod_cw_org_founder_is_founder', function ( $value ) {
+	return ( 'founder' === ( $_GET['cw_test_org'] ?? '' ) ) ? true : $value;
+} );
+add_filter( 'theme_mod_cw_org_founding_year', function ( $value ) {
+	return ( 'founder' === ( $_GET['cw_test_org'] ?? '' ) ) ? 2005 : $value;
+} );
+add_filter( 'theme_mod_cw_org_founder', function ( $value ) {
+	return ( 'noname' === ( $_GET['cw_test_org'] ?? '' ) ) ? '' : $value;
+} );

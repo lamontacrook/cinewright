@@ -89,17 +89,18 @@ function cw_secondary_cta(): array {
 }
 
 /**
- * Organisation facts. Instagram and Facebook can be cleared (an empty value hides the link). Defaults are the values captured in stardust/current/pages/index.json
- * ("since 2002" is from the stats heading). `sms` is the bare number, not a URI.
+ * Organisation facts. Instagram and Facebook can be cleared (an empty value hides the link). Defaults are the values captured in stardust/current/pages/index.json.
+ * The person's name and page can be cleared; the founding year is empty until the owner sets it (the capture only says "Tom's workshops since 2002"). `sms` is the bare number, not a URI.
  *
- * @return array{name: string, founder: string, founder_url: string, founding_year: int, sms: string, instagram: string, facebook: string}
+ * @return array{name: string, founder: string, founder_url: string, founding_year: int, founder_is_founder: bool, sms: string, instagram: string, facebook: string}
  */
 function cw_org(): array {
 	return array(
 		'name'          => cw_mod( 'cw_org_name', 'Cinewright' ),
-		'founder'       => cw_mod( 'cw_org_founder', 'Tom Donohue' ),
-		'founder_url'   => cw_mod( 'cw_org_founder_url', 'https://www.mainemedia.edu/faculty/list/tom-donohue/' ),
-		'founding_year' => (int) cw_mod( 'cw_org_founding_year', '2002' ),
+		'founder'       => cw_mod( 'cw_org_founder', 'Tom Donohue', true ),
+		'founder_url'   => cw_mod( 'cw_org_founder_url', 'https://www.mainemedia.edu/faculty/list/tom-donohue/', true ),
+		'founding_year' => (int) cw_mod( 'cw_org_founding_year', '', true ),
+		'founder_is_founder' => (bool) get_theme_mod( 'cw_org_founder_is_founder', false ),
 		'sms'           => cw_mod( 'cw_org_sms', '+12022463321' ),
 		'instagram'     => cw_mod( 'cw_org_instagram', 'https://www.instagram.com/cinewright/', true ),
 		'facebook'      => cw_mod( 'cw_org_facebook', 'https://www.facebook.com/cinewrightworkshops', true ),
@@ -137,9 +138,9 @@ function cw_customize_register( WP_Customize_Manager $wp_customize ): void {
 		'cw_cta2_label'        => array( 'cw_cta', __( 'Second label', 'cinewright' ), 'Contact', 'sanitize_text_field', 'text' ),
 		'cw_cta2_url'          => array( 'cw_cta', __( 'Second link', 'cinewright' ), home_url( '/contact/' ), 'cw_sanitize_cta_url', 'text' ),
 		'cw_org_name'          => array( 'cw_org', __( 'Name', 'cinewright' ), 'Cinewright', 'sanitize_text_field', 'text' ),
-		'cw_org_founder'       => array( 'cw_org', __( 'Founder', 'cinewright' ), 'Tom Donohue', 'sanitize_text_field', 'text' ),
-		'cw_org_founder_url'   => array( 'cw_org', __( 'Founder page', 'cinewright' ), 'https://www.mainemedia.edu/faculty/list/tom-donohue/', 'esc_url_raw', 'url' ),
-		'cw_org_founding_year' => array( 'cw_org', __( 'Founding year', 'cinewright' ), '2002', 'absint', 'number' ),
+		'cw_org_founder'       => array( 'cw_org', __( 'Person who leads the workshops', 'cinewright' ), 'Tom Donohue', 'sanitize_text_field', 'text' ),
+		'cw_org_founder_url'   => array( 'cw_org', __( 'Their page', 'cinewright' ), 'https://www.mainemedia.edu/faculty/list/tom-donohue/', 'esc_url_raw', 'url' ),
+		'cw_org_founding_year' => array( 'cw_org', __( 'Founding year (leave empty if unknown)', 'cinewright' ), '', 'absint', 'number' ),
 		'cw_org_sms'           => array( 'cw_org', __( 'Text message number', 'cinewright' ), '+12022463321', 'cw_sanitize_phone', 'text' ),
 		'cw_org_instagram'     => array( 'cw_org', __( 'Instagram', 'cinewright' ), 'https://www.instagram.com/cinewright/', 'esc_url_raw', 'url' ),
 		'cw_org_facebook'      => array( 'cw_org', __( 'Facebook', 'cinewright' ), 'https://www.facebook.com/cinewrightworkshops', 'esc_url_raw', 'url' ),
@@ -162,6 +163,22 @@ function cw_customize_register( WP_Customize_Manager $wp_customize ): void {
 			)
 		);
 	}
+	$wp_customize->add_setting(
+		'cw_org_founder_is_founder',
+		array(
+			'default'           => false,
+			'sanitize_callback' => 'rest_sanitize_boolean',
+			'transport'         => 'refresh',
+		)
+	);
+	$wp_customize->add_control(
+		'cw_org_founder_is_founder',
+		array(
+			'section' => 'cw_org',
+			'label'   => __( 'This person founded the organisation', 'cinewright' ),
+			'type'    => 'checkbox',
+		)
+	);
 }
 
 add_action( 'customize_register', 'cw_customize_register_home' );

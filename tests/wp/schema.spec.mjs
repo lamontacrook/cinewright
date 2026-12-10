@@ -86,12 +86,13 @@ test.describe('global nodes', () => {
     expect(org.name).toBe('Cinewright');
     expect(org.logo).toContain('/assets/img/logo.webp');
     expect(org.sameAs).toEqual(['https://www.instagram.com/cinewright/', 'https://www.facebook.com/cinewrightworkshops']);
-    expect(org.founder).toEqual({ '@id': `${home}#founder` });
-    expect(org.foundingDate).toBe('2002');
+    expect(org.founder).toBeUndefined();
+    expect(org.foundingDate).toBeUndefined();
     const person = find(graph, 'Person');
     expect(person['@id']).toBe(`${home}#founder`);
     expect(person.name).toBe('Tom Donohue');
     expect(person.sameAs).toEqual(['https://www.mainemedia.edu/faculty/list/tom-donohue/']);
+    expect(person.affiliation).toEqual({ '@id': `${home}#org` });
     const site = find(graph, 'WebSite');
     expect(site['@id']).toBe(`${home}#site`);
     expect(site.url).toBe(home);
@@ -113,6 +114,22 @@ test.describe('global nodes', () => {
     expect(find(graph, 'Organization').logo).toContain('cw-test-hero');
     const bare = await load(request, '/?cw_test_social=empty');
     expect(find(bare.graph, 'Organization').sameAs).toBeUndefined();
+  });
+
+  test('founder and founding date appear only when the owner sets them', async ({ request }) => {
+    const { graph } = await load(request, '/?cw_test_org=founder');
+    const home = find(graph, 'Organization').url;
+    expect(find(graph, 'Organization').founder).toEqual({ '@id': `${home}#founder` });
+    expect(find(graph, 'Organization').foundingDate).toBe('2005');
+    expect(find(graph, 'Person').affiliation).toBeUndefined();
+  });
+
+  test('with the name cleared there is no Person and no dangling reference', async ({ request }) => {
+    const { graph } = await load(request, '/?cw_test_org=noname');
+    expect(types(graph)).not.toContain('Person');
+    const ids = graph.map((n) => n['@id']).filter(Boolean);
+    for (const ref of refs(graph)) expect(ids).toContain(ref);
+    expect(find(graph, 'Organization').founder).toBeUndefined();
   });
 
   test('inner pages: WebPage with isPartOf and a BreadcrumbList; about only on home', async ({ request }) => {
@@ -214,6 +231,12 @@ test.describe('workshop Event', () => {
     expect(ev.maximumAttendeeCapacity).toBeUndefined();
     expect(ev.description).toBeUndefined();
     expect(ev.image).toBeUndefined();
+  });
+
+  test('a price with no stored currency gives an Event without offers', async ({ request }) => {
+    const ev = find((await load(request, '/ws-full/?cw_test_nocurrency=1')).graph, 'Event');
+    expect(ev.startDate).toBe('2099-03-02');
+    expect(ev.offers).toBeUndefined();
   });
 
   test('an end date before the start is left out', async ({ request }) => {

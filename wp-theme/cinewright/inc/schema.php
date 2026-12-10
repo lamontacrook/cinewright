@@ -138,7 +138,7 @@ function cw_schema_organization(): array {
 		'url'          => $home,
 		'logo'         => cw_schema_logo(),
 		'sameAs'       => $social,
-		'founder'      => '' !== cw_schema_text( $org['founder'] ) ? cw_schema_ref( $home . '#founder' ) : null,
+		'founder'      => ( $org['founder_is_founder'] && '' !== cw_schema_text( $org['founder'] ) ) ? cw_schema_ref( $home . '#founder' ) : null,
 		'foundingDate' => $org['founding_year'] > 0 ? (string) $org['founding_year'] : null,
 	);
 }
@@ -158,8 +158,10 @@ function cw_schema_person(): array {
 	return array(
 		'@type'  => 'Person',
 		'@id'    => cw_schema_home() . '#founder',
-		'name'   => $name,
-		'sameAs' => '' !== $url ? array( $url ) : array(),
+		'name'        => $name,
+		'sameAs'      => '' !== $url ? array( $url ) : array(),
+		// He leads the organisation's workshops (captured). "Founder" is only claimed when the owner says so.
+		'affiliation' => $org['founder_is_founder'] ? null : cw_schema_ref( cw_schema_home() . '#org' ),
 	);
 }
 
@@ -265,7 +267,7 @@ function cw_schema_post_trail( WP_Post $post ): array {
 	}
 	foreach ( $ancestors as $ancestor_id ) {
 		$ancestor = get_post( $ancestor_id );
-		if ( $ancestor instanceof WP_Post && 'publish' === $ancestor->post_status ) {
+		if ( $ancestor instanceof WP_Post && 'publish' === $ancestor->post_status && ! post_password_required( $ancestor ) ) {
 			$trail[] = array(
 				'name' => cw_schema_post_title( $ancestor ),
 				'url'  => (string) get_permalink( $ancestor ),
@@ -290,7 +292,7 @@ function cw_schema_post_trail( WP_Post $post ): array {
  * @return array<string,mixed>
  */
 function cw_schema_event( WP_Post $post ): array {
-	if ( 'page' !== $post->post_type || post_password_required( $post ) || ! cw_is_workshop( $post->ID ) ) {
+	if ( 'page' !== $post->post_type || 'publish' !== $post->post_status || post_password_required( $post ) || ! cw_is_workshop( $post->ID ) ) {
 		return array();
 	}
 	$facts = cw_workshop_facts( $post->ID );
@@ -308,7 +310,9 @@ function cw_schema_event( WP_Post $post ): array {
 	}
 	$url    = (string) get_permalink( $post );
 	$offers = null;
-	if ( null !== $facts['price'] && '' !== $facts['price'] ) {
+	// A price needs a currency the owner actually chose: the stored row must exist and be allow-listed.
+	$stored = get_post_meta( $post->ID, '_cw_currency', true );
+	if ( null !== $facts['price'] && '' !== $facts['price'] && metadata_exists( 'post', $post->ID, '_cw_currency' ) && is_string( $stored ) && in_array( $stored, cw_currencies(), true ) ) {
 		$offers = array(
 			'@type'         => 'Offer',
 			'price'         => (string) $facts['price'],
@@ -338,7 +342,7 @@ function cw_schema_event( WP_Post $post ): array {
 				'url'   => cw_schema_home(),
 			)
 			: cw_schema_ref( cw_schema_home() . '#org' ),
-		'image'                   => $thumb > 0 ? wp_get_attachment_image_url( $thumb, 'full' ) : null,
+		'image'                   => $thumb > 0 ? ( wp_get_attachment_image_url( $thumb, 'full' ) ?: null ) : null,
 		'offers'                  => $offers,
 		'maximumAttendeeCapacity' => $capacity > 0 ? $capacity : null,
 	);
@@ -520,6 +524,12 @@ function cw_schema_page_nodes(): array {
  */
 function cw_schema_graph(): array {
 	$page = array();
+	if ( cw_seo_plugin_active() ) {
+		$queried = is_singular() ? get_queried_object() : null;
+		if ( ! is_front_page() && ! ( $queried instanceof WP_Post && cw_is_workshop( $queried->ID ) ) ) {
+			return array();
+		}
+	}
 	if ( ! is_404() && ! is_search() ) {
 		$page = cw_schema_page_nodes();
 	}
