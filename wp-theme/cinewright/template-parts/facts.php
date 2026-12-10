@@ -11,6 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 $cw_args    = isset( $args ) && is_array( $args ) ? $args : array();
 $cw_post_id = isset( $cw_args['post_id'] ) ? (int) $cw_args['post_id'] : (int) get_the_ID();
+if ( post_password_required( $cw_post_id ) ) {
+	return;
+}
 $cw_facts   = cw_workshop_facts( $cw_post_id );
 $cw_class   = ! empty( $cw_args['compact'] ) ? 'facts facts--compact' : 'facts';
 $cw_rows    = array(

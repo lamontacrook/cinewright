@@ -28,6 +28,12 @@ add_action( 'init', function () {
 		'ws-past'         => array( 'Workshop past', cw_test_workshop( array( '_cw_status' => 'past', '_cw_start_date' => '2098-01-05', '_cw_end_date' => '2098-01-12', '_cw_place' => 'Test place C', '_cw_price' => '3000', '_cw_capacity' => '4' ) ) ),
 		// Status says upcoming, but the end date was long ago: past by derivation.
 		'ws-expired'      => array( 'Workshop expired', cw_test_workshop( array( '_cw_status' => 'upcoming', '_cw_start_date' => '2020-01-03', '_cw_end_date' => '2020-01-10', '_cw_place' => 'Test place D' ) ) ),
+		// Password-protected workshop: must stay out of lists and show no facts.
+		'ws-protected'    => array( 'Workshop protected', array_merge( cw_test_workshop( array( '_cw_start_date' => '2099-07-01', '_cw_end_date' => '2099-07-08', '_cw_place' => 'Test place P', '_cw_price' => '1111', '_cw_capacity' => '5', '_cw_summary' => 'Protected summary.' ) ), array( 'post_password' => 'cw-test-password' ) ) ),
+		// End date before the start date: the end is ignored.
+		'ws-badend'       => array( 'Workshop bad end', cw_test_workshop( array( '_cw_start_date' => '2099-06-10', '_cw_end_date' => '2099-06-01', '_cw_place' => 'Test place E' ) ) ),
+		// An ordinary page, used by the save-handler tests.
+		'plain-save'      => array( 'Plain save', array() ),
 	);
 	foreach ( $extra as $slug => $def ) {
 		$slugs[ $slug ] = $def;
@@ -132,13 +138,13 @@ add_action( 'template_redirect', function () {
 	if ( isset( $_GET['cw_test_part'] ) ) {
 		$part = sanitize_key( wp_unslash( $_GET['cw_test_part'] ) );
 		get_header();
-		echo '<main id="main"><div class="wrap">';
+		echo '<div class="cw-test-part"><div class="wrap">';
 		if ( 'card' === $part ) {
 			get_template_part( 'template-parts/workshop-card', null, array( 'post_id' => $page( 0 ) ) );
 		} else {
 			get_template_part( 'template-parts/facts', null, array( 'post_id' => $page( 0 ), 'compact' => 'facts-compact' === $part ) );
 		}
-		echo '</div></main>';
+		echo '</div></div>';
 		get_footer();
 		exit;
 	}
@@ -148,6 +154,64 @@ add_action( 'template_redirect', function () {
 		$key = sanitize_text_field( wp_unslash( $_GET['cw_test_meta'] ) );
 		update_post_meta( $page( 0 ), $key, wp_unslash( $_GET['v'] ) );
 		echo '[' . get_post_meta( $page( 0 ), $key, true ) . ']'; // phpcs:ignore
+		exit;
+	}
+} );
+
+// More test endpoints (front page).
+add_action( 'template_redirect', function () {
+	if ( ! is_front_page() ) {
+		return;
+	}
+	// /?cw_test_range=<start>,<end>[&fmt=<date_format>] prints cw_format_date_range().
+	if ( isset( $_GET['cw_test_range'] ) ) {
+		header( 'Content-Type: text/plain' );
+		if ( isset( $_GET['fmt'] ) ) {
+			$fmt = wp_unslash( $_GET['fmt'] );
+			add_filter( 'pre_option_date_format', function () use ( $fmt ) { return $fmt; } );
+		}
+		list( $a, $b ) = array_pad( explode( ',', wp_unslash( $_GET['cw_test_range'] ), 2 ), 2, '' );
+		echo '[' . cw_format_date_range( '' === $a ? null : $a, '' === $b ? null : $b ) . ']'; // phpcs:ignore
+		exit;
+	}
+	// /?cw_test_save=1&as=admin|subscriber&nonce=good|bad|none&template=1&f=<json> runs the meta box
+	// save handler on the page "plain-save" and prints the stored meta as JSON (null = no row).
+	if ( isset( $_GET['cw_test_save'] ) ) {
+		header( 'Content-Type: application/json' );
+		$post = get_page_by_path( 'plain-save' );
+		$id   = $post->ID;
+		foreach ( array_keys( cw_workshop_meta_defs() ) as $key ) {
+			delete_post_meta( $id, $key );
+		}
+		if ( isset( $_GET['seed'] ) ) {
+			foreach ( json_decode( wp_unslash( $_GET['seed'] ), true ) as $k => $v ) {
+				update_post_meta( $id, $k, $v );
+			}
+		}
+		if ( ! empty( $_GET['template'] ) ) {
+			update_post_meta( $id, '_wp_page_template', 'templates/workshop.php' );
+		}
+		if ( 'subscriber' === ( $_GET['as'] ?? 'admin' ) ) {
+			$u = get_user_by( 'login', 'cw_sub' );
+			$uid = $u ? $u->ID : wp_insert_user( array( 'user_login' => 'cw_sub', 'user_pass' => wp_generate_password(), 'role' => 'subscriber' ) );
+		} else {
+			$uid = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0];
+		}
+		wp_set_current_user( $uid );
+		$_POST = json_decode( wp_unslash( $_GET['f'] ?? '{}' ), true );
+		$n = $_GET['nonce'] ?? 'good';
+		if ( 'good' === $n ) {
+			$_POST['cw_workshop_nonce'] = wp_create_nonce( 'cw_save_workshop' );
+		} elseif ( 'bad' === $n ) {
+			$_POST['cw_workshop_nonce'] = 'not-a-nonce';
+		}
+		cw_save_workshop_meta( $id );
+		$out = array();
+		foreach ( array_keys( cw_workshop_meta_defs() ) as $key ) {
+			$out[ $key ] = metadata_exists( 'post', $id, $key ) ? get_post_meta( $id, $key, true ) : null;
+		}
+		delete_post_meta( $id, '_wp_page_template' );
+		echo wp_json_encode( $out );
 		exit;
 	}
 } );

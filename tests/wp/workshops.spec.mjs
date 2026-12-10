@@ -11,7 +11,7 @@ test.describe('facts', () => {
     const facts = page.locator('dl.facts');
     expect(await facts.locator('[data-placeholder]').count()).toBe(0);
     const text = await facts.innerText();
-    for (const v of ['September 28 – October 5, 2099', 'Test place B', '$6,280 USD', 'Max 8 students']) expect(text).toContain(v);
+    for (const v of ['September 28 – October 5, 2099', 'Test place B', '$6,280 USD', 'Max: 8 students']) expect(text).toContain(v);
     expect(await facts.locator('dt').allInnerTexts()).toEqual(['Dates', 'Place', 'Price', 'Group size']);
     expect(await facts.locator('> div > dt + dd').count()).toBe(4);
   });
@@ -42,14 +42,17 @@ test.describe('facts', () => {
 });
 
 test.describe('queries', () => {
-  test('upcoming: start-date order, undated last, past and date-expired left out', async ({ request }) => {
-    expect(await list(request, 'upcoming')).toEqual(['ws-early', 'ws-late', 'ws-undated']);
+  test('upcoming: start-date order, undated last, past, date-expired and protected left out', async ({ request }) => {
+    expect(await list(request, 'upcoming')).toEqual(['ws-early', 'ws-badend', 'ws-late', 'ws-undated']);
   });
   test('past: status past and date-expired workshops', async ({ request }) => {
     expect(await list(request, 'past')).toEqual(['ws-expired', 'ws-past']);
   });
-  test('any: everything, by start date, undated last', async ({ request }) => {
-    expect(await list(request, 'any')).toEqual(['ws-expired', 'ws-past', 'ws-early', 'ws-late', 'ws-undated']);
+  test('an unknown status gives an empty list', async ({ request }) => {
+    expect(await list(request, 'archived')).toEqual([]);
+  });
+  test('any: everything but protected, by start date, undated last', async ({ request }) => {
+    expect(await list(request, 'any')).toEqual(['ws-expired', 'ws-past', 'ws-early', 'ws-badend', 'ws-late', 'ws-undated']);
   });
 });
 
@@ -98,10 +101,10 @@ test.describe('card', () => {
 
 test.describe('meta sanitizers', () => {
   const save = async (request, key, v) => (await (await q(request, { cw_test_meta: key, slug: 'ws-undated', v })).text()).trim();
-  test('price keeps digits and a decimal point', async ({ request }) => {
+  test('price accepts a plain number once separators and currency text are gone', async ({ request }) => {
     expect(await save(request, '_cw_price', '6,280 USD')).toBe('[6280]');
-    expect(await save(request, '_cw_price', '1,234.50.7')).toBe('[1234.507]');
-    expect(await save(request, '_cw_price', 'free')).toBe('[]');
+    expect(await save(request, '_cw_price', '$1,234.50')).toBe('[1234.50]');
+    for (const bad of ['1,234.50.7', 'free', '-5', '0', '0.00', '12abc34', '1e3']) expect(await save(request, '_cw_price', bad), bad).toBe('[]');
   });
   test('a date that is not Y-m-d is stored empty', async ({ request }) => {
     expect(await save(request, '_cw_start_date', 'tomorrow')).toBe('[]');
@@ -109,14 +112,114 @@ test.describe('meta sanitizers', () => {
     expect(await save(request, '_cw_start_date', '2099-02-20')).toBe('[2099-02-20]');
     expect(await save(request, '_cw_start_date', '')).toBe('[]');
   });
-  test('capacity, currency and status are normalised', async ({ request }) => {
+  test('capacity keeps whole positive numbers only', async ({ request }) => {
     expect(await save(request, '_cw_capacity', '8 students')).toBe('[8]');
-    expect(await save(request, '_cw_capacity', '-3')).toBe('[3]');
-    expect(await save(request, '_cw_capacity', '0')).toBe('[]');
+    for (const bad of ['-3', '2.5', '0', 'many']) expect(await save(request, '_cw_capacity', bad), bad).toBe('[]');
+  });
+  test('currency is allow-listed, status is normalised', async ({ request }) => {
     expect(await save(request, '_cw_currency', 'eur')).toBe('[EUR]');
-    expect(await save(request, '_cw_currency', '$$')).toBe('[USD]');
+    expect(await save(request, '_cw_currency', 'gbp')).toBe('[GBP]');
+    for (const bad of ['$$', 'XYZ', 'JPY']) expect(await save(request, '_cw_currency', bad), bad).toBe('[USD]');
     expect(await save(request, '_cw_status', 'archived')).toBe('[upcoming]');
     expect(await save(request, '_cw_status', 'past')).toBe('[past]');
     await save(request, '_cw_status', 'upcoming');
+  });
+});
+
+test.describe('date ranges', () => {
+  const range = async (request, r, fmt) => (await (await q(request, fmt ? { cw_test_range: r, fmt } : { cw_test_range: r })).text()).trim();
+  test('start only, end only, same day', async ({ request }) => {
+    expect(await range(request, '2099-05-10,')).toBe('[May 10, 2099]');
+    expect(await range(request, ',2099-05-17')).toBe('[May 17, 2099]');
+    expect(await range(request, '2099-05-10,2099-05-10')).toBe('[May 10, 2099]');
+  });
+  test('one month, two months, two years', async ({ request }) => {
+    expect(await range(request, '2099-05-10,2099-05-17')).toBe('[May 10–17, 2099]');
+    expect(await range(request, '2099-09-28,2099-10-05')).toBe('[September 28 – October 5, 2099]');
+    expect(await range(request, '2098-12-28,2099-01-04')).toBe('[December 28, 2098 – January 4, 2099]');
+  });
+  test('an end before the start is ignored', async ({ request }) => {
+    expect(await range(request, '2099-05-17,2099-05-10')).toBe('[May 17, 2099]');
+  });
+  test('a day-first site format is respected', async ({ request }) => {
+    expect(await range(request, '2099-05-10,2099-05-17', 'j F Y')).toBe('[10–17 May 2099]');
+    expect(await range(request, '2099-09-28,2099-10-05', 'j F Y')).toBe('[28 September – 5 October 2099]');
+    expect(await range(request, '2098-12-28,2099-01-04', 'j F Y')).toBe('[28 December 2098 – 4 January 2099]');
+  });
+  test('a numeric format prints no month once-only form', async ({ request }) => {
+    expect(await range(request, '2099-05-10,2099-05-17', 'm/d/Y')).toBe('[05/10 – 05/17/2099]');
+  });
+  test('a workshop whose end is before its start shows the start only, and is not past', async ({ page, request }) => {
+    await page.goto('/?cw_test_part=facts&slug=ws-badend');
+    const text = await page.locator('dl.facts').innerText();
+    expect(text).toContain('June 10, 2099');
+    expect(text).not.toContain('June 1,');
+    expect(text).not.toContain('–');
+    expect((await (await q(request, { cw_test_past: '1', slug: 'ws-badend' })).text()).trim()).toBe('0');
+  });
+});
+
+test.describe('password-protected workshops', () => {
+  test('the facts part and the card print no facts', async ({ page }) => {
+    for (const part of ['facts', 'card']) {
+      await page.goto(`/?cw_test_part=${part}&slug=ws-protected`);
+      const text = await page.locator('.cw-test-part').innerText();
+      for (const leak of ['Test place P', '$1,111', 'July', 'Protected summary', 'Max: 5']) expect(text, `${part} ${leak}`).not.toContain(leak);
+      expect(await page.locator('.cw-test-part dl.facts').count()).toBe(0);
+      expect(await page.locator('.cw-test-part [data-placeholder]').count()).toBe(0);
+    }
+  });
+  test('the page shows the password form and none of its facts', async ({ request }) => {
+    const body = await (await request.get('/ws-protected/')).text();
+    expect(body).toContain('post-password-form');
+    for (const leak of ['Test place P', 'Protected summary', 'cw-test-password']) expect(body).not.toContain(leak);
+  });
+});
+
+test.describe('meta box save handler', () => {
+  const run = async (request, params) => (await q(request, { cw_test_save: '1', ...params })).json();
+  const f = (o) => JSON.stringify(o);
+  const empty = { _cw_start_date: null, _cw_end_date: null, _cw_place: null, _cw_price: null, _cw_currency: null, _cw_capacity: null, _cw_status: null, _cw_summary: null };
+  const fields = { _cw_start_date: '2099-03-01', _cw_end_date: '2099-03-08', _cw_place: ' Somewhere <b>x</b> ', _cw_price: '6,280 USD', _cw_currency: 'eur', _cw_capacity: '8', _cw_status: 'past', _cw_summary: 'One.' };
+
+  test('a missing or wrong nonce stores nothing', async ({ request }) => {
+    expect(await run(request, { nonce: 'none', template: '1', f: f(fields) })).toEqual(empty);
+    expect(await run(request, { nonce: 'bad', template: '1', f: f(fields) })).toEqual(empty);
+  });
+  test('a user without edit_post stores nothing', async ({ request }) => {
+    expect(await run(request, { as: 'subscriber', template: '1', f: f(fields) })).toEqual(empty);
+  });
+  test('a valid nonce stores sanitised values', async ({ request }) => {
+    expect(await run(request, { template: '1', f: f(fields) })).toEqual({
+      _cw_start_date: '2099-03-01', _cw_end_date: '2099-03-08', _cw_place: 'Somewhere x', _cw_price: '6280',
+      _cw_currency: 'EUR', _cw_capacity: '8', _cw_status: 'past', _cw_summary: 'One.',
+    });
+  });
+  test('an empty submitted field deletes the meta row', async ({ request }) => {
+    const seed = f({ _cw_place: 'Old', _cw_price: '100', _cw_capacity: '3', _cw_summary: 'Old.' });
+    const out = await run(request, { template: '1', seed, f: f({ _cw_place: '', _cw_price: '', _cw_capacity: '', _cw_summary: '' }) });
+    expect(out._cw_place).toBeNull();
+    expect(out._cw_price).toBeNull();
+    expect(out._cw_capacity).toBeNull();
+    expect(out._cw_summary).toBeNull();
+  });
+  test('an end date before the start date is dropped', async ({ request }) => {
+    const out = await run(request, { template: '1', f: f({ _cw_start_date: '2099-03-10', _cw_end_date: '2099-03-01' }) });
+    expect(out._cw_start_date).toBe('2099-03-10');
+    expect(out._cw_end_date).toBeNull();
+  });
+  test('ordinary pages do not collect default status and currency; a changed value is kept', async ({ request }) => {
+    const out = await run(request, { f: f({ _cw_status: 'upcoming', _cw_currency: 'USD', _cw_place: 'Kept' }) });
+    expect(out._cw_status).toBeNull();
+    expect(out._cw_currency).toBeNull();
+    expect(out._cw_place).toBe('Kept');
+    const changed = await run(request, { f: f({ _cw_status: 'past', _cw_currency: 'GBP' }) });
+    expect(changed._cw_status).toBe('past');
+    expect(changed._cw_currency).toBe('GBP');
+  });
+  test('workshop pages store status and currency even at the defaults', async ({ request }) => {
+    const out = await run(request, { template: '1', f: f({ _cw_status: 'upcoming', _cw_currency: 'USD' }) });
+    expect(out._cw_status).toBe('upcoming');
+    expect(out._cw_currency).toBe('USD');
   });
 });

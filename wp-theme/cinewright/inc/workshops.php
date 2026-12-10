@@ -29,35 +29,51 @@ function cw_sanitize_date( $value ): string {
 }
 
 /**
- * Keeps digits and the first decimal point: "6,280 USD" becomes "6280".
+ * A plain non-negative number once thousands separators, spaces, currency signs and
+ * letters ("6,280 USD") are removed. Anything else, and zero, becomes an empty string.
  *
  * @param mixed $value Raw value.
  */
 function cw_sanitize_price( $value ): string {
-	$value = is_scalar( $value ) ? preg_replace( '/[^0-9.]/', '', (string) $value ) : '';
-	$parts = explode( '.', $value, 2 );
-	$value = isset( $parts[1] ) ? $parts[0] . '.' . preg_replace( '/\./', '', $parts[1] ) : $parts[0];
-	return ( '' === $value || '.' === $value || ! preg_match( '/\d/', $value ) ) ? '' : $value;
+	$value = is_scalar( $value ) ? (string) $value : '';
+	// Currency signs and codes may lead or trail the number; thousands separators and spaces go.
+	$value = preg_replace( '/^[\s$\x{20AC}\x{00A3}A-Za-z]+|[\s$\x{20AC}\x{00A3}A-Za-z]+$/u', '', $value );
+	$value = is_string( $value ) ? preg_replace( '/[\s,]/', '', $value ) : '';
+	if ( ! is_string( $value ) || ! preg_match( '/^\d+(\.\d+)?$/', $value ) || (float) $value <= 0 ) {
+		return '';
+	}
+	return $value;
 }
 
 /**
- * A three-letter currency code, default USD.
+ * Currencies the theme accepts. Filter `cw_currencies` to add more.
+ *
+ * @return string[]
+ */
+function cw_currencies(): array {
+	$list = apply_filters( 'cw_currencies', array( 'USD', 'EUR', 'GBP', 'CAD', 'MXN', 'ARS', 'INR' ) );
+	return array_values( array_filter( array_map( 'strtoupper', (array) $list ), 'is_string' ) );
+}
+
+/**
+ * A currency from the allow-list (see cw_currencies()), otherwise USD.
  *
  * @param mixed $value Raw value.
  */
 function cw_sanitize_currency( $value ): string {
-	$value = is_scalar( $value ) ? strtoupper( preg_replace( '/[^A-Za-z]/', '', (string) $value ) ) : '';
-	return 3 === strlen( $value ) ? $value : 'USD';
+	$value = is_scalar( $value ) ? strtoupper( trim( (string) $value ) ) : '';
+	return in_array( $value, cw_currencies(), true ) ? $value : 'USD';
 }
 
 /**
- * A positive whole number as a string, or an empty string.
+ * A positive whole number as a string ("8 students" gives 8). Negative, fractional or
+ * zero values become an empty string.
  *
  * @param mixed $value Raw value.
  */
 function cw_sanitize_capacity( $value ): string {
-	$n = is_scalar( $value ) ? absint( $value ) : 0;
-	return $n > 0 ? (string) $n : '';
+	$value = is_scalar( $value ) ? preg_replace( '/[\sA-Za-z]/', '', (string) $value ) : '';
+	return ( is_string( $value ) && preg_match( '/^\d+$/', $value ) && (int) $value > 0 ) ? (string) (int) $value : '';
 }
 
 /**
@@ -141,6 +157,9 @@ function cw_workshop_is_past( int $post_id ): bool {
 	}
 	$end   = cw_sanitize_date( get_post_meta( $post_id, '_cw_end_date', true ) );
 	$start = cw_sanitize_date( get_post_meta( $post_id, '_cw_start_date', true ) );
+	if ( '' !== $start && '' !== $end && $end < $start ) {
+		$end = ''; // An end before the start is ignored.
+	}
 	$last  = '' !== $end ? $end : $start;
 	return '' !== $last && $last < wp_date( 'Y-m-d' );
 }
@@ -151,9 +170,23 @@ function cw_workshop_is_past( int $post_id ): bool {
  * unit, never a fact.
  *
  * @param int $post_id Page ID.
+ * Password-protected pages give no facts at all.
+ *
  * @return array<string,?string>
  */
 function cw_workshop_facts( int $post_id ): array {
+	if ( post_password_required( $post_id ) ) {
+		return array(
+			'start'    => null,
+			'end'      => null,
+			'place'    => null,
+			'price'    => null,
+			'currency' => 'USD',
+			'capacity' => null,
+			'status'   => null,
+			'summary'  => null,
+		);
+	}
 	$get = static function ( string $key ) use ( $post_id ): ?string {
 		$value = get_post_meta( $post_id, $key, true );
 		$value = is_scalar( $value ) ? trim( (string) $value ) : '';
@@ -172,16 +205,25 @@ function cw_workshop_facts( int $post_id ): array {
 }
 
 /**
- * Workshop pages, ordered by start date with undated ones last.
+ * Workshop pages, ordered by start date with undated ones last. Password-protected pages
+ * are left out. An unknown status gives an empty array. Cached per status for the request.
  *
  * @param string $status `upcoming`, `past` or `any`.
  * @return WP_Post[]
  */
 function cw_get_workshops( string $status = 'upcoming' ): array {
+	static $cache = array();
+	if ( ! in_array( $status, array( 'upcoming', 'past', 'any' ), true ) ) {
+		return array();
+	}
+	if ( isset( $cache[ $status ] ) ) {
+		return $cache[ $status ];
+	}
 	$posts = get_posts(
 		array(
 			'post_type'        => 'page',
 			'post_status'      => 'publish',
+			'has_password'     => false,
 			'posts_per_page'   => -1,
 			'orderby'          => array(
 				'menu_order' => 'ASC',
@@ -211,7 +253,8 @@ function cw_get_workshops( string $status = 'upcoming' ): array {
 			return array( $a[0], $a[1] ) <=> array( $b[0], $b[1] );
 		}
 	);
-	return array_column( $rows, 2 );
+	$cache[ $status ] = array_column( $rows, 2 );
+	return $cache[ $status ];
 }
 
 /**
@@ -229,9 +272,10 @@ function cw_fact( ?string $value, string $label, string $type = 'other' ): strin
 		$type = 'other';
 	}
 	return sprintf(
-		'<span class="ph" data-placeholder="true" data-placeholder-type="%s" data-placeholder-source="%s"><span class="ph__eyebrow">PLACEHOLDER</span><span class="ph__shape">%s</span></span>',
+		'<span class="ph" data-placeholder="true" data-placeholder-type="%s" data-placeholder-source="%s"><span class="ph__eyebrow">%s</span><span class="ph__shape">%s</span></span>',
 		esc_attr( $type ),
 		esc_attr( $label ),
+		esc_html__( 'PLACEHOLDER', 'cinewright' ),
 		esc_html( $label )
 	);
 }
@@ -248,8 +292,24 @@ function cw_format_date( string $ymd, string $format ): string {
 }
 
 /**
- * The dates as text: the site's date format, with the month printed once for a range
- * inside one month ("May 10–17, 2099") and the year once for a range inside one year.
+ * Removes the given format characters, with the separators next to them.
+ *
+ * @param string $format wp_date() format.
+ * @param string $chars  Format characters to remove, such as "Yyo".
+ */
+function cw_format_without( string $format, string $chars ): string {
+	$class = '[' . $chars . ']';
+	$out   = preg_replace( '/^' . $class . '[\s,.\/\-]*/', '', $format, 1, $n );
+	if ( ! $n ) {
+		$out = preg_replace( '/[\s,.\/\-]*(?<!\\\\)' . $class . '/', '', $format, 1 );
+	}
+	return ( is_string( $out ) && '' !== $out ) ? $out : $format;
+}
+
+/**
+ * The dates as text, built from the site's date format. Inside one year the year is
+ * printed once, at the end; inside one month with a spelled-out month the month is too
+ * ("May 10\u{2013}17, 2099" or "10\u{2013}17 May 2099"). An end before the start is ignored.
  *
  * @param ?string $start Start date, Y-m-d.
  * @param ?string $end   End date, Y-m-d.
@@ -258,6 +318,9 @@ function cw_format_date_range( ?string $start, ?string $end ): ?string {
 	$start = null === $start ? '' : cw_sanitize_date( $start );
 	$end   = null === $end ? '' : cw_sanitize_date( $end );
 	$full  = (string) get_option( 'date_format', 'F j, Y' );
+	if ( '' !== $start && '' !== $end && $end < $start ) {
+		$end = '';
+	}
 	if ( '' === $start && '' === $end ) {
 		return null;
 	}
@@ -268,13 +331,19 @@ function cw_format_date_range( ?string $start, ?string $end ): ?string {
 		return cw_format_date( $end, $full );
 	}
 	$dash = "\u{2013}";
-	if ( substr( $start, 0, 7 ) === substr( $end, 0, 7 ) ) {
-		return cw_format_date( $start, 'F j' ) . $dash . cw_format_date( $end, 'j, Y' );
+	if ( substr( $start, 0, 4 ) !== substr( $end, 0, 4 ) ) {
+		return cw_format_date( $start, $full ) . ' ' . $dash . ' ' . cw_format_date( $end, $full );
 	}
-	if ( substr( $start, 0, 4 ) === substr( $end, 0, 4 ) ) {
-		return cw_format_date( $start, 'F j' ) . ' ' . $dash . ' ' . cw_format_date( $end, $full );
+	$no_year = cw_format_without( $full, 'Yyo' );
+	$month_p = strcspn( $full, 'FM' );
+	$day_p   = strcspn( $full, 'jd' );
+	if ( substr( $start, 0, 7 ) === substr( $end, 0, 7 ) && $month_p < strlen( $full ) && $day_p < strlen( $full ) ) {
+		if ( $month_p < $day_p ) {
+			return cw_format_date( $start, $no_year ) . $dash . cw_format_date( $end, cw_format_without( $full, 'FM' ) );
+		}
+		return cw_format_date( $start, cw_format_without( $no_year, 'FM' ) ) . $dash . cw_format_date( $end, $full );
 	}
-	return cw_format_date( $start, $full ) . ' ' . $dash . ' ' . cw_format_date( $end, $full );
+	return cw_format_date( $start, $no_year ) . ' ' . $dash . ' ' . cw_format_date( $end, $full );
 }
 
 /**
@@ -294,7 +363,7 @@ function cw_format_price( ?string $price, ?string $currency ): ?string {
 }
 
 /**
- * Group size as captured: "Max 8 students".
+ * Group size as captured: "Max: 8 students".
  *
  * @param ?string $capacity Whole number.
  */
@@ -302,7 +371,9 @@ function cw_format_capacity( ?string $capacity ): ?string {
 	if ( null === $capacity || '' === $capacity ) {
 		return null;
 	}
-	return 'Max ' . $capacity . ( '1' === $capacity ? ' student' : ' students' );
+	$n = (int) $capacity;
+	/* translators: %s: number of students */
+	return sprintf( _n( 'Max: %s student', 'Max: %s students', $n, 'cinewright' ), number_format_i18n( $n ) );
 }
 
 add_action( 'add_meta_boxes_page', 'cw_add_workshop_meta_box' );
@@ -377,14 +448,27 @@ function cw_save_workshop_meta( int $post_id ): void {
 	if ( '' === $nonce || ! wp_verify_nonce( $nonce, 'cw_save_workshop' ) || ! current_user_can( 'edit_post', $post_id ) ) {
 		return;
 	}
-	foreach ( array_keys( cw_workshop_meta_defs() ) as $key ) {
+	$defs        = cw_workshop_meta_defs();
+	$is_workshop = cw_is_workshop( $post_id );
+	$clean       = array();
+	foreach ( $defs as $key => $def ) {
 		if ( ! isset( $_POST[ $key ] ) ) {
 			continue;
 		}
-		$raw = sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
-		update_post_meta( $post_id, $key, $raw );
-		if ( '' === get_post_meta( $post_id, $key, true ) ) {
+		$clean[ $key ] = call_user_func( $def[0], sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) );
+	}
+	// An end date before the start date is dropped.
+	$start = $clean['_cw_start_date'] ?? cw_sanitize_date( get_post_meta( $post_id, '_cw_start_date', true ) );
+	if ( isset( $clean['_cw_end_date'] ) && '' !== $start && '' !== $clean['_cw_end_date'] && $clean['_cw_end_date'] < $start ) {
+		$clean['_cw_end_date'] = '';
+	}
+	foreach ( $clean as $key => $value ) {
+		// Ordinary pages do not collect workshop meta just for its defaults.
+		$is_default = ( $value === $defs[ $key ][2] );
+		if ( '' === $value || ( ! $is_workshop && in_array( $key, array( '_cw_status', '_cw_currency' ), true ) && $is_default ) ) {
 			delete_post_meta( $post_id, $key );
+			continue;
 		}
+		update_post_meta( $post_id, $key, $value );
 	}
 }
