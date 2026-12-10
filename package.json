@@ -7,7 +7,8 @@
     "wp:start": "wp-playground-cli server --port ${CW_PORT:-9400} --blueprint tests/wp/blueprint-admin.json --blueprint-may-read-adjacent-files --mount ./wp-theme/cinewright:/wordpress/wp-content/themes/cinewright --mount ./tests/wp/fixtures.php:/wordpress/wp-content/mu-plugins/cinewright-fixtures.php",
     "test": "playwright test",
     "package": "node tools/package.mjs",
-    "wp:serve": "wp-playground-cli server --port ${CW_PORT:-9400} --blueprint tests/wp/blueprint.json --blueprint-may-read-adjacent-files --mount ./wp-theme/cinewright:/wordpress/wp-content/themes/cinewright --mount ./tests/wp/fixtures.php:/wordpress/wp-content/mu-plugins/cinewright-fixtures.php"
+    "wp:serve": "wp-playground-cli server --port ${CW_PORT:-9400} --blueprint tests/wp/blueprint.json --blueprint-may-read-adjacent-files --mount ./wp-theme/cinewright:/wordpress/wp-content/themes/cinewright --mount ./tests/wp/fixtures.php:/wordpress/wp-content/mu-plugins/cinewright-fixtures.php",
+    "build:tokens": "node tools/build-tokens.mjs"
   },
   "keywords": [],
   "author": "",
@@ -15,6 +16,7 @@
   "type": "commonjs",
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@fontsource/montserrat": "^5.3.1",
     "@lhci/cli": "^0.17.0",
     "@playwright/test": "^1.65.2",
     "@wp-playground/cli": "^3.1.68",

@@ -1,0 +1,94 @@
+/* Reset, type scale and shared utilities. Depends on tokens.css. */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
+  scrollbar-color: var(--color-safelight) var(--color-slate-raised);
+}
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-proof);
+  font-family: var(--body-font-family);
+  font-size: var(--body);
+  line-height: var(--line-height-body);
+  letter-spacing: 0.2px;
+  overflow-x: clip;
+}
+img, svg, video { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+::selection { background: var(--color-safelight); color: var(--color-slate); }
+h1, h2, h3, h4, h5, h6, p, figure, ul, ol, blockquote { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input, textarea, select { font: inherit; color: inherit; }
+
+/* Type scale: 16, 18, 24, 32, 43, 57, 76, 104px (small screens step down) */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--heading-font-family);
+  color: var(--color-fg);
+  line-height: var(--line-height-heading);
+  overflow-wrap: anywhere;
+}
+h1 { font-size: var(--heading-lg); font-weight: 800; letter-spacing: -0.5px; }
+h2 { font-size: var(--heading-md); font-weight: 800; letter-spacing: -0.5px; }
+h3 { font-size: var(--heading-sm); font-weight: 600; }
+h4 { font-size: var(--body); font-weight: 600; }
+h5, h6 { font-size: var(--body-sm); font-weight: 600; }
+.t-display { font-size: var(--heading-display-fluid); font-weight: 800; letter-spacing: -1px; }
+@media (min-width: 640px) {
+  h1 { font-size: var(--heading-xl); }
+  h2 { font-size: var(--heading-lg); }
+  h3 { font-size: var(--heading-md); }
+  h4 { font-size: var(--heading-sm); }
+}
+@media (min-width: 1024px) {
+  h1 { font-size: var(--heading-xxl); }
+  h2 { font-size: var(--heading-xl); }
+}
+.t-xxl { font-size: var(--heading-xxl); }
+.t-xl { font-size: var(--heading-xl); }
+.t-lg { font-size: var(--heading-lg); }
+.t-md { font-size: var(--heading-md); }
+.t-sm { font-size: var(--heading-sm); }
+.t-body { font-size: var(--body); }
+.t-body-sm { font-size: var(--body-sm); }
+
+:focus-visible { outline: 3px solid var(--color-safelight); outline-offset: 3px; }
+
+.screen-reader-text {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.screen-reader-text:focus-visible {
+  position: static !important;
+  width: auto; height: auto; margin: 0;
+  clip-path: none;
+  overflow: visible;
+  white-space: normal;
+}
+
+/* Facts the owner has not supplied yet: shown as an empty dashed slot */
+[data-placeholder] {
+  display: inline-block;
+  min-width: 6ch;
+  min-height: 1.65em;
+  padding: 0 var(--spacing-sm);
+  border: 1px dashed currentColor;
+  border-radius: var(--radius);
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
