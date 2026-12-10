@@ -114,6 +114,14 @@
     }
   ],
   "phpVersionKnown": false,
+  "seoPlugin": "yoast",
+  "posts": {
+    "count": 1,
+    "urls": [
+      "https://cinewright.com/dancing-in-the-streets/"
+    ],
+    "evidence": "Single posts linked from the blog and category archive post grids in captured HTML: only /dancing-in-the-streets/. The tag archives list the same post."
+  },
   "pages": [
     {
       "slug": "index",
@@ -128,8 +136,11 @@
         "vimeo: https://player.vimeo.com/video/699376626",
         "vimeo: https://player.vimeo.com/video/699378058"
       ],
-      "notes": "Homepage. Captured 2026-12-04 text says \"Upcoming 2026 Workshops\", countdown to Sep 14 2026 (past), primary CTA \"Chat with Us\" (sms: link). A fresh fetch on 2026-12-10 (same content as the redirect records) says \"Upcoming 2027 Workshops\", countdown to Jan 09 2027, CTA \"Text Me\": the live homepage changed after the capture. Holds the countdown, Vimeo embeds and testimonials. Elementor widgets seen: media-carousel, image-carousel, eael-countdown, animated-headline, video, counter. Has an sms: link.",
-      "record": "stardust/current/pages/index.json"
+      "notes": "Homepage, refreshed 2026-12-10. Headings: \"Documentary Travel Workshops\", \"Upcoming 2027 Workshops\", \"Testimonials from our students\". Primary CTA \"Text Me\" (sms: link). Countdown to Jan 09 2027 19:00 (-3) sits under \"Join me for Crafting Your Story.\" Four workshop card labels (4 Week Doc School, Launching Pad, Mexico Introduction, Mexico Advanced Project) link to /calendar/. Holds counters, Vimeo embeds and testimonials. Elementor widgets seen: media-carousel, image-carousel, eael-countdown, animated-headline, video, counter. Has an sms: link.",
+      "record": "stardust/current/pages/index.json",
+      "migrate": true,
+      "past": false,
+      "representative": false
     },
     {
       "slug": "4-week-film-school-on-line",
@@ -141,7 +152,10 @@
       "forms": [],
       "embeds": [],
       "notes": "Past offer: September 5th - October 2nd, 2021 (also \"Sep 7-Oct 2, 2020\" in the same text). Fee and class size are in the page text; the registration page for this course is /registration-doc-school/.",
-      "record": "stardust/current/pages/4-week-film-school-on-line.json"
+      "record": "stardust/current/pages/4-week-film-school-on-line.json",
+      "migrate": true,
+      "past": true,
+      "representative": false
     },
     {
       "slug": "oceanwp-library-footer",
@@ -156,8 +170,11 @@
         "vimeo: https://player.vimeo.com/video/699376626",
         "vimeo: https://player.vimeo.com/video/699378058"
       ],
-      "notes": "URL ?oceanwp_library=footer (OceanWP My Library footer template). Listed in the sitemap but requesting it returns the homepage. Not a real page; do not migrate. Elementor widgets seen: media-carousel, image-carousel, eael-countdown, animated-headline, video, counter. Has an sms: link.",
-      "record": "stardust/current/pages/index-4b2d.json"
+      "notes": "URL ?oceanwp_library=footer (OceanWP My Library footer template). Listed in the sitemap but requesting it returns the homepage. Not a real page; do not migrate. Elementor widgets seen: media-carousel, image-carousel, eael-countdown, animated-headline, video, counter. Has an sms: link. migrate false.",
+      "record": "stardust/current/pages/index-4b2d.json",
+      "migrate": false,
+      "past": false,
+      "representative": false
     },
     {
       "slug": "oceanwp-library-header",
@@ -172,8 +189,11 @@
         "vimeo: https://player.vimeo.com/video/699376626",
         "vimeo: https://player.vimeo.com/video/699378058"
       ],
-      "notes": "URL ?oceanwp_library=header (OceanWP My Library header template). Listed in the sitemap but requesting it returns the homepage. Not a real page; do not migrate. Elementor widgets seen: media-carousel, image-carousel, eael-countdown, animated-headline, video, counter. Has an sms: link.",
-      "record": "stardust/current/pages/index-e52c.json"
+      "notes": "URL ?oceanwp_library=header (OceanWP My Library header template). Listed in the sitemap but requesting it returns the homepage. Not a real page; do not migrate. Elementor widgets seen: media-carousel, image-carousel, eael-countdown, animated-headline, video, counter. Has an sms: link. migrate false.",
+      "record": "stardust/current/pages/index-e52c.json",
+      "migrate": false,
+      "past": false,
+      "representative": false
     },
     {
       "slug": "argentina",
@@ -186,8 +206,11 @@
       "embeds": [
         "vimeo: https://player.vimeo.com/video/235215203"
       ],
-      "notes": "Buenos Aires workshop page; dates read \"Contact for dates in 2021\" (past/stale). One Vimeo embed (video 235215203), same as /buenos-aires/. Elementor widgets seen: video, image-carousel.",
-      "record": "stardust/current/pages/argentina.json"
+      "notes": "Buenos Aires workshop page; dates read \"Contact for dates in 2021\" (past/stale). One Vimeo embed (video 235215203), same as /buenos-aires/. Elementor widgets seen: video, image-carousel. Overlaps with /buenos-aires/; migrate stays true until the owner decides.",
+      "record": "stardust/current/pages/argentina.json",
+      "migrate": true,
+      "past": true,
+      "representative": false
     },
     {
       "slug": "artist-way",
@@ -199,7 +222,10 @@
       "forms": [],
       "embeds": [],
       "notes": "Online 12-week course, April 7th - June 23rd, 2025 (past). Tuition, weekly time and \"Max enrollment: 8 students\" are in the text. Testimonials from Fall 2024. Uses a media carousel. Elementor widgets seen: media-carousel.",
-      "record": "stardust/current/pages/artist-way.json"
+      "record": "stardust/current/pages/artist-way.json",
+      "migrate": true,
+      "past": true,
+      "representative": false
     },
     {
       "slug": "backwindow",
@@ -214,8 +240,11 @@
         "script: YouTube iframe API (https://www.youtube.com/s/player/98ec7f09/www-widgetapi.vflset/www-widgetapi.js)",
         "script: YouTube iframe API (https://www.youtube.com/iframe_api)"
       ],
-      "notes": "Film showcase \"Back Window\" (Thirty Kids, Thirty Cameras). YouTube embed, countdown widget set to Sep 05 2023 (past), faculty-talk and trailer buttons without hrefs. Near-duplicate of /rearwindowseries/. Elementor widgets seen: video, eael-dual-color-header, eael-countdown.",
-      "record": "stardust/current/pages/backwindow.json"
+      "notes": "Film showcase \"Back Window\" (Thirty Kids, Thirty Cameras). YouTube embed, countdown widget set to Sep 05 2023 (past), faculty-talk and trailer buttons without hrefs. Near-duplicate of /rearwindowseries/. Elementor widgets seen: video, eael-dual-color-header, eael-countdown. Overlaps with /rearwindowseries/; migrate stays true until the owner decides.",
+      "record": "stardust/current/pages/backwindow.json",
+      "migrate": true,
+      "past": true,
+      "representative": true
     },
     {
       "slug": "blog",
@@ -226,8 +255,11 @@
       "shortcodes": [],
       "forms": [],
       "embeds": [],
-      "notes": "Blog index (Elementor post grid). Lists one post: \"Dancing in the Streets\". Elementor widgets seen: media-carousel, eael-post-grid.",
-      "record": "stardust/current/pages/blog.json"
+      "notes": "Blog index page (Elementor post grid). Lists one post: \"Dancing in the Streets\". Elementor widgets seen: media-carousel, eael-post-grid.",
+      "record": "stardust/current/pages/blog.json",
+      "migrate": true,
+      "past": null,
+      "representative": false
     },
     {
       "slug": "buenos-aires",
@@ -240,8 +272,11 @@
       "embeds": [
         "vimeo: https://player.vimeo.com/video/235215203"
       ],
-      "notes": "Buenos Aires workshop page: \"December 4th- 17th\" with no year in the captured text; also \"Contact for dates in 2021\". Same Vimeo embed as /argentina/. Elementor widgets seen: media-carousel, video, eael-dual-color-header, image-carousel.",
-      "record": "stardust/current/pages/buenos-aires.json"
+      "notes": "Buenos Aires workshop page: \"December 4th- 17th\" with no year in the captured text; also \"Contact for dates in 2021\". Same Vimeo embed as /argentina/. Elementor widgets seen: media-carousel, video, eael-dual-color-header, image-carousel. Overlaps with /argentina/; migrate stays true until the owner decides. past is null: \"December 4th- 17th\" has no year in the captured text, so it cannot be dated.",
+      "record": "stardust/current/pages/buenos-aires.json",
+      "migrate": true,
+      "past": null,
+      "representative": false
     },
     {
       "slug": "calendar",
@@ -253,7 +288,10 @@
       "forms": [],
       "embeds": [],
       "notes": "Workshops 2026: August 8th - September 2nd, 2026 and September 5th - October 31st, 2026, plus a countdown to Sep 14 2026 10:00. All dates are past as of 2026-12-10. No dates for 2027. Elementor widgets seen: media-carousel, animated-headline, eael-countdown, counter.",
-      "record": "stardust/current/pages/calendar.json"
+      "record": "stardust/current/pages/calendar.json",
+      "migrate": true,
+      "past": true,
+      "representative": true
     },
     {
       "slug": "category-buenos-aires",
@@ -265,7 +303,10 @@
       "forms": [],
       "embeds": [],
       "notes": "Category archive for \"buenos-aires\" (one post). Same content as the five tag archives. Elementor widgets seen: media-carousel.",
-      "record": "stardust/current/pages/category-buenos-aires.json"
+      "record": "stardust/current/pages/category-buenos-aires.json",
+      "migrate": true,
+      "past": null,
+      "representative": true
     },
     {
       "slug": "ciff",
@@ -277,7 +318,10 @@
       "forms": [],
       "embeds": [],
       "notes": "Camden, Maine workshop, September 14-21, 2026 (past). Built from a custom HTML block whose CSS is pasted as visible text and uses its own palette (cream, #b5813a accent) that is not in the brand tokens. Contains mailto link to a staff address; not copied here beyond the domain.",
-      "record": "stardust/current/pages/ciff.json"
+      "record": "stardust/current/pages/ciff.json",
+      "migrate": true,
+      "past": true,
+      "representative": false
     },
     {
       "slug": "cinewright",
@@ -291,7 +335,10 @@
         "video (self-hosted): https://cinewright.com/wp-content/uploads/2022/04/Cinewright-logo-slow.mp4"
       ],
       "notes": "Splash page: one self-hosted autoplay muted MP4 (Cinewright-logo-slow.mp4) and a button. No heading or body text. Elementor widgets seen: video.",
-      "record": "stardust/current/pages/cinewright.json"
+      "record": "stardust/current/pages/cinewright.json",
+      "migrate": true,
+      "past": null,
+      "representative": false
     },
     {
       "slug": "contact",
@@ -319,7 +366,10 @@
         "script: Google reCAPTCHA (https://www.google.com/recaptcha/api.js)"
       ],
       "notes": "Elementor form (fields: name, email, message) protected by Google reCAPTCHA v2 checkbox, plus a Slide Anything testimonial slider and an Elementor testimonial widget. The form name is \"New Form\". Elementor widgets seen: media-carousel, testimonial, form, shortcode.",
-      "record": "stardust/current/pages/contact.json"
+      "record": "stardust/current/pages/contact.json",
+      "migrate": true,
+      "past": null,
+      "representative": true
     },
     {
       "slug": "crafting-documentary-story",
@@ -331,21 +381,27 @@
       "forms": [],
       "embeds": [],
       "notes": "Online 8-week course, February 25th - April 22nd, 2025 (past). Tuition and \"Max Enrollment: 8 students\" in text. Elementor widgets seen: media-carousel.",
-      "record": "stardust/current/pages/crafting-documentary-story.json"
+      "record": "stardust/current/pages/crafting-documentary-story.json",
+      "migrate": true,
+      "past": true,
+      "representative": false
     },
     {
       "slug": "dancing-in-the-streets",
       "url": "https://cinewright.com/dancing-in-the-streets/",
       "title": "Dancing in the Streets - Cinewright",
-      "archetype": "content",
+      "archetype": "workshop",
       "captured": true,
       "shortcodes": [],
       "forms": [],
       "embeds": [
         "youtube: https://www.youtube.com/embed/7g18rsXKto4"
       ],
-      "notes": "A WordPress post (post-sitemap), not a page. One heading, one YouTube embed. Belongs to category and tags \"buenos-aires\", \"tango\", \"workshops\", \"documentary\", \"cinematography\" (all tag archives list only this post). Elementor widgets seen: media-carousel.",
-      "record": "stardust/current/pages/dancing-in-the-streets.json"
+      "notes": "Typed workshop to match the stardust pipeline (state.json), but it is a WordPress post (post-sitemap), not a page, and the thinnest page in the group: one heading and one YouTube embed. Representative by owner direction; /spain/ or /artist-way/ show a fuller workshop structure. One heading, one YouTube embed. Belongs to category and tags \"buenos-aires\", \"tango\", \"workshops\", \"documentary\", \"cinematography\" (all tag archives list only this post). Elementor widgets seen: media-carousel.",
+      "record": "stardust/current/pages/dancing-in-the-streets.json",
+      "migrate": true,
+      "past": null,
+      "representative": true
     },
     {
       "slug": "documentary-launching-pad",
@@ -357,7 +413,10 @@
       "forms": [],
       "embeds": [],
       "notes": "Past offer: November 8th - December 13th, 2021. \"Max: 8 students\" and a weekly Zoom class line come from 2021. Elementor widgets seen: media-carousel, image-carousel.",
-      "record": "stardust/current/pages/documentary-launching-pad.json"
+      "record": "stardust/current/pages/documentary-launching-pad.json",
+      "migrate": true,
+      "past": true,
+      "representative": false
     },
     {
       "slug": "elementor-hf-argentina",
@@ -372,8 +431,11 @@
         "vimeo: https://player.vimeo.com/video/699376626",
         "vimeo: https://player.vimeo.com/video/699378058"
       ],
-      "notes": "Header/Footer Elementor template \"argentina\". Listed in the sitemap but requesting it returns the homepage (final URL https://cinewright.com/). Not a real page; do not migrate. Content is the current live homepage. Elementor widgets seen: media-carousel, image-carousel, eael-countdown, animated-headline, video, counter. Has an sms: link.",
-      "record": "stardust/current/pages/elementor-hf-argentina.json"
+      "notes": "Header/Footer Elementor template \"argentina\". Listed in the sitemap but requesting it returns the homepage (final URL https://cinewright.com/). Not a real page; do not migrate. Content is the current live homepage. Elementor widgets seen: media-carousel, image-carousel, eael-countdown, animated-headline, video, counter. Has an sms: link. migrate false.",
+      "record": "stardust/current/pages/elementor-hf-argentina.json",
+      "migrate": false,
+      "past": false,
+      "representative": false
     },
     {
       "slug": "elementor-hf-subscribe-now",
@@ -388,8 +450,11 @@
         "vimeo: https://player.vimeo.com/video/699376626",
         "vimeo: https://player.vimeo.com/video/699378058"
       ],
-      "notes": "Header/Footer Elementor template \"subscribe-now\". Listed in the sitemap but requesting it returns the homepage. Not a real page; do not migrate. Elementor widgets seen: media-carousel, image-carousel, eael-countdown, animated-headline, video, counter. Has an sms: link.",
-      "record": "stardust/current/pages/elementor-hf-subscribe-now.json"
+      "notes": "Header/Footer Elementor template \"subscribe-now\". Listed in the sitemap but requesting it returns the homepage. Not a real page; do not migrate. Elementor widgets seen: media-carousel, image-carousel, eael-countdown, animated-headline, video, counter. Has an sms: link. migrate false.",
+      "record": "stardust/current/pages/elementor-hf-subscribe-now.json",
+      "migrate": false,
+      "past": false,
+      "representative": false
     },
     {
       "slug": "embrace",
@@ -404,7 +469,10 @@
         "vimeo: https://player.vimeo.com/video/742318373"
       ],
       "notes": "Student film showcase \"Embrace\" (Wooster College in Buenos Aires). Two Vimeo embeds, countdown set to Mar 22 2023 (past), student testimonials. Elementor widgets seen: media-carousel, video, eael-dual-color-header, animated-headline, eael-countdown. Has an sms: link.",
-      "record": "stardust/current/pages/embrace.json"
+      "record": "stardust/current/pages/embrace.json",
+      "migrate": true,
+      "past": true,
+      "representative": false
     },
     {
       "slug": "india-up-close",
@@ -416,7 +484,10 @@
       "forms": [],
       "embeds": [],
       "notes": "Past offer: Feb 16th - March 4th, 2018. Includes policy sections 1-5+ (reservations, cancellations, rates, insurance, itinerary changes). Archive or mark. Elementor widgets seen: media-carousel.",
-      "record": "stardust/current/pages/india-up-close.json"
+      "record": "stardust/current/pages/india-up-close.json",
+      "migrate": true,
+      "past": true,
+      "representative": false
     },
     {
       "slug": "kayaking",
@@ -427,8 +498,11 @@
       "shortcodes": [],
       "forms": [],
       "embeds": [],
-      "notes": "Sea Kayaking Expedition, AUG 14th - 27th, 2021 (past), \"Two Weeks: $2,880\". Overlaps /sea-kayaking-mmw/. Elementor widgets seen: media-carousel, image-carousel.",
-      "record": "stardust/current/pages/kayaking.json"
+      "notes": "Sea Kayaking Expedition, AUG 14th - 27th, 2021 (past), \"Two Weeks: $2,880\". Overlaps /sea-kayaking-mmw/. Elementor widgets seen: media-carousel, image-carousel. Overlaps with /sea-kayaking-mmw/; migrate stays true until the owner decides.",
+      "record": "stardust/current/pages/kayaking.json",
+      "migrate": true,
+      "past": true,
+      "representative": false
     },
     {
       "slug": "mexico-maine-media-1",
@@ -442,7 +516,10 @@
         "vimeo: https://player.vimeo.com/video/474673226"
       ],
       "notes": "Mexico: The Remote Pacific. Past offers: \"November 1st - 15th, 2020\" and \"Contact us for dates in 2021\". One Vimeo embed. Policy sections (reservations, cancellations). Elementor widgets seen: video.",
-      "record": "stardust/current/pages/mexico-maine-media-1.json"
+      "record": "stardust/current/pages/mexico-maine-media-1.json",
+      "migrate": true,
+      "past": true,
+      "representative": false
     },
     {
       "slug": "newsletter",
@@ -456,7 +533,10 @@
       "forms": [],
       "embeds": [],
       "notes": "Body is the literal text \"[newsletter]\": an unrendered shortcode with no active plugin behind it (no newsletter plugin assets in the DOM). The page has no heading and no form, so the sign-up does not work on the live site. Elementor widgets seen: media-carousel.",
-      "record": "stardust/current/pages/newsletter.json"
+      "record": "stardust/current/pages/newsletter.json",
+      "migrate": true,
+      "past": null,
+      "representative": true
     },
     {
       "slug": "production-splash-page",
@@ -470,7 +550,10 @@
         "video (self-hosted): https://cinewright.com/production-splash-page/"
       ],
       "notes": "Productions index: award-winning student films (2019-2024) with a countdown set to Oct 07 2024 (past) and an sms: link. Elementor widgets seen: media-carousel, eael-dual-color-header, eael-countdown. Has an sms: link.",
-      "record": "stardust/current/pages/production-splash-page.json"
+      "record": "stardust/current/pages/production-splash-page.json",
+      "migrate": true,
+      "past": true,
+      "representative": false
     },
     {
       "slug": "productions",
@@ -485,8 +568,11 @@
         "vimeo: https://player.vimeo.com/video/699376626",
         "vimeo: https://player.vimeo.com/video/699378058"
       ],
-      "notes": "Legacy copy of the old homepage (title \"Productions No Good\", \"2022 Workshops\", countdown Apr 23 2022, three Vimeo embeds). Not part of the current IA; candidate to drop. Elementor widgets seen: media-carousel, image-carousel, eael-countdown, animated-headline, video, counter. Has an sms: link.",
-      "record": "stardust/current/pages/productions.json"
+      "notes": "Legacy copy of the old homepage (title \"Productions No Good\", \"2022 Workshops\", countdown Apr 23 2022, three Vimeo embeds). Not part of the current IA; candidate to drop. Elementor widgets seen: media-carousel, image-carousel, eael-countdown, animated-headline, video, counter. Has an sms: link. Overlaps with / (old homepage copy); migrate stays true until the owner decides.",
+      "record": "stardust/current/pages/productions.json",
+      "migrate": true,
+      "past": true,
+      "representative": false
     },
     {
       "slug": "rearwindowseries",
@@ -501,8 +587,11 @@
         "script: YouTube iframe API (https://www.youtube.com/s/player/98ec7f09/www-widgetapi.vflset/www-widgetapi.js)",
         "script: YouTube iframe API (https://www.youtube.com/iframe_api)"
       ],
-      "notes": "Film showcase \"Back Window\" series, YouTube embed, buttons without hrefs. Near-duplicate of /backwindow/ (no site navigation in its CTAs). Elementor widgets seen: video, eael-dual-color-header, eael-countdown.",
-      "record": "stardust/current/pages/rearwindowseries.json"
+      "notes": "Film showcase \"Back Window\" series, YouTube embed, buttons without hrefs. Near-duplicate of /backwindow/ (no site navigation in its CTAs). Elementor widgets seen: video, eael-dual-color-header, eael-countdown. Overlaps with /backwindow/; migrate stays true until the owner decides.",
+      "record": "stardust/current/pages/rearwindowseries.json",
+      "migrate": true,
+      "past": true,
+      "representative": false
     },
     {
       "slug": "registration-doc-school",
@@ -539,7 +628,10 @@
         "script: https://www.paypal.com/sdk/js"
       ],
       "notes": "Forminator payment form (module 1990): select, name, email, phone, address, PayPal field, notes, calculated total. Heading \"$3,555 + tax\" for the 4 Week Documentary Film School. Loads PayPal scripts. Handles card/PayPal payment, so it is not replaceable by a plain contact form. Elementor widgets seen: media-carousel, shortcode.",
-      "record": "stardust/current/pages/registration-doc-school.json"
+      "record": "stardust/current/pages/registration-doc-school.json",
+      "migrate": true,
+      "past": null,
+      "representative": true
     },
     {
       "slug": "sea-kayaking-mmw",
@@ -550,8 +642,11 @@
       "shortcodes": [],
       "forms": [],
       "embeds": [],
-      "notes": "Sea kayaking on the Maine Island Trail, Aug 14 - Aug 27, 2021 (past), fee $2880. Overlaps /kayaking/. Elementor widgets seen: media-carousel.",
-      "record": "stardust/current/pages/sea-kayaking-mmw.json"
+      "notes": "Sea kayaking on the Maine Island Trail, Aug 14 - Aug 27, 2021 (past), fee $2880. Overlaps /kayaking/. Elementor widgets seen: media-carousel. Overlaps with /kayaking/; migrate stays true until the owner decides.",
+      "record": "stardust/current/pages/sea-kayaking-mmw.json",
+      "migrate": true,
+      "past": true,
+      "representative": false
     },
     {
       "slug": "slide-anything-test",
@@ -564,8 +659,11 @@
       ],
       "forms": [],
       "embeds": [],
-      "notes": "Test page: a Slide Anything slider of testimonials via an Elementor shortcode widget. No heading. Candidate to drop. Elementor widgets seen: media-carousel, shortcode.",
-      "record": "stardust/current/pages/slide-anything-test.json"
+      "notes": "Test page: a Slide Anything slider of testimonials via an Elementor shortcode widget. No heading. Candidate to drop. Elementor widgets seen: media-carousel, shortcode. migrate false: test page.",
+      "record": "stardust/current/pages/slide-anything-test.json",
+      "migrate": false,
+      "past": null,
+      "representative": false
     },
     {
       "slug": "spain",
@@ -577,7 +675,10 @@
       "forms": [],
       "embeds": [],
       "notes": "Tarragona, Spain: July 4th - July 29th, 2023 (past), tuition $3,920. Elementor widgets seen: media-carousel, image-carousel.",
-      "record": "stardust/current/pages/spain.json"
+      "record": "stardust/current/pages/spain.json",
+      "migrate": true,
+      "past": true,
+      "representative": false
     },
     {
       "slug": "tag-buenos-aires",
@@ -588,8 +689,11 @@
       "shortcodes": [],
       "forms": [],
       "embeds": [],
-      "notes": "Tag archive; identical content to the category archive (one post). Elementor widgets seen: media-carousel.",
-      "record": "stardust/current/pages/tag-buenos-aires.json"
+      "notes": "Tag archive; identical content to the category archive (one post). Elementor widgets seen: media-carousel. Overlaps with the category archive; migrate stays true until the owner decides.",
+      "record": "stardust/current/pages/tag-buenos-aires.json",
+      "migrate": true,
+      "past": null,
+      "representative": false
     },
     {
       "slug": "tag-cinematography",
@@ -600,8 +704,11 @@
       "shortcodes": [],
       "forms": [],
       "embeds": [],
-      "notes": "Tag archive; identical content (one post). Elementor widgets seen: media-carousel.",
-      "record": "stardust/current/pages/tag-cinematography.json"
+      "notes": "Tag archive; identical content (one post). Elementor widgets seen: media-carousel. Overlaps with the category archive; migrate stays true until the owner decides.",
+      "record": "stardust/current/pages/tag-cinematography.json",
+      "migrate": true,
+      "past": null,
+      "representative": false
     },
     {
       "slug": "tag-documentary",
@@ -612,8 +719,11 @@
       "shortcodes": [],
       "forms": [],
       "embeds": [],
-      "notes": "Tag archive; identical content (one post). Elementor widgets seen: media-carousel.",
-      "record": "stardust/current/pages/tag-documentary.json"
+      "notes": "Tag archive; identical content (one post). Elementor widgets seen: media-carousel. Overlaps with the category archive; migrate stays true until the owner decides.",
+      "record": "stardust/current/pages/tag-documentary.json",
+      "migrate": true,
+      "past": null,
+      "representative": false
     },
     {
       "slug": "tag-tango",
@@ -624,8 +734,11 @@
       "shortcodes": [],
       "forms": [],
       "embeds": [],
-      "notes": "Tag archive; identical content (one post). Elementor widgets seen: media-carousel.",
-      "record": "stardust/current/pages/tag-tango.json"
+      "notes": "Tag archive; identical content (one post). Elementor widgets seen: media-carousel. Overlaps with the category archive; migrate stays true until the owner decides.",
+      "record": "stardust/current/pages/tag-tango.json",
+      "migrate": true,
+      "past": null,
+      "representative": false
     },
     {
       "slug": "tag-workshops",
@@ -636,8 +749,11 @@
       "shortcodes": [],
       "forms": [],
       "embeds": [],
-      "notes": "Tag archive; identical content (one post). Elementor widgets seen: media-carousel.",
-      "record": "stardust/current/pages/tag-workshops.json"
+      "notes": "Tag archive; identical content (one post). Elementor widgets seen: media-carousel. Overlaps with the category archive; migrate stays true until the owner decides.",
+      "record": "stardust/current/pages/tag-workshops.json",
+      "migrate": true,
+      "past": null,
+      "representative": false
     },
     {
       "slug": "what-is-a-cinewright-2",
@@ -657,7 +773,10 @@
       ],
       "embeds": [],
       "notes": "About page \"What is a Cinewright\". Has an Elementor form named \"Link pelicula Julian\" (email only), testimonial widgets and a video widget. \"Up-Coming Workshops 2024/25\" heading. Elementor widgets seen: media-carousel, testimonial, video, form, image-carousel.",
-      "record": "stardust/current/pages/what-is-a-cinewright-2.json"
+      "record": "stardust/current/pages/what-is-a-cinewright-2.json",
+      "migrate": true,
+      "past": true,
+      "representative": true
     },
     {
       "slug": "who-we-are-4",
@@ -677,7 +796,10 @@
       ],
       "embeds": [],
       "notes": "About page \"Who We Are\" (instructor biography). Same email-only form \"Link pelicula Julian\" and testimonials. \"Up-Coming Workshops 2024/25\" heading. Elementor widgets seen: media-carousel, testimonial, video, form, image-carousel.",
-      "record": "stardust/current/pages/who-we-are-4.json"
+      "record": "stardust/current/pages/who-we-are-4.json",
+      "migrate": true,
+      "past": true,
+      "representative": false
     },
     {
       "slug": "why-a-workshop",
@@ -697,7 +819,10 @@
       ],
       "embeds": [],
       "notes": "About page \"Why a Workshop?\". Same email-only form and testimonials. \"Up-Coming Workshops 2022\" heading (stale). Elementor widgets seen: media-carousel, testimonial, video, form, image-carousel.",
-      "record": "stardust/current/pages/why-a-workshop.json"
+      "record": "stardust/current/pages/why-a-workshop.json",
+      "migrate": true,
+      "past": true,
+      "representative": false
     }
   ]
 }

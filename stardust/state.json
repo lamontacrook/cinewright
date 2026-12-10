@@ -1,7 +1,7 @@
 {
   "_provenance": {
-    "writtenBy": "stardust:direct",
-    "writtenAt": "2026-12-04T14:45:25Z",
+    "writtenBy": "stardust:extract",
+    "writtenAt": "2026-12-10T17:19:09Z",
     "stardustVersion": "0.55.0"
   },
   "site": {
@@ -84,6 +84,10 @@
         {
           "status": "prototyped",
           "at": "2026-12-04T15:10:23Z"
+        },
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:19:09Z"
         }
       ],
       "stale": false,

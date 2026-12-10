@@ -26,3 +26,4 @@
 {"ts":"2026-12-04T15:10:23Z","skill":"stardust:prototype","phase":"quality-gates","event":"end"}
 {"ts":"2026-12-10T17:00:00Z","skill":"manual","phase":"wp-theme-scaffold","event":"end","detail":"theme skeleton, Playground blueprint, Playwright smoke test"}
 {"ts":"2026-12-10T17:16:28Z","skill":"stardust:extract","phase":"crawl","event":"end","detail":"whole-site inventory: 34 new pages captured (39 total), cap raised by owner, 1000ms pacing","artifact":"docs/wp/inventory.json"}
+{"ts":"2026-12-10T17:19:09Z","skill":"stardust:extract","phase":"state-and-report","event":"end","detail":"homepage re-captured; inventory extended with migrate/past/representative","artifact":"docs/wp/inventory.json"}
