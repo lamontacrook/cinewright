@@ -1,0 +1,102 @@
+/* Front page: hero, panels, workshops, testimonials, stats. Ported from stardust/prototypes/index-cinematic.html.
+   CSS only: no script is needed for anything to be visible. Mobile first. */
+
+.h-section { font-size: clamp(2rem, 1.1rem + 3.6vw, var(--heading-xl)); letter-spacing: -0.5px; text-wrap: balance; }
+
+/* Hero */
+.hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; min-height: 600px; background: var(--color-slate); }
+.hero--type { min-height: 0; }
+.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 96px; z-index: -1; background: linear-gradient(to bottom, rgba(16, 24, 48, 0), var(--color-slate)); }
+.hero__media { position: absolute; inset: 0; z-index: -2; --step: calc(var(--crossfade-duration) + var(--slide-hold)); }
+.hero__slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero__scrim { position: absolute; inset: 0; z-index: -1; background: var(--scrim-side), var(--scrim-hero); }
+.hero__text { display: grid; gap: var(--spacing-lg); justify-items: start; padding-block: var(--spacing-xl) var(--section-padding-mobile); }
+.hero h1 { max-width: 13ch; font-size: clamp(2.25rem, 9.5vw, var(--heading-display)); letter-spacing: -1px; text-wrap: balance; }
+.hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-sm) var(--spacing-lg); }
+
+/* Crossfade: 1400ms fade, 6000ms hold, one photo after another. Each slide runs the full cycle,
+   delayed by its position, and drifts in slowly. Reduced motion shows the first photo only. */
+.hero__media--2 { --n: 2; --kf: hero-2; --kf1: hero-2a; }
+.hero__media--3 { --n: 3; --kf: hero-3; --kf1: hero-3a; }
+.hero__media--4 { --n: 4; --kf: hero-4; --kf1: hero-4a; }
+@keyframes hero-2 { 0% { opacity: 0; transform: scale(1); } 9.46% { opacity: 1; } 50% { opacity: 1; } 59.46% { opacity: 0; transform: scale(1.08); } 59.47%, 100% { opacity: 0; transform: none; } }
+@keyframes hero-2a { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 1; } 59.46% { opacity: 0; transform: scale(1.08); } 59.47% { transform: none; } 90.54% { opacity: 0; } 100% { opacity: 1; transform: none; } }
+@keyframes hero-3 { 0% { opacity: 0; transform: scale(1); } 6.31% { opacity: 1; } 33.33% { opacity: 1; } 39.64% { opacity: 0; transform: scale(1.08); } 39.65%, 100% { opacity: 0; transform: none; } }
+@keyframes hero-3a { 0% { opacity: 1; transform: scale(1); } 33.33% { opacity: 1; } 39.64% { opacity: 0; transform: scale(1.08); } 39.65% { transform: none; } 93.69% { opacity: 0; } 100% { opacity: 1; transform: none; } }
+@keyframes hero-4 { 0% { opacity: 0; transform: scale(1); } 4.73% { opacity: 1; } 25% { opacity: 1; } 29.73% { opacity: 0; transform: scale(1.08); } 29.74%, 100% { opacity: 0; transform: none; } }
+@keyframes hero-4a { 0% { opacity: 1; transform: scale(1); } 25% { opacity: 1; } 29.73% { opacity: 0; transform: scale(1.08); } 29.74% { transform: none; } 95.27% { opacity: 0; } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero__media[class*="--"] .hero__slide { animation: var(--kf) calc(var(--step) * var(--n)) linear infinite backwards; }
+  .hero__media[class*="--"] .hero__slide:first-child { animation-name: var(--kf1); }
+  .hero__media[class*="--"] .hero__slide:nth-child(2) { animation-delay: var(--step); }
+  .hero__media[class*="--"] .hero__slide:nth-child(3) { animation-delay: calc(var(--step) * 2); }
+  .hero__media[class*="--"] .hero__slide:nth-child(4) { animation-delay: calc(var(--step) * 3); }
+}
+@media (prefers-reduced-motion: reduce) { .hero__slide:nth-child(n+2) { display: none; } }
+
+/* Panels */
+.first-timer { padding-block: var(--section-padding-mobile); }
+.panels { display: grid; gap: var(--spacing-xl) var(--spacing-lg); }
+.panel { min-width: 0; }
+.panel__frame { position: relative; display: grid; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius); background: var(--color-slate-raised); box-shadow: var(--shadow-frame); }
+.panel__frame > * { grid-area: 1 / 1; }
+.panel__frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-expo); }
+.panel:hover img { transform: scale(1.04); }
+.panel__title { align-self: end; padding: 96px var(--spacing-md) var(--spacing-md); font-size: var(--heading-md); letter-spacing: -0.3px; background: linear-gradient(to top, rgba(16, 24, 48, 0.9), rgba(16, 24, 48, 0)); }
+.panel__title::before { content: ""; display: block; width: 48px; height: 3px; margin-bottom: var(--spacing-sm); background: var(--color-safelight); }
+.panel__title a { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
+.panel__title a::after { content: ""; position: absolute; inset: 0; }
+.panel__title a:focus-visible { outline: 0; }
+.panel__frame:has(a:focus-visible) { outline: 3px solid var(--color-safelight); outline-offset: 3px; }
+.panel p { max-width: 30em; margin-top: var(--spacing-md); }
+
+/* Workshops */
+.workshops { padding-block: var(--section-padding-mobile); }
+.workshops__head { display: grid; gap: var(--spacing-sm); max-width: var(--max-prose); margin-bottom: var(--spacing-xl); }
+.workshops__head h2 a { display: inline-block; min-height: 44px; text-decoration: none; }
+.workshops__head h2 a:hover { text-decoration: underline; text-decoration-color: var(--color-safelight); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+
+/* Testimonials */
+.proof { padding-block: var(--section-padding-mobile); background: var(--color-slate-raised); }
+.proof__grid { display: grid; gap: var(--spacing-xl); margin-top: var(--spacing-xl); }
+.proof__grid > * { min-width: 0; }
+.proof__grid > :only-child { grid-column: 1 / -1; }
+.quotes { display: grid; gap: var(--spacing-xl); align-content: start; }
+.quote { display: grid; gap: var(--spacing-lg); max-width: var(--max-prose); }
+.quote + .quote { padding-top: var(--spacing-xl); border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.quote blockquote { display: grid; gap: var(--spacing-md); }
+.quote--lead blockquote p { font-family: var(--heading-font-family); font-weight: 600; font-size: clamp(1.25rem, 1rem + 1.1vw, 1.75rem); line-height: 1.4; color: var(--color-leader); }
+.lower-third::before { content: ""; display: block; width: 48px; height: 3px; margin-bottom: var(--spacing-sm); background: var(--color-safelight); }
+.lower-third cite { font-style: normal; font-family: var(--heading-font-family); font-weight: 600; font-size: var(--heading-sm); line-height: 1.25; color: var(--color-leader); overflow-wrap: anywhere; }
+.reel { display: grid; gap: var(--spacing-lg); align-content: start; margin: 0; padding: 0; list-style: none; }
+.reel figure { margin: 0; }
+
+/* Stats */
+.stats { padding-block: var(--section-padding-mobile); }
+.stats__in { display: grid; gap: var(--spacing-xl); }
+.stats__row { display: flex; flex-wrap: wrap; gap: var(--spacing-md); }
+.stat { display: grid; flex: 1 1 5.5rem; gap: var(--spacing-xs); align-content: start; min-width: 0; padding-top: var(--spacing-md); border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.stat__n { font-family: var(--heading-font-family); font-weight: 800; font-size: clamp(1.75rem, 0.6rem + 5vw, var(--heading-xl)); line-height: 1; letter-spacing: -0.5px; color: var(--color-safelight); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat__l { font-family: var(--heading-font-family); font-weight: 600; font-size: var(--body-sm); letter-spacing: 0.4px; color: var(--color-leader); overflow-wrap: anywhere; }
+
+@media (min-width: 640px) {
+  .hero { min-height: 680px; }
+  .hero__text { padding-block: var(--spacing-xl) var(--section-padding-tablet); }
+  .first-timer, .workshops, .proof, .stats { padding-block: var(--section-padding-tablet); }
+  .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel--3 { grid-column: 1 / -1; }
+  .reel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats__row { gap: var(--spacing-lg); }
+}
+@media (min-width: 1024px) {
+  .hero { min-height: min(86svh, 820px); }
+  .hero--type { min-height: 0; }
+  .hero__text { padding-block: var(--spacing-2xl) var(--section-padding); }
+  .first-timer, .workshops, .proof, .stats { padding-block: var(--section-padding); }
+  .panels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .panel--3 { grid-column: auto; }
+  .panel--2 { margin-top: var(--spacing-xl); }
+  .proof__grid { grid-template-columns: 7fr 5fr; gap: var(--spacing-2xl); }
+  .reel { grid-template-columns: 1fr; }
+  .stats__in { grid-template-columns: 5fr 7fr; align-items: end; gap: var(--spacing-2xl); }
+}

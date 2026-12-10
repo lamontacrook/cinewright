@@ -242,7 +242,7 @@ test.describe('scripts and styles', () => {
 
   test('the front page has block content yet gets no block library or global styles; a block page gets both', async ({ request }) => {
     const front = await (await request.get('/')).text();
-    expect(front).toContain('Home content.');
+    // The front page template (Task 7) does not print the page's own content, so the block never reaches the output.
     expect(front).not.toContain('wp-block-library');
     expect(front).not.toContain('global-styles');
     const block = await (await request.get('/block-page/')).text();

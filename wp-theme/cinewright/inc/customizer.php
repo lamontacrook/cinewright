@@ -163,3 +163,66 @@ function cw_customize_register( WP_Customize_Manager $wp_customize ): void {
 		);
 	}
 }
+
+add_action( 'customize_register', 'cw_customize_register_home' );
+
+/**
+ * Registers the front-page section: photos, headline and standfirst, the three panels, section
+ * headings, the stats and the closing heading. Defaults are the captured wording (see cw_home_defaults()).
+ *
+ * @param WP_Customize_Manager $wp_customize Customizer manager.
+ */
+function cw_customize_register_home( WP_Customize_Manager $wp_customize ): void {
+	$wp_customize->add_section(
+		'cw_home',
+		array(
+			'title'       => __( 'Front page', 'cinewright' ),
+			'description' => __( 'Photos come from the Media Library: enter the image ids (shown in the address bar when you edit an image), separated by commas. With no photo the hero is type only. Testimonials are under Testimonials in the admin menu.', 'cinewright' ),
+			'priority'    => 32,
+		)
+	);
+	$d = cw_home_defaults();
+
+	// key => [ label, sanitize callback, control type, description ].
+	$settings = array(
+		'cw_hero_images'     => array( __( 'Hero photos (up to 4 image ids)', 'cinewright' ), 'cw_sanitize_hero_images', 'text', '' ),
+		'cw_hero_title'      => array( __( 'Hero headline', 'cinewright' ), 'sanitize_text_field', 'text', '' ),
+		'cw_hero_standfirst' => array( __( 'Hero standfirst', 'cinewright' ), 'sanitize_textarea_field', 'textarea', '' ),
+		'cw_hero_link_label' => array( __( 'Hero link label (goes to the workshops)', 'cinewright' ), 'sanitize_text_field', 'text', '' ),
+		'cw_panel_images'    => array( __( 'Panel photos (up to 3 image ids)', 'cinewright' ), 'cw_sanitize_panel_images', 'text', '' ),
+		'cw_panel_1_title'   => array( __( 'Panel 1 title', 'cinewright' ), 'sanitize_text_field', 'text', '' ),
+		'cw_panel_1_text'    => array( __( 'Panel 1 text', 'cinewright' ), 'sanitize_textarea_field', 'textarea', '' ),
+		'cw_panel_1_url'     => array( __( 'Panel 1 link', 'cinewright' ), 'cw_sanitize_link', 'text', '' ),
+		'cw_panel_2_title'   => array( __( 'Panel 2 title', 'cinewright' ), 'sanitize_text_field', 'text', '' ),
+		'cw_panel_2_text'    => array( __( 'Panel 2 text', 'cinewright' ), 'sanitize_textarea_field', 'textarea', '' ),
+		'cw_panel_2_url'     => array( __( 'Panel 2 link', 'cinewright' ), 'cw_sanitize_link', 'text', '' ),
+		'cw_panel_3_title'   => array( __( 'Panel 3 title', 'cinewright' ), 'sanitize_text_field', 'text', '' ),
+		'cw_panel_3_text'    => array( __( 'Panel 3 text', 'cinewright' ), 'sanitize_textarea_field', 'textarea', '' ),
+		'cw_panel_3_url'     => array( __( 'Panel 3 link', 'cinewright' ), 'cw_sanitize_link', 'text', '' ),
+		'cw_workshops_title' => array( __( 'Workshops heading', 'cinewright' ), 'sanitize_text_field', 'text', '' ),
+		'cw_workshops_intro' => array( __( 'Workshops introduction', 'cinewright' ), 'sanitize_text_field', 'text', '' ),
+		'cw_proof_title'     => array( __( 'Testimonials heading', 'cinewright' ), 'sanitize_text_field', 'text', '' ),
+		'cw_stats_title'     => array( __( 'Stats heading', 'cinewright' ), 'sanitize_text_field', 'text', '' ),
+		'cw_stats'           => array( __( 'Stats (JSON)', 'cinewright' ), 'cw_sanitize_stats', 'textarea', __( 'A list of up to six items, each with a value and a label. Empty hides the section.', 'cinewright' ) ),
+		'cw_closing_title'   => array( __( 'Closing heading', 'cinewright' ), 'sanitize_text_field', 'text', '' ),
+	);
+	foreach ( $settings as $key => $def ) {
+		$wp_customize->add_setting(
+			$key,
+			array(
+				'default'           => $d[ $key ] ?? '',
+				'sanitize_callback' => $def[1],
+				'transport'         => 'refresh',
+			)
+		);
+		$wp_customize->add_control(
+			$key,
+			array(
+				'section'     => 'cw_home',
+				'label'       => $def[0],
+				'type'        => $def[2],
+				'description' => $def[3],
+			)
+		);
+	}
+}

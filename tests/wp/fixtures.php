@@ -338,6 +338,8 @@ add_action( 'template_redirect', function () {
 		$a['facts_post_id'] = $p ? $p->ID : 0;
 		unset( $a['facts_slug'] );
 	}
+	// The front page template has its own CSS set (Task 7); these endpoints keep the content-page set they were written against.
+	add_filter( 'cw_css_for_request', function () { return array( 'content', 'workshop' ); }, 20 );
 	// The front page's map does not load these; register them here unless the test asks for none (guard test).
 	if ( empty( $_GET['noreg'] ) ) {
 		if ( in_array( $comp, array( 'card', 'postcard', 'pagination', 'empty' ), true ) ) {
@@ -461,6 +463,158 @@ add_action( 'template_redirect', function () {
 		);
 		header( 'Content-Type: application/json' );
 		echo wp_json_encode( array_map( 'cw_minify_css', $inputs ) );
+		exit;
+	}
+} );
+
+// ---------------------------------------------------------------------------------------------
+// Front page (Task 7): hero and panel images, testimonials, state switches and endpoints.
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Ids of four local test attachments: the Task 6b test image and three clones that share its files.
+ *
+ * @return int[]
+ */
+function cw_test_image_set(): array {
+	static $ids = array();
+	if ( $ids ) {
+		return $ids;
+	}
+	$base = cw_test_image();
+	$ids  = array( $base );
+	for ( $n = 2; $n <= 4; $n++ ) {
+		$slug = 'cw-test-hero-' . $n;
+		$row  = get_page_by_path( $slug, OBJECT, 'attachment' );
+		if ( $row ) {
+			$ids[] = (int) $row->ID;
+			continue;
+		}
+		$file = get_attached_file( $base );
+		$id   = (int) wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => $slug, 'post_name' => $slug, 'post_status' => 'inherit' ), $file );
+		wp_update_attachment_metadata( $id, wp_get_attachment_metadata( $base ) );
+		$ids[] = $id;
+	}
+	return $ids;
+}
+
+/**
+ * True when ?cw_test_home= lists the given state (comma separated): noimg, nostats, badstats, nowork, notest.
+ */
+function cw_test_home_state( string $state ): bool {
+	return isset( $_GET['cw_test_home'] ) && in_array( $state, explode( ',', sanitize_text_field( wp_unslash( $_GET['cw_test_home'] ) ) ), true );
+}
+
+// Default fixture state: four hero photos and three panel photos. ?cw_test_home=noimg removes them.
+add_filter( 'theme_mod_cw_hero_images', function ( $value ) {
+	if ( cw_test_home_state( 'noimg' ) ) {
+		return '';
+	}
+	return implode( ',', cw_test_image_set() );
+} );
+add_filter( 'theme_mod_cw_panel_images', function ( $value ) {
+	if ( cw_test_home_state( 'noimg' ) ) {
+		return '';
+	}
+	return implode( ',', array_slice( cw_test_image_set(), 0, 3 ) );
+} );
+add_filter( 'theme_mod_cw_stats', function ( $value ) {
+	if ( cw_test_home_state( 'nostats' ) ) {
+		return '';
+	}
+	return cw_test_home_state( 'badstats' ) ? '{not json' : $value;
+} );
+// ?cw_test_home=nowork hides every workshop page; notest hides every testimonial.
+add_filter( 'posts_pre_query', function ( $posts, $query ) {
+	if ( cw_test_home_state( 'nowork' ) && 'page' === $query->get( 'post_type' ) && $query->get( 'meta_query' ) ) {
+		return array();
+	}
+	if ( cw_test_home_state( 'notest' ) && 'cw_testimonial' === $query->get( 'post_type' ) ) {
+		return array();
+	}
+	return $posts;
+}, 10, 2 );
+
+// Testimonial fixtures. The post type registers on init 5, so the flush above and below runs after it.
+add_action( 'init', function () {
+	if ( ! post_type_exists( 'cw_testimonial' ) || get_page_by_path( 't-one', OBJECT, 'cw_testimonial' ) ) {
+		return;
+	}
+	$poster = cw_test_image();
+	$rows   = array(
+		't-one'   => array( 'Quote one', 'First quote text with a few words.', 'First Student, Test course', '12345678', 1 ),
+		't-two'   => array( 'Quote two', 'Second quote text.', 'Second Student', '23456789', 2 ),
+		't-three' => array( 'Quote three', 'Third quote text, no video.', 'Third Student', '', 3 ),
+		't-video' => array( 'Video only', '', 'Video Student, Other course', '34567890', 4 ),
+	);
+	foreach ( $rows as $slug => $r ) {
+		$meta = array( '_cw_attribution' => $r[2] );
+		if ( '' !== $r[3] ) {
+			$meta['_cw_vimeo_id']  = $r[3];
+			$meta['_thumbnail_id'] = $poster;
+		}
+		wp_insert_post( array( 'post_type' => 'cw_testimonial', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $r[0], 'post_content' => $r[1], 'menu_order' => $r[4], 'meta_input' => $meta ) );
+	}
+	flush_rewrite_rules( false );
+}, 20 );
+
+// Test endpoints (front page): /?cw_test_home_san=hero|panel|stats|link|vimeo&v=<value> prints a sanitizer result;
+// /?cw_test_cpt=1 prints the testimonial post type flags; /?cw_test_tsave=1&as=&nonce=&f=<json> runs the meta box save.
+add_action( 'template_redirect', function () {
+	if ( ! is_front_page() ) {
+		return;
+	}
+	if ( isset( $_GET['cw_test_home_san'], $_GET['v'] ) ) {
+		$v   = wp_unslash( $_GET['v'] );
+		$map = array(
+			'hero'  => 'cw_sanitize_hero_images',
+			'panel' => 'cw_sanitize_panel_images',
+			'stats' => 'cw_sanitize_stats',
+			'link'  => 'cw_sanitize_link',
+			'vimeo' => 'cw_sanitize_vimeo_id',
+		);
+		header( 'Content-Type: text/plain' );
+		$fn = $map[ sanitize_key( $_GET['cw_test_home_san'] ) ] ?? '';
+		echo $fn ? $fn( $v ) : 'unknown'; // phpcs:ignore
+		exit;
+	}
+	if ( isset( $_GET['cw_test_cpt'] ) ) {
+		$o = get_post_type_object( 'cw_testimonial' );
+		header( 'Content-Type: application/json' );
+		echo wp_json_encode( array(
+			'exists'             => (bool) $o,
+			'public'             => $o ? $o->public : null,
+			'show_ui'            => $o ? $o->show_ui : null,
+			'publicly_queryable' => $o ? $o->publicly_queryable : null,
+			'meta'               => array_keys( get_registered_meta_keys( 'post', 'cw_testimonial' ) ),
+			'testimonials'       => array_map( function ( $t ) { return array( $t['attribution'], $t['vimeo_id'], (bool) $t['quote'] ); }, cw_get_testimonials() ),
+		) );
+		exit;
+	}
+	if ( isset( $_GET['cw_test_tsave'] ) ) {
+		header( 'Content-Type: application/json' );
+		$id = wp_insert_post( array( 'post_type' => 'cw_testimonial', 'post_status' => 'draft', 'post_title' => 'Save test', 'post_name' => 'save-test-' . wp_rand() ) );
+		if ( 'subscriber' === ( $_GET['as'] ?? 'admin' ) ) {
+			$u   = get_user_by( 'login', 'cw_sub' );
+			$uid = $u ? $u->ID : wp_insert_user( array( 'user_login' => 'cw_sub', 'user_pass' => wp_generate_password(), 'role' => 'subscriber' ) );
+		} else {
+			$uid = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0];
+		}
+		wp_set_current_user( $uid );
+		$_POST = json_decode( wp_unslash( $_GET['f'] ?? '{}' ), true );
+		$n     = $_GET['nonce'] ?? 'good';
+		if ( 'good' === $n ) {
+			$_POST['cw_testimonial_nonce'] = wp_create_nonce( 'cw_save_testimonial' );
+		} elseif ( 'bad' === $n ) {
+			$_POST['cw_testimonial_nonce'] = 'not-a-nonce';
+		}
+		cw_save_testimonial_meta( $id );
+		$out = array();
+		foreach ( array( '_cw_attribution', '_cw_vimeo_id' ) as $key ) {
+			$out[ $key ] = metadata_exists( 'post', $id, $key ) ? get_post_meta( $id, $key, true ) : null;
+		}
+		wp_delete_post( $id, true );
+		echo wp_json_encode( $out );
 		exit;
 	}
 } );

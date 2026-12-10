@@ -28,6 +28,7 @@
   --font-heading: Montserrat, sans-serif;
   --font-body: "Lucida Sans Unicode", "Lucida Grande", sans-serif;
   --heading-font-family: var(--font-heading);
+  --heading-display: 104px;
   --heading-xxl: 76px;
   --heading-xl: 57px;
   --heading-lg: 43px;
@@ -43,6 +44,7 @@
   --spacing-md: 16px;
   --spacing-lg: 24px;
   --spacing-xl: 48px;
+  --spacing-2xl: 64px;
   --section-padding: 64px;
   --section-padding-tablet: 48px;
   --section-padding-mobile: 32px;
@@ -58,6 +60,8 @@
   --scrim-side: linear-gradient(to right, rgba(16, 24, 48, 0.85) 0%, rgba(16, 24, 48, 0) 100%);
   --ease-out-cubic: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --crossfade-duration: 1400ms;
+  --slide-hold: 6000ms;
   --components-button-primary-backgroundColor: var(--color-safelight);
   --components-button-primary-textColor: var(--color-slate);
   --components-button-primary-rounded: var(--radius-button);
