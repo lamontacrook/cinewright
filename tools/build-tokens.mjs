@@ -12,18 +12,19 @@ const isToken = (n) => n && typeof n === 'object' && '$value' in n;
 const cssName = (n, segs) => n.$extensions?.['com.stardust']?.cssName ?? '--' + segs.join('-');
 
 // A reference like {color.slate} becomes var(--color-slate); a cssName override wins.
-function refName(ref) {
+function refName(ref, from) {
   const segs = ref.split('.');
   let node = tokens;
   for (const s of segs) node = node?.[s];
-  return cssName(node ?? {}, segs);
+  if (!isToken(node)) throw new Error(`Unresolved reference {${ref}} in token ${from}`);
+  return cssName(node, segs);
 }
 
-function value(n) {
+function value(n, from) {
   const v = n.$value;
   if (typeof v === 'string') {
     const m = v.match(/^\{([^}]+)\}$/);
-    return m ? `var(${refName(m[1])})` : v;
+    return m ? `var(${refName(m[1], from)})` : v;
   }
   if (Array.isArray(v)) return `cubic-bezier(${v.join(', ')})`;
   if (typeof v === 'number') return String(v);
@@ -33,6 +34,7 @@ function value(n) {
 }
 
 const lines = [];
+const seen = new Map();
 function walk(node, segs) {
   for (const [k, child] of Object.entries(node)) {
     if (k.startsWith('$')) continue;
@@ -40,20 +42,27 @@ function walk(node, segs) {
     const path_ = [...segs, k];
     if (isToken(child)) {
       if (child.$type === 'typography' || (segs[0] === 'components' && k === 'typography')) continue;
-      lines.push(`  ${cssName(child, path_)}: ${value(child)};`);
+      const name = cssName(child, path_);
+      const from = path_.join('.');
+      if (seen.has(name)) throw new Error(`Duplicate CSS name ${name}: ${seen.get(name)} and ${from}`);
+      seen.set(name, from);
+      lines.push(`  ${name}: ${value(child, from)};`);
     } else if (child && typeof child === 'object') {
       walk(child, path_);
     }
   }
 }
 walk(tokens, []);
+if (!Object.values(tokens.color ?? {}).some((c) => c.$value?.hex)) {
+  throw new Error('No colour tokens found in design/tokens/tokens.json');
+}
 
 const face = (w) => `@font-face {
   font-family: Montserrat;
   font-style: normal;
   font-weight: ${w};
   font-display: swap;
-  src: url(../fonts/montserrat-${w}.woff2) format('woff2');
+  src: url(../fonts/montserrat-${w}.woff2) format("woff2");
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }`;
 
@@ -65,5 +74,19 @@ ${face(800)}
 ${lines.join('\n')}
 }
 `;
-fs.writeFileSync(out, css);
-console.log(`wrote ${path.relative(root, out)} (${lines.length} properties, ${css.length} bytes)`);
+
+export { css as generated, out as tokensPath };
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  if (process.argv.includes('--check')) {
+    const current = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : '';
+    if (current !== css) {
+      console.error('tokens.css is stale. Run: npm run build:tokens');
+      process.exit(1);
+    }
+    console.log('tokens.css is up to date');
+  } else {
+    fs.writeFileSync(out, css);
+    console.log(`wrote ${path.relative(root, out)} (${lines.length} properties, ${css.length} bytes)`);
+  }
+}

@@ -2,7 +2,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 html {
   -webkit-text-size-adjust: 100%;
-  color-scheme: dark;
   scrollbar-color: var(--color-safelight) var(--color-slate-raised);
 }
 body {
@@ -13,13 +12,17 @@ body {
   font-size: var(--body);
   line-height: var(--line-height-body);
   letter-spacing: 0.2px;
-  overflow-x: clip;
 }
 img, svg, video { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 ::selection { background: var(--color-safelight); color: var(--color-slate); }
-h1, h2, h3, h4, h5, h6, p, figure, ul, ol, blockquote { margin: 0; padding: 0; }
-ul, ol { list-style: none; }
+h1, h2, h3, h4, h5, h6, p, figure, blockquote { margin: 0; padding: 0; }
+nav ul, nav ol, .list-plain { margin: 0; padding: 0; }
+nav ul, nav ol, .list-plain { list-style: none; }
+.entry-content ul, .entry-content ol { padding-inline-start: 1.5em; }
+.entry-content ul { list-style: disc; }
+.entry-content ol { list-style: decimal; }
+.surface-dark { color-scheme: dark; }
 button, input, textarea, select { font: inherit; color: inherit; }
 
 /* Type scale: 16, 18, 24, 32, 43, 57, 76, 104px (small screens step down) */
@@ -64,8 +67,14 @@ h5, h6 { font-size: var(--body-sm); font-weight: 600; }
   white-space: nowrap;
 }
 .screen-reader-text:focus-visible {
-  position: static !important;
+  position: fixed !important;
+  top: var(--spacing-sm); left: var(--spacing-sm);
+  z-index: 100000;
   width: auto; height: auto; margin: 0;
+  padding: 10px 18px;
+  background: var(--color-safelight);
+  color: var(--color-slate);
+  border-radius: var(--radius-button);
   clip-path: none;
   overflow: visible;
   white-space: normal;
