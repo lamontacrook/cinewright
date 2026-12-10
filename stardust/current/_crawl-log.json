@@ -1,9 +1,9 @@
 {
   "discovery": {
     "fetchTechnique": "chrome",
-    "count": 1,
+    "count": 2,
     "selection": "pages",
-    "max": 1,
+    "max": 0,
     "concurrency": 1
   },
   "consent": {
@@ -60,6 +60,21 @@
         "count": 1,
         "selection": "pages",
         "max": 1,
+        "concurrency": 1
+      },
+      "crawl": {
+        "failures": [],
+        "degraded": [],
+        "pageTimeoutMs": 60000
+      }
+    },
+    {
+      "at": "2026-12-10T17:23:11.856Z",
+      "discovery": {
+        "fetchTechnique": "chrome",
+        "count": 2,
+        "selection": "pages",
+        "max": 0,
         "concurrency": 1
       },
       "crawl": {

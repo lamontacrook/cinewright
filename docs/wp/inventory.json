@@ -4,72 +4,72 @@
       "name": "header-footer-elementor",
       "kind": "plugin",
       "version": null,
-      "pages": 39,
-      "evidence": "asset path wp-content/plugins/header-footer-elementor/inc/widgets-css/frontend.css?ver=2.5.0 (in 39 captured pages)",
+      "pages": 41,
+      "evidence": "asset path wp-content/plugins/header-footer-elementor/inc/widgets-css/frontend.css?ver=2.5.0 (in 41 captured pages)",
       "role": "Elementor header/footer templates (source of /elementor-hf/ URLs)."
     },
     {
       "name": "elementor",
       "kind": "plugin",
       "version": "3.29.1",
-      "pages": 39,
-      "evidence": "asset path wp-content/plugins/elementor/assets/lib/eicons/css/elementor-icons.min.css?ver=5.40.0 (in 39 captured pages)",
+      "pages": 41,
+      "evidence": "asset path wp-content/plugins/elementor/assets/lib/eicons/css/elementor-icons.min.css?ver=5.40.0 (in 41 captured pages)",
       "role": "Page builder (core). Generator tag: Elementor 3.29.1."
     },
     {
       "name": "elementor-pro",
       "kind": "plugin",
       "version": null,
-      "pages": 39,
-      "evidence": "asset path wp-content/plugins/elementor-pro/assets/css/frontend.min.css?ver=3.24.2 (in 39 captured pages)",
+      "pages": 41,
+      "evidence": "asset path wp-content/plugins/elementor-pro/assets/css/frontend.min.css?ver=3.24.2 (in 41 captured pages)",
       "role": "Page builder Pro: forms, theme builder, media carousel, reCAPTCHA."
     },
     {
       "name": "image-hover-effects-addon-for-elementor",
       "kind": "plugin",
       "version": null,
-      "pages": 39,
-      "evidence": "asset path wp-content/plugins/image-hover-effects-addon-for-elementor/assets/style.min.css?ver=1.4.4 (in 39 captured pages)",
+      "pages": 41,
+      "evidence": "asset path wp-content/plugins/image-hover-effects-addon-for-elementor/assets/style.min.css?ver=1.4.4 (in 41 captured pages)",
       "role": "Elementor add-on: image hover effects."
-    },
-    {
-      "name": "happy-elementor-addons",
-      "kind": "plugin",
-      "version": null,
-      "pages": 39,
-      "evidence": "asset path wp-content/plugins/happy-elementor-addons/assets/fonts/style.min.css?ver=3.20.4 (in 39 captured pages)",
-      "role": "Elementor add-on widgets."
     },
     {
       "name": "oceanwp",
       "kind": "theme",
       "version": null,
-      "pages": 39,
-      "evidence": "asset path wp-content/themes/oceanwp/assets/fonts/fontawesome/css/all.min.css?ver=6.4.2 (in 39 captured pages)",
+      "pages": 41,
+      "evidence": "asset path wp-content/themes/oceanwp/assets/fonts/fontawesome/css/all.min.css?ver=6.4.2 (in 41 captured pages)",
       "role": "Parent theme."
     },
     {
       "name": "oceanwp-child",
       "kind": "theme",
       "version": null,
-      "pages": 39,
-      "evidence": "asset path wp-content/themes/oceanwp-child/style.css?ver=5297c58d1c7b53a9049b043fadacd4d6 (in 39 captured pages)",
+      "pages": 41,
+      "evidence": "asset path wp-content/themes/oceanwp-child/style.css?ver=5297c58d1c7b53a9049b043fadacd4d6 (in 41 captured pages)",
       "role": "Child theme in use."
+    },
+    {
+      "name": "happy-elementor-addons",
+      "kind": "plugin",
+      "version": null,
+      "pages": 41,
+      "evidence": "asset path wp-content/plugins/happy-elementor-addons/assets/fonts/style.min.css?ver=3.20.4 (in 41 captured pages)",
+      "role": "Elementor add-on widgets."
     },
     {
       "name": "essential-addons-for-elementor-lite",
       "kind": "plugin",
       "version": null,
-      "pages": 39,
-      "evidence": "asset path wp-content/plugins/essential-addons-for-elementor-lite/assets/front-end/css/view/general.min.css?ver (in 39 captured pages)",
+      "pages": 41,
+      "evidence": "asset path wp-content/plugins/essential-addons-for-elementor-lite/assets/front-end/css/view/general.min.css?ver (in 41 captured pages)",
       "role": "Elementor add-on: countdown, dual color header, post grid."
     },
     {
       "name": "ocean-extra",
       "kind": "plugin",
       "version": null,
-      "pages": 39,
-      "evidence": "asset path wp-content/plugins/ocean-extra/assets/css/widgets.css?ver=5297c58d1c7b53a9049b043fadacd4d6 (in 39 captured pages)",
+      "pages": 41,
+      "evidence": "asset path wp-content/plugins/ocean-extra/assets/css/widgets.css?ver=5297c58d1c7b53a9049b043fadacd4d6 (in 41 captured pages)",
       "role": "OceanWP companion plugin (also provides the My Library post type)."
     },
     {
@@ -255,7 +255,7 @@
       "shortcodes": [],
       "forms": [],
       "embeds": [],
-      "notes": "Blog index page (Elementor post grid). Lists one post: \"Dancing in the Streets\". Elementor widgets seen: media-carousel, eael-post-grid.",
+      "notes": "Blog index: an Elementor page with a post-grid widget, to be replaced by the WordPress posts index (home.php). (Elementor post grid). Lists one post: \"Dancing in the Streets\". Elementor widgets seen: media-carousel, eael-post-grid.",
       "record": "stardust/current/pages/blog.json",
       "migrate": true,
       "past": null,
@@ -272,10 +272,10 @@
       "embeds": [
         "vimeo: https://player.vimeo.com/video/235215203"
       ],
-      "notes": "Buenos Aires workshop page: \"December 4th- 17th\" with no year in the captured text; also \"Contact for dates in 2021\". Same Vimeo embed as /argentina/. Elementor widgets seen: media-carousel, video, eael-dual-color-header, image-carousel. Overlaps with /argentina/; migrate stays true until the owner decides. past is null: \"December 4th- 17th\" has no year in the captured text, so it cannot be dated.",
+      "notes": "Buenos Aires workshop page: \"December 4th- 17th\" with no year in the captured text; also \"Contact for dates in 2021\". Same Vimeo embed as /argentina/. Elementor widgets seen: media-carousel, video, eael-dual-color-header, image-carousel. Overlaps with /argentina/; migrate stays true until the owner decides. past is true because the only stated year is 2021; \"December 4th- 17th\" has no year of its own.",
       "record": "stardust/current/pages/buenos-aires.json",
       "migrate": true,
-      "past": null,
+      "past": true,
       "representative": false
     },
     {
@@ -390,14 +390,14 @@
       "slug": "dancing-in-the-streets",
       "url": "https://cinewright.com/dancing-in-the-streets/",
       "title": "Dancing in the Streets - Cinewright",
-      "archetype": "workshop",
+      "archetype": "post",
       "captured": true,
       "shortcodes": [],
       "forms": [],
       "embeds": [
         "youtube: https://www.youtube.com/embed/7g18rsXKto4"
       ],
-      "notes": "Typed workshop to match the stardust pipeline (state.json), but it is a WordPress post (post-sitemap), not a page, and the thinnest page in the group: one heading and one YouTube embed. Representative by owner direction; /spain/ or /artist-way/ show a fuller workshop structure. One heading, one YouTube embed. Belongs to category and tags \"buenos-aires\", \"tango\", \"workshops\", \"documentary\", \"cinematography\" (all tag archives list only this post). Elementor widgets seen: media-carousel.",
+      "notes": "A WordPress post (post-sitemap), not a page: one heading, one YouTube embed. The only single post on the site, so it is the sample for single.php. One heading, one YouTube embed. Belongs to category and tags \"buenos-aires\", \"tango\", \"workshops\", \"documentary\", \"cinematography\" (all tag archives list only this post). Elementor widgets seen: media-carousel.",
       "record": "stardust/current/pages/dancing-in-the-streets.json",
       "migrate": true,
       "past": null,
@@ -546,10 +546,8 @@
       "captured": true,
       "shortcodes": [],
       "forms": [],
-      "embeds": [
-        "video (self-hosted): https://cinewright.com/production-splash-page/"
-      ],
-      "notes": "Productions index: award-winning student films (2019-2024) with a countdown set to Oct 07 2024 (past) and an sms: link. Elementor widgets seen: media-carousel, eael-dual-color-header, eael-countdown. Has an sms: link.",
+      "embeds": [],
+      "notes": "Productions index: award-winning student films (2019-2024) with a countdown set to Oct 07 2024 (past) and an sms: link. Films link to Vimeo share links: https://vimeo.com/1009512250, https://vimeo.com/1011770204/92ea5a4d41, https://vimeo.com/699840798 (links, not embeds). The crawler also listed a self-hosted video whose src was the page itself; that was an artifact and is not recorded. Elementor widgets seen: media-carousel, eael-dual-color-header, eael-countdown. Has an sms: link.",
       "record": "stardust/current/pages/production-splash-page.json",
       "migrate": true,
       "past": true,
@@ -678,7 +676,7 @@
       "record": "stardust/current/pages/spain.json",
       "migrate": true,
       "past": true,
-      "representative": false
+      "representative": true
     },
     {
       "slug": "tag-buenos-aires",
@@ -822,6 +820,54 @@
       "record": "stardust/current/pages/why-a-workshop.json",
       "migrate": true,
       "past": true,
+      "representative": false
+    },
+    {
+      "slug": "videos-2",
+      "url": "https://cinewright.com/videos-2/",
+      "title": "Videos - Cinewright",
+      "archetype": "protected",
+      "captured": true,
+      "shortcodes": [],
+      "forms": [
+        {
+          "type": "other",
+          "fields": [
+            "redirect_to",
+            "post_password",
+            "Submit"
+          ]
+        }
+      ],
+      "embeds": [],
+      "notes": "Not in the sitemap; linked from the main navigation. Returns 200 with a WordPress post-password form (\"This content is password-protected\"); the content behind it was not captured. Titled \"Videos\". migrate false until the owner says whether to keep it. Elementor widgets seen: media-carousel. past null: no dates visible.",
+      "record": "stardust/current/pages/videos-2.json",
+      "migrate": false,
+      "past": null,
+      "representative": true
+    },
+    {
+      "slug": "4-week-doc-school-private",
+      "url": "https://cinewright.com/4-week-doc-school-private/",
+      "title": "4 week Doc school Private - Cinewright",
+      "archetype": "protected",
+      "captured": true,
+      "shortcodes": [],
+      "forms": [
+        {
+          "type": "other",
+          "fields": [
+            "redirect_to",
+            "post_password",
+            "Submit"
+          ]
+        }
+      ],
+      "embeds": [],
+      "notes": "Not in the sitemap; linked from the main navigation. Returns 200 with a WordPress post-password form; the content behind it was not captured. Likely the private area for the 4 Week Doc School. migrate false until the owner says whether to keep it. Elementor widgets seen: media-carousel. past null: no dates visible.",
+      "record": "stardust/current/pages/4-week-doc-school-private.json",
+      "migrate": false,
+      "past": null,
       "representative": false
     }
   ]

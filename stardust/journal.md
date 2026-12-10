@@ -112,3 +112,9 @@ Owner approved raising the crawl cap for this task. Sitemap: `sitemap_index.xml`
 Re-captured the homepage with the bundled crawler (`--pages https://cinewright.com/ --max 1`, 1000ms pacing; the crawler has no `--refresh` flag, so the single-page run overwrote `index.{json,html}`). Changes against the 2026-12-04 capture: "Chat with Us" became "Text Me" (href unchanged), "Upcoming 2026 Workshops" became "Upcoming 2027 Workshops", "Who We Are." (a link to /who-we-are/) became unlinked "Who am I?", "Argentina" became "South America" in the "Experiential learning" line, "Join me in Maine for CIFF." became "Join me for Crafting Your Story.", the countdown target moved from Sep 14 2026 19:00 to Jan 09 2027 19:00 (-3), and the counters' "+" moved from prefix to suffix. The homepage prototype was built from the earlier text and is now stale in those places; the status stays `prototyped` (history entry only). The crawler's capture hooks also added file-scoped detector ignore entries for the captured HTML to `.impeccable/config.json`. `docs/wp/inventory.json` gained `migrate`, `past`, `representative`, `posts` and `seoPlugin`.
 
 ---
+
+## 2026-12-10 — inventory fix round 1 (WordPress theme plan, task 2)
+
+Captured the two navigation-linked pages missing from the sitemap with the bundled crawler (`--skip-captured`, 1000ms pacing): `/videos-2/` and `/4-week-doc-school-private/` both return 200 with a WordPress post-password form, content not captured. Inventory corrections: `dancing-in-the-streets` typed `post`, `spain` is the workshop representative, `production-splash-page` lost an artifact video record, `past` made consistent for 2021-only pages.
+
+---

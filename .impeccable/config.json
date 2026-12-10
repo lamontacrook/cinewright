@@ -911,6 +911,48 @@
         ],
         "createdAt": "2026-12-10T17:18:00.859Z",
         "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "montserrat",
+        "createdAt": "2026-12-10T17:22:43.880Z",
+        "reason": "Claude: AGENTS.md pins the brand to the captured Montserrat heading face (brand-faithful mode); no new fonts allowed"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/4-week-doc-school-private.html"
+        ],
+        "createdAt": "2026-12-10T17:23:31.177Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/4-week-doc-school-private.html"
+        ],
+        "createdAt": "2026-12-10T17:23:31.192Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/videos-2.html"
+        ],
+        "createdAt": "2026-12-10T17:23:31.281Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/videos-2.html"
+        ],
+        "createdAt": "2026-12-10T17:23:31.295Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
       }
     ]
   }

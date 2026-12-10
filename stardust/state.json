@@ -10,7 +10,7 @@
     "extractedAt": "2026-12-04T14:34:59.389Z",
     "pageCap": 0,
     "totalDiscovered": 39,
-    "crawled": 39
+    "crawled": 41
   },
   "direction": {
     "resolvedAt": "2026-12-04T14:45:00Z",
@@ -755,6 +755,42 @@
       "stale": false,
       "staleReason": null,
       "currentStatePath": "stardust/current/pages/why-a-workshop.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "videos-2",
+      "url": "https://cinewright.com/videos-2/",
+      "title": "Videos - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:23:02.422Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/videos-2.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "4-week-doc-school-private",
+      "url": "https://cinewright.com/4-week-doc-school-private/",
+      "title": "4 week Doc school Private - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:23:11.825Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/4-week-doc-school-private.json",
       "prototypePath": null,
       "migratedPath": null
     }
