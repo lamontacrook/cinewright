@@ -118,3 +118,9 @@ Re-captured the homepage with the bundled crawler (`--pages https://cinewright.c
 Captured the two navigation-linked pages missing from the sitemap with the bundled crawler (`--skip-captured`, 1000ms pacing): `/videos-2/` and `/4-week-doc-school-private/` both return 200 with a WordPress post-password form, content not captured. Inventory corrections: `dancing-in-the-streets` typed `post`, `spain` is the workshop representative, `production-splash-page` lost an artifact video record, `past` made consistent for 2021-only pages.
 
 ---
+
+## 2026-12-10 — prototypes recorded (WordPress theme plan, task 6b)
+
+The nine prototypes in `stardust/prototypes/*-proposed.html` (spain, what-is-a-cinewright-2, backwindow, category-buenos-aires, dancing-in-the-streets, calendar, contact, newsletter, registration-doc-school; commit 63b22ce) were never recorded. They are now `prototyped` in `state.json` through `state.mjs advance`. They were written in parallel and use different class names for the same parts, so `docs/wp/components.md` supersedes their class names; where a prototype differs, that file wins for the theme.
+
+---

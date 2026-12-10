@@ -1,7 +1,7 @@
 {
   "_provenance": {
-    "writtenBy": "stardust:extract",
-    "writtenAt": "2026-12-10T17:19:09Z",
+    "writtenBy": "stardust:prototype",
+    "writtenAt": "2026-12-10T19:26:38Z",
     "stardustVersion": "0.55.0"
   },
   "site": {
@@ -27,7 +27,7 @@
       "url": "https://cinewright.com/dancing-in-the-streets/",
       "title": "Dancing in the Streets - Cinewright",
       "type": "content",
-      "status": "directed",
+      "status": "prototyped",
       "history": [
         {
           "status": "extracted",
@@ -36,12 +36,16 @@
         {
           "status": "directed",
           "at": "2026-12-04T14:45:25Z"
+        },
+        {
+          "status": "prototyped",
+          "at": "2026-12-10T19:26:38Z"
         }
       ],
       "stale": false,
       "staleReason": null,
       "currentStatePath": "stardust/current/pages/dancing-in-the-streets.json",
-      "prototypePath": null,
+      "prototypePath": "stardust/prototypes/dancing-in-the-streets-proposed.html",
       "migratedPath": null
     },
     {
@@ -129,7 +133,7 @@
       "url": "https://cinewright.com/newsletter/",
       "title": "Newsletter - Cinewright",
       "type": "content",
-      "status": "directed",
+      "status": "prototyped",
       "history": [
         {
           "status": "extracted",
@@ -138,12 +142,16 @@
         {
           "status": "directed",
           "at": "2026-12-04T14:45:25Z"
+        },
+        {
+          "status": "prototyped",
+          "at": "2026-12-10T19:26:38Z"
         }
       ],
       "stale": false,
       "staleReason": null,
       "currentStatePath": "stardust/current/pages/newsletter.json",
-      "prototypePath": null,
+      "prototypePath": "stardust/prototypes/newsletter-proposed.html",
       "migratedPath": null
     },
     {
@@ -205,17 +213,21 @@
       "url": "https://cinewright.com/backwindow/",
       "title": "backwindow - Cinewright",
       "type": null,
-      "status": "extracted",
+      "status": "prototyped",
       "history": [
         {
           "status": "extracted",
           "at": "2026-12-10T17:11:44.494Z"
+        },
+        {
+          "status": "prototyped",
+          "at": "2026-12-10T19:26:38Z"
         }
       ],
       "stale": false,
       "staleReason": null,
       "currentStatePath": "stardust/current/pages/backwindow.json",
-      "prototypePath": null,
+      "prototypePath": "stardust/prototypes/backwindow-proposed.html",
       "migratedPath": null
     },
     {
@@ -259,17 +271,21 @@
       "url": "https://cinewright.com/calendar/",
       "title": "Calendar - Cinewright",
       "type": null,
-      "status": "extracted",
+      "status": "prototyped",
       "history": [
         {
           "status": "extracted",
           "at": "2026-12-10T17:12:02.808Z"
+        },
+        {
+          "status": "prototyped",
+          "at": "2026-12-10T19:26:38Z"
         }
       ],
       "stale": false,
       "staleReason": null,
       "currentStatePath": "stardust/current/pages/calendar.json",
-      "prototypePath": null,
+      "prototypePath": "stardust/prototypes/calendar-proposed.html",
       "migratedPath": null
     },
     {
@@ -277,17 +293,21 @@
       "url": "https://cinewright.com/category/buenos-aires/",
       "title": "Buenos Aires Archives - Cinewright",
       "type": null,
-      "status": "extracted",
+      "status": "prototyped",
       "history": [
         {
           "status": "extracted",
           "at": "2026-12-10T17:12:06.645Z"
+        },
+        {
+          "status": "prototyped",
+          "at": "2026-12-10T19:26:38Z"
         }
       ],
       "stale": false,
       "staleReason": null,
       "currentStatePath": "stardust/current/pages/category-buenos-aires.json",
-      "prototypePath": null,
+      "prototypePath": "stardust/prototypes/category-buenos-aires-proposed.html",
       "migratedPath": null
     },
     {
@@ -331,17 +351,21 @@
       "url": "https://cinewright.com/contact/",
       "title": "Contact - Cinewright",
       "type": null,
-      "status": "extracted",
+      "status": "prototyped",
       "history": [
         {
           "status": "extracted",
           "at": "2026-12-10T17:12:22.908Z"
+        },
+        {
+          "status": "prototyped",
+          "at": "2026-12-10T19:26:38Z"
         }
       ],
       "stale": false,
       "staleReason": null,
       "currentStatePath": "stardust/current/pages/contact.json",
-      "prototypePath": null,
+      "prototypePath": "stardust/prototypes/contact-proposed.html",
       "migratedPath": null
     },
     {
@@ -547,17 +571,21 @@
       "url": "https://cinewright.com/registration-doc-school/",
       "title": "Registration Doc School - Cinewright",
       "type": null,
-      "status": "extracted",
+      "status": "prototyped",
       "history": [
         {
           "status": "extracted",
           "at": "2026-12-10T17:13:20.180Z"
+        },
+        {
+          "status": "prototyped",
+          "at": "2026-12-10T19:26:38Z"
         }
       ],
       "stale": false,
       "staleReason": null,
       "currentStatePath": "stardust/current/pages/registration-doc-school.json",
-      "prototypePath": null,
+      "prototypePath": "stardust/prototypes/registration-doc-school-proposed.html",
       "migratedPath": null
     },
     {
@@ -601,17 +629,21 @@
       "url": "https://cinewright.com/spain/",
       "title": "Spain - Cinewright",
       "type": null,
-      "status": "extracted",
+      "status": "prototyped",
       "history": [
         {
           "status": "extracted",
           "at": "2026-12-10T17:13:34.736Z"
+        },
+        {
+          "status": "prototyped",
+          "at": "2026-12-10T19:26:35Z"
         }
       ],
       "stale": false,
       "staleReason": null,
       "currentStatePath": "stardust/current/pages/spain.json",
-      "prototypePath": null,
+      "prototypePath": "stardust/prototypes/spain-proposed.html",
       "migratedPath": null
     },
     {
@@ -709,17 +741,21 @@
       "url": "https://cinewright.com/what-is-a-cinewright-2/",
       "title": "What is a Cinewright - Cinewright",
       "type": null,
-      "status": "extracted",
+      "status": "prototyped",
       "history": [
         {
           "status": "extracted",
           "at": "2026-12-10T17:14:04.384Z"
+        },
+        {
+          "status": "prototyped",
+          "at": "2026-12-10T19:26:38Z"
         }
       ],
       "stale": false,
       "staleReason": null,
       "currentStatePath": "stardust/current/pages/what-is-a-cinewright-2.json",
-      "prototypePath": null,
+      "prototypePath": "stardust/prototypes/what-is-a-cinewright-2-proposed.html",
       "migratedPath": null
     },
     {

@@ -1,0 +1,22 @@
+<?php
+/**
+ * Empty state for a list with nothing in it. Args: heading (default "Nothing posted here yet."), text.
+ *
+ * @package cinewright
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+$cw_args    = isset( $args ) && is_array( $args ) ? $args : array();
+$cw_heading = isset( $cw_args['heading'] ) && '' !== trim( (string) $cw_args['heading'] ) ? trim( (string) $cw_args['heading'] ) : __( 'Nothing posted here yet.', 'cinewright' );
+$cw_text    = isset( $cw_args['text'] ) ? trim( (string) $cw_args['text'] ) : '';
+?>
+<section data-section="empty-state" data-optional class="empty-state" aria-labelledby="empty-title">
+	<div class="wrap empty">
+		<h2 id="empty-title"><?php echo esc_html( $cw_heading ); ?></h2>
+		<?php if ( '' !== $cw_text ) : ?>
+			<p><?php echo esc_html( $cw_text ); ?></p>
+		<?php endif; ?>
+	</div>
+</section>

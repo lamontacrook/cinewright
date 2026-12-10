@@ -8,6 +8,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+cw_page_css( 'content' );
 get_header();
 ?>
 <section class="section">

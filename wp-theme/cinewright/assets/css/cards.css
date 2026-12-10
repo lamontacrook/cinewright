@@ -1,0 +1,49 @@
+/* Listing parts: link cards, post cards, pagination, empty state. Loaded by templates that use them: cw_page_css( 'cards' ). */
+/* Link cards */
+.cards { display: grid; gap: var(--spacing-xl) var(--spacing-lg); margin: 0; padding: 0; list-style: none; }
+.card { position: relative; display: grid; gap: var(--spacing-md); align-content: start; min-width: 0; }
+.card__frame { aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius); box-shadow: var(--shadow-frame); background: var(--color-slate); }
+.card__frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-expo); }
+.card:hover .card__frame img { transform: scale(1.04); }
+.card h3 { font-size: var(--heading-sm); line-height: 1.25; color: var(--color-leader); }
+.card h3 a { display: inline-block; min-height: 44px; padding-block: 8px; text-decoration: none; }
+.card h3 a::after { content: ""; position: absolute; inset: 0; }
+.card h3 a:focus-visible { outline: none; }
+.card:has(h3 a:focus-visible) .card__frame { outline: 3px solid var(--color-safelight); outline-offset: 3px; }
+
+/* Post cards, pagination, empty state */
+.post-list { display: grid; gap: var(--spacing-xl); }
+.post-card { position: relative; display: grid; gap: var(--spacing-md); overflow: hidden; background: var(--components-card-backgroundColor); border-radius: var(--components-card-rounded); box-shadow: var(--shadow-frame); }
+.post-card__thumb { aspect-ratio: 16 / 9; overflow: hidden; background: var(--color-slate); }
+.post-card__thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-expo); }
+.post-card:hover .post-card__thumb img { transform: scale(1.04); }
+.post-card__body { display: grid; gap: var(--spacing-md); justify-items: start; align-content: center; min-width: 0; padding: var(--components-card-padding); }
+.post-card h2 { font-weight: 600; font-size: clamp(1.5rem, 1rem + 2.2vw, var(--heading-lg)); color: var(--color-leader); }
+.post-card h2 a { display: inline-block; padding-block: 6px; text-decoration: none; }
+.post-card h2 a::after { content: ""; position: absolute; inset: 0; }
+.post-card h2 a:focus-visible { outline: none; }
+.post-card:has(h2 a:focus-visible) { outline: 3px solid var(--color-safelight); outline-offset: 3px; }
+.post-card:hover h2 a { text-decoration: underline; text-decoration-color: var(--color-safelight); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.post-card__excerpt { max-width: 36em; overflow-wrap: anywhere; }
+.post-card__more { position: relative; z-index: 1; }
+.pagination { padding-block: var(--spacing-xl); }
+.pagination ul { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-sm); margin: 0; padding: 0; list-style: none; }
+.pagination .page-numbers { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 var(--spacing-md); border-radius: var(--radius-button); background: var(--color-slate-raised); color: var(--color-leader); font-family: var(--heading-font-family); font-weight: 600; font-size: var(--body-sm); letter-spacing: 0.4px; text-decoration: none; }
+.pagination [aria-current="page"] { background: var(--color-safelight); color: var(--color-slate); }
+.pagination .dots { background: none; }
+.empty-state { padding-block: var(--section-padding-mobile); background: var(--color-slate-raised); }
+.empty { display: grid; gap: var(--spacing-lg); justify-items: start; max-width: var(--max-prose); }
+.empty h2 { font-size: clamp(1.5rem, 1rem + 2vw, var(--heading-md)); }
+
+@media (min-width: 640px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .empty-state { padding-block: var(--section-padding-tablet); }
+}
+@media (min-width: 1024px) {
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .empty-state { padding-block: var(--section-padding); }
+  .post-card { grid-template-columns: minmax(0, 480px) 1fr; gap: 0; }
+  .post-card--no-thumb { grid-template-columns: 1fr; }
+  .post-card__thumb { aspect-ratio: auto; min-height: 100%; }
+  .post-card__body { padding: var(--spacing-xl); }
+}

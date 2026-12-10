@@ -215,3 +215,174 @@ add_action( 'template_redirect', function () {
 		exit;
 	}
 } );
+
+// ---------------------------------------------------------------------------------------------
+// Shared components (Task 6b): a local test image, content pages and the /?cw_test_comp= endpoint.
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Writes a plain grey greyscale PNG using only zlib, so the fixtures need no image extension.
+ */
+function cw_test_png( string $path, int $w, int $h ): void {
+	$raw   = str_repeat( "\0" . str_repeat( chr( 64 ), $w ), $h );
+	$chunk = function ( $type, $data ) {
+		return pack( 'N', strlen( $data ) ) . $type . $data . pack( 'N', crc32( $type . $data ) );
+	};
+	file_put_contents( $path, "\x89PNG\r\n\x1a\n" . $chunk( 'IHDR', pack( 'NNCCCCC', $w, $h, 8, 0, 0, 0, 0 ) ) . $chunk( 'IDAT', gzcompress( $raw, 9 ) ) . $chunk( 'IEND', '' ) ); // phpcs:ignore
+}
+
+/**
+ * Returns the id of the local test attachment (1600x900 with five smaller sizes), creating it once.
+ */
+function cw_test_image(): int {
+	static $id = 0;
+	if ( $id ) {
+		return $id;
+	}
+	$existing = get_page_by_path( 'cw-test-hero', OBJECT, 'attachment' );
+	if ( $existing && file_exists( (string) get_attached_file( $existing->ID ) ) ) {
+		$id = (int) $existing->ID;
+		return $id;
+	}
+	$dir    = wp_upload_dir();
+	$sub    = ltrim( $dir['subdir'], '/' );
+	$sizes  = array(
+		'medium'       => array( 300, 169 ),
+		'medium_large' => array( 768, 432 ),
+		'large'        => array( 1024, 576 ),
+		'cw-hero'      => array( 1280, 720 ),
+		'cw-card'      => array( 800, 450 ),
+		'cw-thumb'     => array( 400, 225 ),
+	);
+	$file   = $dir['path'] . '/cw-test-hero.png';
+	cw_test_png( $file, 1600, 900 );
+	$meta   = array( 'width' => 1600, 'height' => 900, 'file' => $sub . '/cw-test-hero.png', 'sizes' => array(), 'image_meta' => array() );
+	foreach ( $sizes as $name => $wh ) {
+		$name_file = sprintf( 'cw-test-hero-%dx%d.png', $wh[0], $wh[1] );
+		cw_test_png( $dir['path'] . '/' . $name_file, $wh[0], $wh[1] );
+		$meta['sizes'][ $name ] = array( 'file' => $name_file, 'width' => $wh[0], 'height' => $wh[1], 'mime-type' => 'image/png' );
+	}
+	$id = (int) wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'cw-test-hero', 'post_name' => 'cw-test-hero', 'post_status' => 'inherit' ), $file );
+	wp_update_attachment_metadata( $id, $meta );
+	return $id;
+}
+
+/**
+ * Block markup that uses every core block the components styles: a wide table and a 60-character word included.
+ */
+function cw_test_blocks_content( int $img_id ): string {
+	$src   = (string) wp_get_attachment_image_url( $img_id, 'large' );
+	$img   = function () use ( $img_id, $src ) {
+		return "<!-- wp:image {\"id\":{$img_id},\"sizeSlug\":\"large\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-large\"><img src=\"{$src}\" alt=\"\" class=\"wp-image-{$img_id}\"/></figure>\n<!-- /wp:image -->\n\n";
+	};
+	$cells = '';
+	for ( $i = 1; $i <= 12; $i++ ) {
+		$cells .= "<td>Column{$i}withalongword</td>";
+	}
+	$head = str_replace( 'td>', 'th>', str_replace( '<td>', '<th>', $cells ) );
+	return "<!-- wp:paragraph -->\n<p>Paragraph with a <a href=\"/calendar/\">link inside the text</a> and more words to make the line long enough to wrap on a phone.</p>\n<!-- /wp:paragraph -->\n\n"
+		. "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\"><a href=\"/contact/\">Linked heading</a></h2>\n<!-- /wp:heading -->\n\n"
+		. "<!-- wp:heading {\"level\":3} -->\n<h3 class=\"wp-block-heading\">Third level</h3>\n<!-- /wp:heading -->\n\n"
+		. "<!-- wp:list -->\n<ul class=\"wp-block-list\"><!-- wp:list-item -->\n<li>One <a href=\"/calendar/\">list link</a></li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li>Two</li>\n<!-- /wp:list-item --></ul>\n<!-- /wp:list -->\n\n"
+		. "<!-- wp:quote -->\n<blockquote class=\"wp-block-quote\"><!-- wp:paragraph -->\n<p>A quote that someone said.</p>\n<!-- /wp:paragraph --><cite>A. Person, Student</cite></blockquote>\n<!-- /wp:quote -->\n\n"
+		. $img()
+		. "<!-- wp:image {\"id\":{$img_id},\"sizeSlug\":\"large\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-large\"><img src=\"{$src}\" alt=\"\" class=\"wp-image-{$img_id}\"/><figcaption class=\"wp-element-caption\">An image caption</figcaption></figure>\n<!-- /wp:image -->\n\n"
+		. "<!-- wp:gallery {\"linkTo\":\"none\"} -->\n<figure class=\"wp-block-gallery has-nested-images columns-default is-cropped\">" . $img() . $img() . $img() . "</figure>\n<!-- /wp:gallery -->\n\n"
+		. "<!-- wp:table -->\n<figure class=\"wp-block-table\"><table><thead><tr>{$head}</tr></thead><tbody><tr>{$cells}</tr></tbody></table></figure>\n<!-- /wp:table -->\n\n"
+		. "<!-- wp:details -->\n<details class=\"wp-block-details\"><summary>A summary line</summary><!-- wp:paragraph -->\n<p>Hidden text.</p>\n<!-- /wp:paragraph --></details>\n<!-- /wp:details -->\n\n"
+		. "<!-- wp:buttons -->\n<div class=\"wp-block-buttons\"><!-- wp:button -->\n<div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/contact/\">Button</a></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n\n"
+		. "<!-- wp:separator -->\n<hr class=\"wp-block-separator has-alpha-channel-opacity\"/>\n<!-- /wp:separator -->\n\n"
+		. "<!-- wp:media-text {\"mediaId\":{$img_id},\"mediaType\":\"image\"} -->\n<div class=\"wp-block-media-text is-stacked-on-mobile\"><figure class=\"wp-block-media-text__media\"><img src=\"{$src}\" alt=\"\" class=\"wp-image-{$img_id} size-full\"/></figure><div class=\"wp-block-media-text__content\"><!-- wp:paragraph -->\n<p>Media and text.</p>\n<!-- /wp:paragraph --></div></div>\n<!-- /wp:media-text -->\n\n"
+		. "<!-- wp:paragraph -->\n<p>" . str_repeat( 'W', 60 ) . "</p>\n<!-- /wp:paragraph -->";
+}
+
+// Content fixtures that need the test image: a block page, a classic (no blocks) page and a page with a thumbnail.
+add_action( 'init', function () {
+	if ( get_page_by_path( 'blocks' ) && get_page_by_path( 'classic' ) && get_page_by_path( 'thumb-page' ) ) {
+		return;
+	}
+	$img = cw_test_image();
+	$new = array(
+		'blocks'     => array( 'Blocks', cw_test_blocks_content( $img ), array() ),
+		'classic'    => array( 'Classic', '<p>Classic content with a <a href="/contact/">plain link</a>.</p><table><tr><td>' . str_repeat( 'Wide', 40 ) . '</td><td>Two</td></tr></table><p>' . str_repeat( 'W', 60 ) . '</p>', array() ),
+		'thumb-page' => array( 'Thumb page', '<p>Excerpt text for the card.</p>', array( 'meta_input' => array( '_thumbnail_id' => $img ) ) ),
+	);
+	foreach ( $new as $slug => $def ) {
+		if ( ! get_page_by_path( $slug ) ) {
+			wp_insert_post( array_merge( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $def[0], 'post_content' => $def[1] ), $def[2] ) );
+		}
+	}
+	flush_rewrite_rules( false );
+}, 20 );
+
+// Test endpoint (front page): /?cw_test_comp=head|closing|video|card|postcard|pagination|empty|blocks&a=<json>
+// renders one shared component inside the theme shell. "image_id":"hero" means the test attachment;
+// "facts_slug" becomes facts_post_id; "content":1 loads content.css as a content page does.
+add_action( 'template_redirect', function () {
+	if ( ! is_front_page() || ! isset( $_GET['cw_test_comp'] ) ) {
+		return;
+	}
+	$comp = sanitize_key( wp_unslash( $_GET['cw_test_comp'] ) );
+	$a    = json_decode( wp_unslash( $_GET['a'] ?? '{}' ), true );
+	$a    = is_array( $a ) ? $a : array();
+	foreach ( array( 'image_id', 'poster_id' ) as $k ) {
+		if ( isset( $a[ $k ] ) && 'hero' === $a[ $k ] ) {
+			$a[ $k ] = cw_test_image();
+		}
+	}
+	if ( isset( $a['facts_slug'] ) ) {
+		$p = get_page_by_path( sanitize_key( $a['facts_slug'] ) );
+		$a['facts_post_id'] = $p ? $p->ID : 0;
+		unset( $a['facts_slug'] );
+	}
+	if ( ! empty( $_GET['content'] ) || 'blocks' === $comp ) {
+		cw_page_css( 'content' );
+	}
+	if ( in_array( $comp, array( 'card', 'postcard', 'pagination', 'empty' ), true ) ) {
+		cw_page_css( 'cards' );
+	}
+	get_header();
+	echo '<div class="cw-test-part">';
+	switch ( $comp ) {
+		case 'head':
+			cw_page_head( $a );
+			break;
+		case 'closing':
+			cw_closing( $a );
+			break;
+		case 'video':
+			echo '<div class="wrap" data-test-out>';
+			echo 'vimeo' === ( $a['fn'] ?? '' ) ? cw_vimeo_facade( (string) ( $a['url'] ?? '' ), (int) ( $a['poster_id'] ?? 0 ), (string) ( $a['title'] ?? '' ) ) : cw_video_facade( (string) ( $a['url'] ?? '' ), (int) ( $a['poster_id'] ?? 0 ), (string) ( $a['title'] ?? '' ) ); // phpcs:ignore
+			echo '</div>';
+			break;
+		case 'card':
+			echo '<div class="wrap"><ul class="cards">';
+			get_template_part( 'template-parts/card', null, $a );
+			echo '</ul></div>';
+			break;
+		case 'postcard':
+			$q = new WP_Query( array( 'post_type' => 'page', 'name' => sanitize_key( $_GET['slug'] ?? '' ) ) ); // phpcs:ignore
+			echo '<div class="wrap"><div class="post-list">';
+			while ( $q->have_posts() ) {
+				$q->the_post();
+				get_template_part( 'template-parts/post-card' );
+			}
+			wp_reset_postdata();
+			echo '</div></div>';
+			break;
+		case 'pagination':
+			$q = new WP_Query( array( 'post_type' => 'page', 'posts_per_page' => (int) ( $_GET['per'] ?? 2 ), 'paged' => (int) ( $_GET['paged'] ?? 2 ) ) ); // phpcs:ignore
+			get_template_part( 'template-parts/pagination', null, array( 'query' => $q ) );
+			break;
+		case 'empty':
+			get_template_part( 'template-parts/empty-state', null, $a );
+			break;
+		case 'blocks':
+			$p = get_page_by_path( 'blocks' );
+			echo '<section data-section="body" class="body"><div class="wrap"><div class="entry-content">' . apply_filters( 'the_content', $p->post_content ) . '</div></div></section>'; // phpcs:ignore
+			break;
+	}
+	echo '</div>';
+	get_footer();
+	exit;
+} );

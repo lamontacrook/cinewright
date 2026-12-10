@@ -1,0 +1,59 @@
+/* Content pages: the body wrapper, .entry-content and the core blocks, so they look right
+   with or without wp-block-library. Key selectors carry an element name so they beat the
+   library, which prints after this inline sheet. */
+.body { padding-block: var(--section-padding-mobile); }
+.entry-content { overflow-wrap: break-word; }
+.entry-content > * { max-width: var(--max-prose); }
+.entry-content > .alignwide, .entry-content > .alignfull, .entry-content > .wp-block-gallery, .entry-content > .wp-block-media-text, .entry-content > .wp-block-embed, .entry-content > .wp-block-image { max-width: none; }
+.entry-content :is(p, li, td, th, figcaption, cite, summary) { overflow-wrap: anywhere; }
+.entry-content p, .entry-content li { color: var(--color-proof); }
+.entry-content h2 { margin-top: var(--spacing-xl); font-size: clamp(1.75rem, 1.1rem + 2.4vw, var(--heading-lg)); letter-spacing: -0.3px; text-wrap: balance; }
+.entry-content h3 { margin-top: var(--spacing-xl); font-size: clamp(1.375rem, 1rem + 1.4vw, var(--heading-md)); line-height: 1.15; }
+.entry-content h4 { margin-top: var(--spacing-lg); font-size: var(--heading-sm); line-height: 1.25; }
+.entry-content :is(h2, h3, h4) + * { margin-top: var(--spacing-md); }
+.entry-content > :first-child { margin-top: 0; }
+.entry-content li + li { margin-top: var(--spacing-sm); }
+.entry-content li::marker { color: var(--color-safelight); }
+.entry-content a:not([class]) { padding-block: 13px; text-underline-offset: 4px; }
+.entry-content a:not([class]):hover { text-decoration-thickness: 4px; }
+.entry-content figure a:not([class]) { padding-block: 0; }
+
+.entry-content blockquote { display: grid; gap: var(--spacing-md); padding-left: var(--spacing-lg); border-left: 3px solid var(--color-safelight); }
+.entry-content blockquote p { font-family: var(--heading-font-family); font-weight: 600; font-size: clamp(1.125rem, 1rem + 0.8vw, 1.5rem); line-height: 1.45; color: var(--color-leader); }
+.entry-content blockquote cite, .entry-content .wp-block-quote__citation { display: block; font-style: normal; font-family: var(--heading-font-family); font-weight: 600; font-size: var(--body-sm); letter-spacing: 0.4px; color: var(--color-proof); }
+.entry-content figure.wp-block-image img, .entry-content figure.wp-block-media-text__media img { width: 100%; height: auto; border-radius: var(--radius); box-shadow: var(--shadow-frame); }
+.entry-content figcaption { margin-top: var(--spacing-sm); font-size: var(--body-sm); color: var(--color-proof); }
+.entry-content figure.wp-block-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-sm); margin-inline: 0; }
+.entry-content figure.wp-block-gallery > figure { display: block !important; width: auto !important; margin: 0 !important; } /* core sets these with an id selector */
+.entry-content figure.wp-block-gallery img { aspect-ratio: 4 / 3; object-fit: cover; }
+.entry-content figure.wp-block-gallery > figure:first-child { grid-column: 1 / -1; }
+.entry-content figure.wp-block-gallery > figure:first-child img { aspect-ratio: 16 / 9; }
+.entry-content table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: var(--body-sm); }
+.entry-content table :is(th, td) { padding: 12px 16px 12px 0; text-align: left; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+.entry-content table th { font-family: var(--heading-font-family); font-weight: 600; color: var(--color-leader); }
+.entry-content figure.wp-block-table { margin-inline: 0; }
+.entry-content details { border-top: 1px solid rgba(255, 255, 255, 0.14); border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+.entry-content summary { display: flex; align-items: center; min-height: 48px; cursor: pointer; font-family: var(--heading-font-family); font-weight: 600; color: var(--color-leader); }
+.entry-content details > :not(summary) { padding-bottom: var(--spacing-md); }
+.entry-content hr.wp-block-separator { height: 0; margin-block: var(--spacing-xl); border: 0; border-top: 1px solid rgba(255, 255, 255, 0.28); background: none; opacity: 1; }
+.entry-content :is(pre, code) { overflow-x: auto; max-width: 100%; }
+.entry-content .wp-block-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-md) var(--spacing-lg); }
+.entry-content .wp-block-button__link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 12px 28px; background: var(--components-button-primary-backgroundColor); color: var(--components-button-primary-textColor); border: 0; border-radius: var(--components-button-primary-rounded); font-family: var(--heading-font-family); font-weight: 600; font-size: var(--body-sm); letter-spacing: 0.4px; line-height: 1.2; text-decoration: none; transition: box-shadow 220ms var(--ease-out-cubic); }
+.entry-content .wp-block-button__link:hover, .entry-content .wp-block-button__link:focus-visible { box-shadow: var(--shadow-pill-glow), 0 0 0 2px var(--color-leader); }
+.entry-content .is-style-outline .wp-block-button__link { background: transparent; color: var(--color-leader); box-shadow: inset 0 0 0 2px var(--color-leader); }
+.entry-content .wp-block-media-text { display: grid; gap: var(--spacing-lg); align-items: center; }
+.entry-content .wp-block-media-text__media { margin: 0; overflow: hidden; border-radius: var(--radius); }
+.entry-content .wp-block-media-text__content > * + * { margin-top: var(--spacing-md); }
+.entry-content .wp-block-group > * + * { margin-top: var(--spacing-lg); }
+.entry-content .wp-block-columns { display: grid; gap: var(--spacing-lg); }
+.entry-content .wp-block-column { min-width: 0; }
+
+@media (min-width: 640px) {
+  .body { padding-block: var(--section-padding-tablet); }
+}
+@media (min-width: 1024px) {
+  .body { padding-block: var(--section-padding); }
+  .entry-content figure.wp-block-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .entry-content .wp-block-media-text { grid-template-columns: 1fr 1fr; gap: var(--spacing-xl); }
+  .entry-content .wp-block-columns { grid-auto-flow: column; grid-auto-columns: 1fr; }
+}

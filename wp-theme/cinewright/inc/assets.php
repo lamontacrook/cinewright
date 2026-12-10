@@ -28,7 +28,7 @@ function cw_page_css( string ...$names ): array {
 }
 
 /**
- * Reads a stylesheet from assets/css, without comments or indentation.
+ * Reads a stylesheet from assets/css, without comments, indentation or spaces around punctuation.
  *
  * @param string $name File name without the extension.
  */
@@ -40,7 +40,12 @@ function cw_read_css( string $name ): string {
 	$css = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 	$css = preg_replace( '#/\*.*?\*/#s', '', $css );
 	$css = preg_replace( '/^[ \t]+|[ \t]+$/m', '', $css );
-	$css = preg_replace( "/\n{2,}/", "\n", $css );
+	// Compact whitespace around braces, semicolons, commas and colons. Spaces inside values
+	// (calc(), rgb(), media ranges) stay; none of the theme's CSS has braces inside strings.
+	$css = preg_replace( '/\s*\n\s*/', ' ', $css );
+	$css = preg_replace( '/\s*([{};,])\s*/', '$1', $css );
+	$css = preg_replace( '/:\s+/', ':', $css );
+	$css = str_replace( ';}', '}', $css );
 	return trim( $css );
 }
 

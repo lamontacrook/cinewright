@@ -1,7 +1,7 @@
 <?php
 /**
- * Default page. Password-protected pages go through the_content(), which prints
- * WordPress's password form until the visitor enters the password.
+ * Default page: page head, body and closing band. Password-protected pages go through
+ * the_content(), which prints WordPress's password form until the visitor enters the password.
  *
  * @package cinewright
  */
@@ -9,23 +9,28 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+cw_page_css( 'content' );
 get_header();
-?>
-<?php
+
 while ( have_posts() ) :
 	the_post();
+	$cw_image = has_post_thumbnail() ? (int) get_post_thumbnail_id() : 0;
+	cw_page_head(
+		array(
+			'variant'  => $cw_image ? 'media' : 'type',
+			'image_id' => $cw_image,
+		)
+	);
 	?>
-	<article <?php post_class( 'section' ); ?>>
+	<section data-section="body" class="body">
 		<div class="wrap">
-			<div class="page-header">
-				<?php the_title( '<h1 class="page-title">', '</h1>' ); ?>
-			</div>
 			<div class="entry-content">
 				<?php the_content(); ?>
 			</div>
 		</div>
-	</article>
+	</section>
 	<?php
+	cw_closing( array( 'heading' => cw_closing_heading() ) );
 endwhile;
 
 get_footer();
