@@ -43,7 +43,7 @@ test.describe('facts', () => {
 
 test.describe('queries', () => {
   test('upcoming: start-date order, undated last, past, date-expired and protected left out', async ({ request }) => {
-    expect(await list(request, 'upcoming')).toEqual(['ws-full', 'ws-early', 'ws-badend', 'ws-late', 'ws-long', 'ws-long-unbroken', 'ws-undated']);
+    expect(await list(request, 'upcoming')).toEqual(['ws-full', 'sch-noprice', 'ws-early', 'ws-badend', 'sch-xss', 'ws-late', 'ws-long', 'ws-long-unbroken', 'ws-undated']);
   });
   test('past: status past and date-expired workshops, never a protected one', async ({ request }) => {
     expect(await list(request, 'past')).toEqual(['ws-expired', 'ws-past', 'ws-past-full']);
@@ -62,7 +62,7 @@ test.describe('queries', () => {
     expect(await list(request, 'archived')).toEqual([]);
   });
   test('any: everything but protected, by start date, undated last', async ({ request }) => {
-    expect(await list(request, 'any')).toEqual(['ws-expired', 'ws-past', 'ws-past-full', 'ws-full', 'ws-early', 'ws-badend', 'ws-late', 'ws-long', 'ws-long-unbroken', 'ws-undated']);
+    expect(await list(request, 'any')).toEqual(['ws-expired', 'ws-past', 'ws-past-full', 'ws-full', 'sch-noprice', 'ws-early', 'ws-badend', 'sch-xss', 'ws-late', 'ws-long', 'ws-long-unbroken', 'ws-undated']);
   });
 });
 

@@ -462,7 +462,7 @@ test.describe('testimonial post type', () => {
     expect(o.public).toBe(false);
     expect(o.publicly_queryable).toBe(false);
     expect(o.show_ui).toBe(true);
-    expect(o.meta.sort()).toEqual(['_cw_attribution', '_cw_vimeo_id']);
+    expect(o.meta.sort()).toEqual(['_cw_attribution', '_cw_video_date', '_cw_vimeo_id']);
     expect(o.testimonials).toEqual([
       ['First Student, Test course', '12345678', true], ['Second Student', '23456789', true], ['Third Student', '', true], ['Video Student, Other course', '34567890', false],
     ]);

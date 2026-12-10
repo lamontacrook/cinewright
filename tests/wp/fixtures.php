@@ -862,3 +862,73 @@ add_action( 'template_redirect', function () {
 	echo wp_json_encode( array( 'front_end' => cw_is_front_end(), 'result' => $r, 'log' => get_option( 'cw_test_http_log', array() ) ) );
 	exit;
 } );
+
+// ---------------------------------------------------------------------------------------------
+// Task 12 (structured data): fixtures and test-only switches. Kept in one block at the end.
+// ---------------------------------------------------------------------------------------------
+
+// ?cw_test_seo=1 pretends an SEO plugin that prints its own schema graph is active.
+add_filter( 'cw_seo_plugin_active', function ( $active ) {
+	return isset( $_GET['cw_test_seo'] ) ? true : $active;
+} );
+
+// ?cw_test_logo=1 sets the test image as the custom logo.
+add_filter( 'theme_mod_custom_logo', function ( $value ) {
+	return isset( $_GET['cw_test_logo'] ) ? cw_test_image() : $value;
+} );
+
+// ?cw_test_vdate=future gives the first testimonial video a video date in the future.
+add_filter( 'get_post_metadata', function ( $value, $post_id, $key ) {
+	if ( '_cw_video_date' === $key && isset( $_GET['cw_test_vdate'] ) && 'future' === $_GET['cw_test_vdate'] && 't-one' === get_post_field( 'post_name', $post_id ) ) {
+		return array( '2099-01-01' );
+	}
+	return $value;
+}, 10, 3 );
+
+// ?cw_test_graph=extra adds one node (with an empty value) through the cw_schema_graph filter.
+add_filter( 'cw_schema_graph', function ( $graph ) {
+	if ( isset( $_GET['cw_test_graph'] ) ) {
+		$graph[] = array( '@type' => 'Thing', '@id' => home_url( '/#extra' ), 'name' => 'Extra node', 'description' => '' );
+	}
+	return $graph;
+} );
+
+add_action( 'init', function () {
+	if ( get_page_by_path( 'sch-noprice' ) && get_page_by_path( 'sch-parent' ) ) {
+		return;
+	}
+	$work = array( '_wp_page_template' => 'templates/workshop.php' );
+	$rows = array(
+		// Date and place, no price, no capacity, no summary.
+		'sch-noprice' => array( 'Schema no price', array( 'meta_input' => array_merge( $work, array( '_cw_start_date' => '2099-04-01', '_cw_end_date' => '2099-04-05', '_cw_place' => 'Test place N' ) ) ) ),
+		// A title that tries to close the script element (stored the way the editor stores it).
+		'sch-xss'     => array( 'Evil &lt;/script&gt;&lt;script&gt;alert(1)&lt;/script&gt; workshop', array( 'meta_input' => array_merge( $work, array( '_cw_start_date' => '2099-08-01', '_cw_place' => 'Test place X', '_cw_price' => '100' ) ) ) ),
+		'sch-parent'  => array( 'Schema parent', array() ),
+	);
+	foreach ( $rows as $slug => $def ) {
+		if ( ! get_page_by_path( $slug ) ) {
+			wp_insert_post( array_merge( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $def[0] ), $def[1] ) );
+		}
+	}
+	$parent = get_page_by_path( 'sch-parent' );
+	if ( $parent && ! get_page_by_path( 'sch-parent/sch-child' ) ) {
+		$child = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'sch-child', 'post_title' => 'Schema child', 'post_parent' => $parent->ID ) );
+		if ( $child && ! is_wp_error( $child ) ) {
+			wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'sch-grand', 'post_title' => 'Schema grandchild', 'post_parent' => $child ) );
+		}
+	}
+	flush_rewrite_rules( false );
+}, 26 );
+
+// Video dates: two testimonials with a video get a real date; the third (t-two) has none.
+add_action( 'init', function () {
+	if ( ! post_type_exists( 'cw_testimonial' ) ) {
+		return;
+	}
+	foreach ( array( 't-one' => '2024-05-06', 't-video' => '2023-11-02' ) as $slug => $date ) {
+		$post = get_page_by_path( $slug, OBJECT, 'cw_testimonial' );
+		if ( $post && ! get_post_meta( $post->ID, '_cw_video_date', true ) ) {
+			update_post_meta( $post->ID, '_cw_video_date', $date );
+		}
+	}
+}, 27 );
