@@ -953,6 +953,15 @@
         ],
         "createdAt": "2026-12-10T17:23:31.295Z",
         "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "wp-theme/cinewright/assets/css/video.css"
+        ],
+        "createdAt": "2026-12-10T19:35:53.100Z",
+        "reason": "Claude: the 18px border is a CSS triangle (the play arrow) on a zero-size ::after, not an accent border on a rounded card"
       }
     ]
   }
