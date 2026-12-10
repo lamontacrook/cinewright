@@ -1,0 +1,536 @@
+[
+	{
+		"slug": "index",
+		"title": "Workshop",
+		"post_type": "page",
+		"template": "",
+		"file": null,
+		"meta": {},
+		"status": "skip",
+		"issues": [
+			"home page, rendered by the front-page template from theme mods and testimonial posts"
+		]
+	},
+	{
+		"slug": "4-week-film-school-on-line",
+		"title": "4 Week Film School on line",
+		"post_type": "page",
+		"template": "templates/workshop.php",
+		"file": "4-week-film-school-on-line.html",
+		"meta": {
+			"_cw_status": "past"
+		},
+		"status": "ready",
+		"issues": []
+	},
+	{
+		"slug": "oceanwp-library-footer",
+		"title": "Workshop",
+		"post_type": "page",
+		"template": "",
+		"file": null,
+		"meta": {},
+		"status": "skip",
+		"issues": [
+			"not a page: the live site answers this URL with the home page (inventory: migrate false)"
+		]
+	},
+	{
+		"slug": "oceanwp-library-header",
+		"title": "Workshop",
+		"post_type": "page",
+		"template": "",
+		"file": null,
+		"meta": {},
+		"status": "skip",
+		"issues": [
+			"not a page: the live site answers this URL with the home page (inventory: migrate false)"
+		]
+	},
+	{
+		"slug": "argentina",
+		"title": "Argentina",
+		"post_type": "page",
+		"template": "templates/workshop.php",
+		"file": "argentina.html",
+		"meta": {
+			"_cw_status": "past"
+		},
+		"status": "needs-review",
+		"issues": [
+			"carousel: image carousel (5 images) converted to a static gallery"
+		]
+	},
+	{
+		"slug": "artist-way",
+		"title": "Artist Way",
+		"post_type": "page",
+		"template": "templates/workshop.php",
+		"file": "artist-way.html",
+		"meta": {
+			"_cw_status": "past"
+		},
+		"status": "ready",
+		"issues": []
+	},
+	{
+		"slug": "backwindow",
+		"title": "backwindow",
+		"post_type": "page",
+		"template": "templates/production.php",
+		"file": "backwindow.html",
+		"meta": {},
+		"status": "needs-review",
+		"issues": [
+			"button without a link was dropped: \"Watch Trailer\"",
+			"button without a link was dropped: \"Watch Faculty Talk\"",
+			"button without a link was dropped: \"Watch Excerpt\"",
+			"countdown: the page has a countdown (dropped; target date is in the past or unknown)",
+			"button without a link was dropped: \"Book Tickets\"",
+			"dead internal link: /whorkshops/ (no such page in the inventory)"
+		]
+	},
+	{
+		"slug": "blog",
+		"title": "Blog",
+		"post_type": "page",
+		"template": "",
+		"file": null,
+		"meta": {},
+		"status": "skip",
+		"issues": [
+			"archive, rendered by the theme"
+		]
+	},
+	{
+		"slug": "buenos-aires",
+		"title": "Buenos Aires",
+		"post_type": "page",
+		"template": "templates/workshop.php",
+		"file": "buenos-aires.html",
+		"meta": {
+			"_cw_status": "past"
+		},
+		"status": "needs-review",
+		"issues": [
+			"button without a link was dropped: \"Watch Faculty Talk\"",
+			"carousel: image carousel (5 images) converted to a static gallery",
+			"duplicated content: repeats the text of /argentina/"
+		]
+	},
+	{
+		"slug": "calendar",
+		"title": "Calendar",
+		"post_type": "page",
+		"template": "templates/calendar.php",
+		"file": "calendar.html",
+		"meta": {},
+		"status": "needs-review",
+		"issues": [
+			"countdown: the page has a countdown (dropped; target date is in the past or unknown)",
+			"calendar template lists workshops; captured entries are past and need entering as workshop details"
+		]
+	},
+	{
+		"slug": "category-buenos-aires",
+		"title": "Buenos Aires Archives",
+		"post_type": "page",
+		"template": "",
+		"file": null,
+		"meta": {},
+		"status": "skip",
+		"issues": [
+			"archive, rendered by the theme"
+		]
+	},
+	{
+		"slug": "ciff",
+		"title": "CIFF",
+		"post_type": "page",
+		"template": "templates/workshop.php",
+		"file": "ciff.html",
+		"meta": {
+			"_cw_status": "past"
+		},
+		"status": "needs-review",
+		"issues": [
+			"raw HTML: pasted custom HTML and CSS (own palette and fonts), converted best-effort",
+			"dead internal link: /who-we-are/ (no such page in the inventory)",
+			"contains a mailto link to a staff address (kept as captured)"
+		]
+	},
+	{
+		"slug": "cinewright",
+		"title": "Cinewright",
+		"post_type": "page",
+		"template": "default",
+		"file": "cinewright.html",
+		"meta": {},
+		"status": "needs-review",
+		"issues": [
+			"video-only splash: no text on the page",
+			"dead internal link: /workshop/ (no such page in the inventory)"
+		]
+	},
+	{
+		"slug": "contact",
+		"title": "Contact",
+		"post_type": "page",
+		"template": "",
+		"file": "contact.html",
+		"meta": {},
+		"status": "needs-review",
+		"issues": [
+			"form: Elementor form \"New Form\" (not importable; the theme has its own forms)",
+			"slider: Slide Anything testimonial slider converted to static quotes (shortcode id not recoverable from the capture)",
+			"template assigned by the theme"
+		]
+	},
+	{
+		"slug": "crafting-documentary-story",
+		"title": "Crafting Documentary Story",
+		"post_type": "page",
+		"template": "templates/workshop.php",
+		"file": "crafting-documentary-story.html",
+		"meta": {
+			"_cw_status": "past"
+		},
+		"status": "ready",
+		"issues": []
+	},
+	{
+		"slug": "dancing-in-the-streets",
+		"title": "Dancing in the Streets",
+		"post_type": "post",
+		"template": "",
+		"file": "dancing-in-the-streets.html",
+		"meta": {},
+		"status": "ready",
+		"issues": []
+	},
+	{
+		"slug": "documentary-launching-pad",
+		"title": "Documentary Launching Pad",
+		"post_type": "page",
+		"template": "templates/workshop.php",
+		"file": "documentary-launching-pad.html",
+		"meta": {
+			"_cw_status": "past"
+		},
+		"status": "needs-review",
+		"issues": [
+			"carousel: image carousel (3 images) converted to a static gallery",
+			"carousel: image carousel (5 images) converted to a static gallery"
+		]
+	},
+	{
+		"slug": "elementor-hf-argentina",
+		"title": "Workshop",
+		"post_type": "page",
+		"template": "",
+		"file": null,
+		"meta": {},
+		"status": "skip",
+		"issues": [
+			"not a page: the live site answers this URL with the home page (inventory: migrate false)"
+		]
+	},
+	{
+		"slug": "elementor-hf-subscribe-now",
+		"title": "Workshop",
+		"post_type": "page",
+		"template": "",
+		"file": null,
+		"meta": {},
+		"status": "skip",
+		"issues": [
+			"not a page: the live site answers this URL with the home page (inventory: migrate false)"
+		]
+	},
+	{
+		"slug": "embrace",
+		"title": "Embrace",
+		"post_type": "page",
+		"template": "templates/production.php",
+		"file": "embrace.html",
+		"meta": {},
+		"status": "needs-review",
+		"issues": [
+			"countdown: the page has a countdown (dropped; target date is in the past or unknown)"
+		]
+	},
+	{
+		"slug": "india-up-close",
+		"title": "India Up Close",
+		"post_type": "page",
+		"template": "templates/workshop.php",
+		"file": "india-up-close.html",
+		"meta": {
+			"_cw_status": "past"
+		},
+		"status": "needs-review",
+		"issues": [
+			"dead internal link: /inquiries (no such page in the inventory)",
+			"a paragraph of pasted script text was dropped"
+		]
+	},
+	{
+		"slug": "kayaking",
+		"title": "Kayaking",
+		"post_type": "page",
+		"template": "templates/workshop.php",
+		"file": "kayaking.html",
+		"meta": {
+			"_cw_status": "past"
+		},
+		"status": "needs-review",
+		"issues": [
+			"carousel: image carousel (8 images) converted to a static gallery",
+			"overlaps /sea-kayaking-mmw/ (inventory: the owner decides which to keep)"
+		]
+	},
+	{
+		"slug": "mexico-maine-media-1",
+		"title": "Mexico",
+		"post_type": "page",
+		"template": "templates/workshop.php",
+		"file": "mexico-maine-media-1.html",
+		"meta": {
+			"_cw_status": "past"
+		},
+		"status": "ready",
+		"issues": []
+	},
+	{
+		"slug": "newsletter",
+		"title": "Newsletter",
+		"post_type": "page",
+		"template": "",
+		"file": "newsletter.html",
+		"meta": {},
+		"status": "needs-review",
+		"issues": [
+			"shortcode: the body is the literal text [newsletter] and no plugin provides it",
+			"template assigned by the theme"
+		]
+	},
+	{
+		"slug": "production-splash-page",
+		"title": "Productions",
+		"post_type": "page",
+		"template": "templates/production.php",
+		"file": "production-splash-page.html",
+		"meta": {},
+		"status": "needs-review",
+		"issues": [
+			"countdown: the page has a countdown (dropped; target date is in the past or unknown)"
+		]
+	},
+	{
+		"slug": "productions",
+		"title": "Productions No Good",
+		"post_type": "page",
+		"template": "default",
+		"file": "productions.html",
+		"meta": {},
+		"status": "needs-review",
+		"issues": [
+			"countdown: the page has a countdown (dropped; target date is in the past or unknown)",
+			"dead internal link: /what-is-a-cinewright (no such page in the inventory)",
+			"dead internal link: /who-we-are/ (no such page in the inventory)",
+			"dead internal link: /why-an-expedition/ (no such page in the inventory)",
+			"duplicated content: repeats the text of the old home page (/)"
+		]
+	},
+	{
+		"slug": "rearwindowseries",
+		"title": "RearWindowSeries",
+		"post_type": "page",
+		"template": "templates/production.php",
+		"file": "rearwindowseries.html",
+		"meta": {},
+		"status": "needs-review",
+		"issues": [
+			"button without a link was dropped: \"Watch Trailer\"",
+			"button without a link was dropped: \"Watch Faculty Talk\"",
+			"button without a link was dropped: \"Watch Excerpt\"",
+			"countdown: the page has a countdown (dropped; target date is in the past or unknown)",
+			"button without a link was dropped: \"Book Tickets\"",
+			"duplicated content: repeats the text of /backwindow/"
+		]
+	},
+	{
+		"slug": "registration-doc-school",
+		"title": "Registration Doc School",
+		"post_type": "page",
+		"template": "default",
+		"file": "registration-doc-school.html",
+		"meta": {},
+		"status": "needs-review",
+		"issues": [
+			"keeps Forminator payment form; import by hand"
+		]
+	},
+	{
+		"slug": "sea-kayaking-mmw",
+		"title": "Sea kayaking MMW Catalogue",
+		"post_type": "page",
+		"template": "templates/workshop.php",
+		"file": "sea-kayaking-mmw.html",
+		"meta": {
+			"_cw_status": "past"
+		},
+		"status": "ready",
+		"issues": [
+			"overlaps /kayaking/ (inventory: the owner decides which to keep)"
+		]
+	},
+	{
+		"slug": "slide-anything-test",
+		"title": "Slide Anything test",
+		"post_type": "page",
+		"template": "",
+		"file": null,
+		"meta": {},
+		"status": "skip",
+		"issues": [
+			"test page, not migrated (inventory: migrate false)"
+		]
+	},
+	{
+		"slug": "spain",
+		"title": "Spain",
+		"post_type": "page",
+		"template": "templates/workshop.php",
+		"file": "spain.html",
+		"meta": {
+			"_cw_status": "past"
+		},
+		"status": "needs-review",
+		"issues": [
+			"carousel: image carousel (4 images) converted to a static gallery"
+		]
+	},
+	{
+		"slug": "tag-buenos-aires",
+		"title": "Buenos Aires Archives",
+		"post_type": "page",
+		"template": "",
+		"file": null,
+		"meta": {},
+		"status": "skip",
+		"issues": [
+			"archive, rendered by the theme"
+		]
+	},
+	{
+		"slug": "tag-cinematography",
+		"title": "cinematography Archives",
+		"post_type": "page",
+		"template": "",
+		"file": null,
+		"meta": {},
+		"status": "skip",
+		"issues": [
+			"archive, rendered by the theme"
+		]
+	},
+	{
+		"slug": "tag-documentary",
+		"title": "documentary Archives",
+		"post_type": "page",
+		"template": "",
+		"file": null,
+		"meta": {},
+		"status": "skip",
+		"issues": [
+			"archive, rendered by the theme"
+		]
+	},
+	{
+		"slug": "tag-tango",
+		"title": "tango Archives",
+		"post_type": "page",
+		"template": "",
+		"file": null,
+		"meta": {},
+		"status": "skip",
+		"issues": [
+			"archive, rendered by the theme"
+		]
+	},
+	{
+		"slug": "tag-workshops",
+		"title": "Workshops Archives",
+		"post_type": "page",
+		"template": "",
+		"file": null,
+		"meta": {},
+		"status": "skip",
+		"issues": [
+			"archive, rendered by the theme"
+		]
+	},
+	{
+		"slug": "what-is-a-cinewright-2",
+		"title": "What is a Cinewright",
+		"post_type": "page",
+		"template": "default",
+		"file": "what-is-a-cinewright-2.html",
+		"meta": {},
+		"status": "needs-review",
+		"issues": [
+			"form: Elementor form \"Link pelicula Julian\" (not importable; the theme has its own forms)"
+		]
+	},
+	{
+		"slug": "who-we-are-4",
+		"title": "Who We Are",
+		"post_type": "page",
+		"template": "default",
+		"file": "who-we-are-4.html",
+		"meta": {},
+		"status": "needs-review",
+		"issues": [
+			"button without a link was dropped: \"Watch Trailer\"",
+			"form: Elementor form \"Link pelicula Julian\" (not importable; the theme has its own forms)"
+		]
+	},
+	{
+		"slug": "why-a-workshop",
+		"title": "Why a Workshop?",
+		"post_type": "page",
+		"template": "default",
+		"file": "why-a-workshop.html",
+		"meta": {},
+		"status": "needs-review",
+		"issues": [
+			"button without a link was dropped: \"Watch Trailer\"",
+			"form: Elementor form \"Link pelicula Julian\" (not importable; the theme has its own forms)"
+		]
+	},
+	{
+		"slug": "videos-2",
+		"title": "Videos",
+		"post_type": "page",
+		"template": "",
+		"file": null,
+		"meta": {},
+		"status": "skip",
+		"issues": [
+			"password-protected, content never captured (inventory: migrate false until the owner decides)"
+		]
+	},
+	{
+		"slug": "4-week-doc-school-private",
+		"title": "4 week Doc school Private",
+		"post_type": "page",
+		"template": "",
+		"file": null,
+		"meta": {},
+		"status": "skip",
+		"issues": [
+			"password-protected, content never captured (inventory: migrate false until the owner decides)"
+		]
+	}
+]

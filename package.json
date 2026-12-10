@@ -9,7 +9,8 @@
     "package": "node tools/package.mjs",
     "wp:serve": "wp-playground-cli server --port ${CW_PORT:-9400} --blueprint tests/wp/blueprint.json --blueprint-may-read-adjacent-files --mount ./wp-theme/cinewright:/wordpress/wp-content/themes/cinewright --mount ./tests/wp/fixtures.php:/wordpress/wp-content/mu-plugins/cinewright-fixtures.php",
     "build:tokens": "node tools/build-tokens.mjs",
-    "check:tokens": "node tools/build-tokens.mjs --check"
+    "check:tokens": "node tools/build-tokens.mjs --check",
+    "build:content": "node tools/build-content.mjs"
   },
   "keywords": [],
   "author": "",
