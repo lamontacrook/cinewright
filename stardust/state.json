@@ -8,9 +8,9 @@
     "originUrl": "https://cinewright.com",
     "deployUrl": null,
     "extractedAt": "2026-12-04T14:34:59.389Z",
-    "pageCap": 5,
-    "totalDiscovered": null,
-    "crawled": 5
+    "pageCap": 0,
+    "totalDiscovered": 39,
+    "crawled": 39
   },
   "direction": {
     "resolvedAt": "2026-12-04T14:45:00Z",
@@ -139,6 +139,618 @@
       "stale": false,
       "staleReason": null,
       "currentStatePath": "stardust/current/pages/newsletter.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "4-week-film-school-on-line",
+      "url": "https://cinewright.com/4-week-film-school-on-line/",
+      "title": "4 Week Film School on line - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:11:20.349Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/4-week-film-school-on-line.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "argentina",
+      "url": "https://cinewright.com/argentina/",
+      "title": "Argentina - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:11:32.940Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/argentina.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "artist-way",
+      "url": "https://cinewright.com/artist-way/",
+      "title": "Artist Way - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:11:41.767Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/artist-way.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "backwindow",
+      "url": "https://cinewright.com/backwindow/",
+      "title": "backwindow - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:11:44.494Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/backwindow.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "blog",
+      "url": "https://cinewright.com/blog/",
+      "title": "Blog - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:11:52.254Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/blog.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "buenos-aires",
+      "url": "https://cinewright.com/buenos-aires/",
+      "title": "Buenos Aires - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:11:56.927Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/buenos-aires.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "calendar",
+      "url": "https://cinewright.com/calendar/",
+      "title": "Calendar - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:12:02.808Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/calendar.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "category-buenos-aires",
+      "url": "https://cinewright.com/category/buenos-aires/",
+      "title": "Buenos Aires Archives - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:12:06.645Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/category-buenos-aires.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "ciff",
+      "url": "https://cinewright.com/ciff/",
+      "title": "CIFF - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:12:11.665Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/ciff.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "cinewright",
+      "url": "https://cinewright.com/cinewright/",
+      "title": "Cinewright - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:12:16.424Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/cinewright.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "contact",
+      "url": "https://cinewright.com/contact/",
+      "title": "Contact - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:12:22.908Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/contact.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "crafting-documentary-story",
+      "url": "https://cinewright.com/crafting-documentary-story/",
+      "title": "Crafting Documentary Story - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:12:25.947Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/crafting-documentary-story.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "elementor-hf-argentina",
+      "url": "https://cinewright.com/elementor-hf/argentina/",
+      "title": "Workshop - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:12:35.335Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/elementor-hf-argentina.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "elementor-hf-subscribe-now",
+      "url": "https://cinewright.com/elementor-hf/subscribe-now/",
+      "title": "Workshop - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:12:39.726Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/elementor-hf-subscribe-now.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "embrace",
+      "url": "https://cinewright.com/embrace/",
+      "title": "Embrace - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:12:46.315Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/embrace.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "index-4b2d",
+      "url": "https://cinewright.com/?oceanwp_library=header",
+      "title": "Workshop - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:11:31.723Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/index-4b2d.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "index-e52c",
+      "url": "https://cinewright.com/?oceanwp_library=footer",
+      "title": "Workshop - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:11:22.214Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/index-e52c.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "kayaking",
+      "url": "https://cinewright.com/kayaking/",
+      "title": "Kayaking - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:12:50.112Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/kayaking.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "mexico-maine-media-1",
+      "url": "https://cinewright.com/mexico-maine-media-1/",
+      "title": "Mexico - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:12:55.997Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/mexico-maine-media-1.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "production-splash-page",
+      "url": "https://cinewright.com/production-splash-page/",
+      "title": "Productions - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:13:01.787Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/production-splash-page.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "productions",
+      "url": "https://cinewright.com/productions/",
+      "title": "Productions No Good - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:13:07.677Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/productions.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "rearwindowseries",
+      "url": "https://cinewright.com/rearwindowseries/",
+      "title": "RearWindowSeries - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:13:14.086Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/rearwindowseries.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "registration-doc-school",
+      "url": "https://cinewright.com/registration-doc-school/",
+      "title": "Registration Doc School - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:13:20.180Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/registration-doc-school.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "sea-kayaking-mmw",
+      "url": "https://cinewright.com/sea-kayaking-mmw/",
+      "title": "Sea kayaking MMW Catalogue - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:13:24.149Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/sea-kayaking-mmw.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "slide-anything-test",
+      "url": "https://cinewright.com/slide-anything-test/",
+      "title": "Slide Anything test - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:13:30.774Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/slide-anything-test.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "spain",
+      "url": "https://cinewright.com/spain/",
+      "title": "Spain - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:13:34.736Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/spain.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "tag-buenos-aires",
+      "url": "https://cinewright.com/tag/buenos-aires/",
+      "title": "Buenos Aires Archives - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:13:41.308Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/tag-buenos-aires.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "tag-cinematography",
+      "url": "https://cinewright.com/tag/cinematography/",
+      "title": "cinematography Archives - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:13:44.004Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/tag-cinematography.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "tag-documentary",
+      "url": "https://cinewright.com/tag/documentary/",
+      "title": "documentary Archives - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:13:51.497Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/tag-documentary.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "tag-tango",
+      "url": "https://cinewright.com/tag/tango/",
+      "title": "tango Archives - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:13:53.785Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/tag-tango.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "tag-workshops",
+      "url": "https://cinewright.com/tag/workshops/",
+      "title": "Workshops Archives - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:14:01.224Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/tag-workshops.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "what-is-a-cinewright-2",
+      "url": "https://cinewright.com/what-is-a-cinewright-2/",
+      "title": "What is a Cinewright - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:14:04.384Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/what-is-a-cinewright-2.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "who-we-are-4",
+      "url": "https://cinewright.com/who-we-are-4/",
+      "title": "Who We Are - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:14:12.577Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/who-we-are-4.json",
+      "prototypePath": null,
+      "migratedPath": null
+    },
+    {
+      "slug": "why-a-workshop",
+      "url": "https://cinewright.com/why-a-workshop/",
+      "title": "Why a Workshop? - Cinewright",
+      "type": null,
+      "status": "extracted",
+      "history": [
+        {
+          "status": "extracted",
+          "at": "2026-12-10T17:14:15.097Z"
+        }
+      ],
+      "stale": false,
+      "staleReason": null,
+      "currentStatePath": "stardust/current/pages/why-a-workshop.json",
       "prototypePath": null,
       "migratedPath": null
     }

@@ -100,3 +100,9 @@ See `skills/stardust/reference/journal-format.md` for entry format.
 **Next:** Task 2 of the plan.
 
 ---
+
+## 2026-12-10 — whole-site inventory (WordPress theme plan, task 2)
+
+Owner approved raising the crawl cap for this task. Sitemap: `sitemap_index.xml` (Yoast; `wp-sitemap.xml` 301s to it) lists 39 public URLs across the post, page, oceanwp_library, elementor-hf, category and post_tag sitemaps. Crawled the 34 not yet captured with `stardust/scripts/extract/crawl.mjs` (`--pages-file`, `--skip-captured`, `--max 0`, concurrency 2, 1000ms pacing): 34/34 captured, 0 failed. Four URLs (two `?oceanwp_library=` templates, two `/elementor-hf/` templates) redirect to the homepage and were captured as homepage copies; five tag archives duplicate the category archive. The live homepage now says "Upcoming 2027 Workshops" / "Text Me", unlike the 2026-12-04 capture. Phases 2.5 to 5 (vision check, brand surface, design seed) were not re-run: brand is pinned and unchanged. `state.json` now lists 39 pages (34 new ones `extracted`). Output: `docs/wp/inventory.json`.
+
+---
