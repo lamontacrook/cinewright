@@ -23,9 +23,9 @@ $cw_org = cw_org();
 <header class="site-header">
 	<div class="wrap site-header__in">
 		<?php if ( has_custom_logo() ) : ?>
-			<?php echo wp_kses_post( get_custom_logo() ); ?>
+			<?php echo get_custom_logo(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup. ?>
 		<?php else : ?>
-			<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php echo esc_html( $cw_org['name'] ); ?></a>
+			<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/img/logo.webp' ) ); ?>" alt="<?php echo esc_attr( $cw_org['name'] ); ?>" width="512" height="258" fetchpriority="high"></a>
 		<?php endif; ?>
 		<details class="nav-menu">
 			<summary class="nav-menu__toggle"><?php esc_html_e( 'Menu', 'cinewright' ); ?></summary>

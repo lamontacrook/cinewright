@@ -41,10 +41,26 @@ function cw_sanitize_phone( $value ): string {
  *
  * @param string $key     Theme mod name.
  * @param string $default Default value.
+ * @param bool   $allow_empty When true, a saved empty value stays empty ("hide this").
  */
-function cw_mod( string $key, string $default ): string {
+function cw_mod( string $key, string $default, bool $allow_empty = false ): string {
 	$value = get_theme_mod( $key, $default );
-	return ( is_scalar( $value ) && '' !== trim( (string) $value ) ) ? (string) $value : $default;
+	if ( ! is_scalar( $value ) ) {
+		return $default;
+	}
+	$value = (string) $value;
+	return ( $allow_empty || '' !== trim( $value ) ) ? $value : $default;
+}
+
+/**
+ * Cleans a call-to-action URL for output; falls back to the default when nothing safe is left.
+ *
+ * @param string $key     Theme mod name.
+ * @param string $default Default URL.
+ */
+function cw_cta_url( string $key, string $default ): string {
+	$url = esc_url_raw( trim( cw_mod( $key, $default ) ), cw_cta_protocols() );
+	return '' !== $url ? $url : $default;
 }
 
 /**
@@ -55,7 +71,7 @@ function cw_mod( string $key, string $default ): string {
 function cw_primary_cta(): array {
 	return array(
 		'label' => cw_mod( 'cw_cta_label', 'Text Me' ),
-		'url'   => cw_mod( 'cw_cta_url', 'sms:+12022463321' ),
+		'url'   => cw_cta_url( 'cw_cta_url', 'sms:+12022463321' ),
 	);
 }
 
@@ -68,12 +84,12 @@ function cw_primary_cta(): array {
 function cw_secondary_cta(): array {
 	return array(
 		'label' => cw_mod( 'cw_cta2_label', 'Contact' ),
-		'url'   => cw_mod( 'cw_cta2_url', home_url( '/contact/' ) ),
+		'url'   => cw_cta_url( 'cw_cta2_url', home_url( '/contact/' ) ),
 	);
 }
 
 /**
- * Organisation facts. Defaults are the values captured in stardust/current/pages/index.json
+ * Organisation facts. Instagram and Facebook can be cleared (an empty value hides the link). Defaults are the values captured in stardust/current/pages/index.json
  * ("since 2002" is from the stats heading). `sms` is the bare number, not a URI.
  *
  * @return array{name: string, founder: string, founder_url: string, founding_year: int, sms: string, instagram: string, facebook: string}
@@ -85,8 +101,8 @@ function cw_org(): array {
 		'founder_url'   => cw_mod( 'cw_org_founder_url', 'https://www.mainemedia.edu/faculty/list/tom-donohue/' ),
 		'founding_year' => (int) cw_mod( 'cw_org_founding_year', '2002' ),
 		'sms'           => cw_mod( 'cw_org_sms', '+12022463321' ),
-		'instagram'     => cw_mod( 'cw_org_instagram', 'https://www.instagram.com/cinewright/' ),
-		'facebook'      => cw_mod( 'cw_org_facebook', 'https://www.facebook.com/cinewrightworkshops' ),
+		'instagram'     => cw_mod( 'cw_org_instagram', 'https://www.instagram.com/cinewright/', true ),
+		'facebook'      => cw_mod( 'cw_org_facebook', 'https://www.facebook.com/cinewrightworkshops', true ),
 	);
 }
 

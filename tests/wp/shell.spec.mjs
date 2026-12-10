@@ -24,15 +24,20 @@ for (const path of PAGES) {
       expect(await page.locator('style#cw-css').count()).toBe(1);
     });
 
-    test('head output: one title, no generator, RSD, shortlink, oEmbed or emoji', async ({ request }) => {
+    test('head output: one title, no generator, RSD, shortlink, oEmbed, emoji or off-origin hints', async ({ request }) => {
       const html = await (await request.get(path)).text();
-      expect(html.match(/<title[\s>]/g)).toHaveLength(1);
-      expect(html).not.toMatch(/name=["']generator["']/i);
-      expect(html).not.toMatch(/rel=["']EditURI["']/i);
-      expect(html).not.toMatch(/rel=["']shortlink["']/i);
-      expect(html).not.toMatch(/oembed/i);
-      expect(html).not.toMatch(/emoji/i);
-      expect(html).toMatch(/<link rel=["']canonical["']/i);
+      const head = html.match(/<head[\s\S]*?<\/head>/)[0];
+      expect(head.match(/<title[\s>]/g)).toHaveLength(1);
+      expect(head).not.toMatch(/name=["']generator["']/i);
+      expect(head).not.toMatch(/rel=["']EditURI["']/i);
+      expect(head).not.toMatch(/rel=["']shortlink["']/i);
+      expect(head).not.toMatch(/oembed/i);
+      expect(head).not.toMatch(/emoji/i);
+      expect(head).toMatch(/<link rel=["']canonical["']/i);
+      for (const m of head.matchAll(/<link\b[^>]*rel=["'](?:preconnect|dns-prefetch)["'][^>]*>/gi)) {
+        const href = m[0].match(/href=["']([^"']+)["']/)?.[1] ?? '';
+        expect(new URL(href, ORIGIN).origin, m[0]).toBe(ORIGIN);
+      }
     });
 
     test('first focusable element is a skip link to #main', async ({ page }) => {
@@ -126,6 +131,20 @@ test('long titles wrap at 360px (spaced words and one unbroken string)', async (
   }
 });
 
+test('header and footer targets stay 44px on the long-title pages at 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const slug of ['long-title', 'long-unbroken']) {
+    await page.goto(`/${slug}/`);
+    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+    const small = await page.evaluate(() => [...document.querySelectorAll('header :is(a, button, summary), footer :is(a, button, summary)')]
+      .filter((el) => el.getClientRects().length)
+      .map((el) => [el, el.getBoundingClientRect()])
+      .filter(([, r]) => r.width < 44 || r.height < 44)
+      .map(([el, r]) => `${el.textContent.trim()} ${Math.round(r.width)}x${Math.round(r.height)}`));
+    expect(small, slug).toEqual([]);
+  }
+});
+
 test('navigation fallback lists the captured labels and links', async ({ request }) => {
   const html = await (await request.get('/')).text();
   const nav = html.match(/<header[\s\S]*?<\/header>/)[0];
@@ -143,10 +162,23 @@ test.describe('call to action', () => {
     expect(footer).toMatch(/<a [^>]*href="http:\/\/127\.0\.0\.1:\d+\/contact\/"[^>]*>\s*Contact\s*<\/a>/);
   });
 
-  test('hostile URLs are stripped on output', async ({ request }) => {
+  test('hostile URLs are replaced by the defaults, never an empty href', async ({ request }) => {
     const html = await (await request.get('/?cw_test_cta=unsafe')).text();
     expect(html).not.toMatch(/href=["']javascript:/i);
     expect(html).not.toMatch(/href=["']data:/i);
+    expect(html).not.toMatch(/href=["']["']/);
+    const footer = html.match(/<footer[\s\S]*?<\/footer>/)[0];
+    expect(footer).toMatch(/class="cw-cta__primary" href="sms:\+12022463321"/);
+    expect(footer).toMatch(/class="cw-cta__secondary" href="http:\/\/127\.0\.0\.1:\d+\/contact\/"/);
+  });
+
+  test('an emptied social link is not rendered; by default both are', async ({ request }) => {
+    const normal = (await (await request.get('/')).text()).match(/<footer[\s\S]*?<\/footer>/)[0];
+    expect(normal).toContain('facebook.com/cinewrightworkshops');
+    expect(normal).toContain('instagram.com/cinewright/');
+    const emptied = (await (await request.get('/?cw_test_social=empty')).text()).match(/<footer[\s\S]*?<\/footer>/)[0];
+    expect(emptied).not.toMatch(/facebook|instagram/i);
+    expect(emptied).not.toMatch(/href=["']["']/);
   });
 
   test('pointer devices get the Contact button; touch devices get the Text Me button', async ({ browser }) => {
@@ -192,5 +224,42 @@ test.describe('templates', () => {
     for (const p of ['/', '/contact/']) {
       expect(await (await request.get(p)).text(), p).not.toContain('wp-block-library');
     }
+  });
+});
+
+test.describe('scripts and styles', () => {
+  test('jQuery is registered but prints nowhere by default', async ({ request }) => {
+    for (const p of ['/', '/contact/', '/block-page/']) {
+      expect(await (await request.get(p)).text(), p).not.toMatch(/jquery/i);
+    }
+  });
+
+  test('a script that depends on jQuery still prints, with jQuery', async ({ request }) => {
+    const html = await (await request.get('/?cw_test_script=jquery')).text();
+    expect(html).toMatch(/cw-test-dep\.js/);
+    expect(html).toMatch(/jquery(\.min)?\.js/);
+  });
+
+  test('the front page has block content yet gets no block library or global styles; a block page gets both', async ({ request }) => {
+    const front = await (await request.get('/')).text();
+    expect(front).toContain('Home content.');
+    expect(front).not.toContain('wp-block-library');
+    expect(front).not.toContain('global-styles');
+    const block = await (await request.get('/block-page/')).text();
+    expect(block).toContain('wp-block-library');
+    expect(block).toContain('global-styles');
+  });
+});
+
+test.describe('sanitizers', () => {
+  const get = async (request, kind, v) => (await (await request.get('/', { params: { cw_test_sanitize: kind, v } })).text()).trim();
+  test('cw_sanitize_phone keeps digits and one leading plus', async ({ request }) => {
+    expect(await get(request, 'phone', '+1 (202) 246-3321')).toBe('+12022463321');
+    expect(await get(request, 'phone', '++12022463321')).toBe('+12022463321');
+  });
+  test('cw_sanitize_cta_url allows sms and https and drops javascript', async ({ request }) => {
+    expect(await get(request, 'url', 'javascript:alert(1)')).toBe('');
+    expect(await get(request, 'url', 'sms:+12022463321')).toBe('sms:+12022463321');
+    expect(await get(request, 'url', 'https://example.com/a')).toBe('https://example.com/a');
   });
 });

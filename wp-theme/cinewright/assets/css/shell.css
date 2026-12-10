@@ -1,5 +1,5 @@
 /* Shell: layout wrapper, buttons, header and menu, footer, call to action, page rhythm.
-   Ported from stardust/prototypes/index-cinematic.html. Mobile first; every query is width >= N. */
+   Ported from stardust/prototypes/index-cinematic.html. Mobile first; every query is min-width. */
 
 .wrap { width: 100%; max-width: var(--max-width); margin-inline: auto; padding-inline: var(--spacing-md); }
 
@@ -47,6 +47,8 @@
   .cw-cta__primary:hover { text-decoration-thickness: 4px; }
 }
 
+main:focus { outline: none; }
+
 /* Header: a white band, because the logo needs a light ground. */
 .site-header { position: relative; z-index: 20; color-scheme: light; background: var(--color-leader); color: var(--color-script-bold); }
 .site-header :focus-visible { outline-color: var(--color-script-bold); }
@@ -55,8 +57,7 @@
   display: inline-flex; align-items: center; min-height: 44px; min-width: 0;
   color: var(--color-script-bold); text-decoration: none;
 }
-.brand { font-family: var(--heading-font-family); font-weight: 800; font-size: var(--heading-sm); letter-spacing: -0.5px; overflow-wrap: anywhere; }
-.custom-logo { height: 52px; width: auto; }
+.brand img, .custom-logo { height: 52px; width: auto; max-width: 100%; }
 
 /* Menu: a <details> panel, so it works without JavaScript. */
 .nav-menu__toggle {
@@ -102,14 +103,14 @@
   background: var(--color-slate-raised); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: var(--radius);
 }
 
-@media (width >= 640px) {
+@media (min-width: 640px) {
   .wrap { padding-inline: var(--spacing-xl); }
   .nav-menu nav { padding-inline: var(--spacing-xl); }
   .section { padding-block: var(--section-padding-tablet); }
-  .custom-logo { height: 64px; }
+  .brand img, .custom-logo { height: 64px; }
 }
 
-@media (width >= 1024px) {
+@media (min-width: 1024px) {
   .section { padding-block: var(--section-padding); }
   /* Show the menu inline where the browser can display a closed <details>; elsewhere the toggle stays. */
   @supports selector(::details-content) {
