@@ -4,8 +4,10 @@ A redesign of https://cinewright.com/ (documentary travel workshops), produced w
 [stardust](https://stardust.style) skill (adobe/skills marketplace, v0.55.0) on top of
 [impeccable](https://github.com/pbakaus/impeccable) (v4.13.1, a hard dependency).
 
-This is a design project, not an app. The deliverables are prototypes and a design
-specification. Nothing here is deployed.
+This started as a design project. The deliverable is now a standalone WordPress theme
+(`wp-theme/cinewright/`) built from the design and the homepage prototype. Prototypes and the
+design specification remain the source of truth for the look. Nothing here is deployed; the owner
+does the cut-over from a runbook.
 
 ## Goal
 
@@ -36,7 +38,8 @@ Screenshots, `stardust/validation/` and `stardust/.work/` are git-ignored run re
 - Not approved: the homepage prototype. Approval folds it back into `design/`.
 - Not started: prototypes for `dancing-in-the-streets`, `documentary-launching-pad`,
   `india-up-close`, `newsletter`.
-- Not run, and out of scope for stardust: migrate, deploy, rollout (they target AEM Edge Delivery).
+- Not run, and out of scope: stardust migrate, deploy and rollout (they target AEM Edge Delivery).
+- In progress: the WordPress theme, per `docs/superpowers/plans/2026-12-10-cinewright-wp-theme.md`.
 
 ## Commands
 
@@ -46,6 +49,14 @@ Run from the repo root. Check state before doing anything:
 node stardust/scripts/stardust/state.mjs summary
 node stardust/scripts/stardust/ledger.mjs tail -n 10
 node stardust/scripts/stardust/design-validate.mjs design
+```
+
+WordPress theme (WordPress runs only through `@wp-playground/cli`; no PHP or Docker needed):
+
+```bash
+npm run wp:start   # Playground on http://127.0.0.1:9400, admin logged in, theme mounted live
+npm test           # Playwright; starts and stops the Playground server itself
+npm run package    # writes dist/cinewright.zip (single top-level cinewright/ folder)
 ```
 
 Run the design detector on a prototype:
@@ -89,8 +100,9 @@ Playwright must be import-resolvable from the repo root (`npm i` restores it; us
 
 The live site runs on Bluehost as WordPress with Elementor and Elementor Pro, the OceanWP theme
 (with an `oceanwp-child` child theme), and several Elementor add-ons. There is no stardust path to
-WordPress. The plan is a custom page template in the child theme, tested on a Bluehost staging
-site after a full backup. Do not request or store hosting or WordPress credentials in this repo.
+WordPress. The plan is a standalone classic theme, `wp-theme/cinewright/`, uploaded as
+`dist/cinewright.zip` and tested on a Bluehost staging site after a full backup; see
+`docs/superpowers/plans/2026-12-10-cinewright-wp-theme.md`. Do not request or store hosting or WordPress credentials in this repo.
 
 ## Secrets
 

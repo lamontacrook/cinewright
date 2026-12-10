@@ -84,3 +84,19 @@ See `skills/stardust/reference/journal-format.md` for entry format.
 **Next:** human review of the two files; approval is not run.
 
 ---
+
+## 2026-12-10T17:00:00Z — Change of direction: WordPress theme as the deliverable
+
+**Prompt:** Turn the design prototype repo into a standalone WordPress theme that targets 100 on Lighthouse and strong GEO.
+
+**Decisions:**
+- Deliverable is `wp-theme/cinewright/`, a classic theme. Edge Delivery migrate, deploy and rollout stay out of scope.
+- WordPress runs locally only through `@wp-playground/cli`; Playwright tests start the server themselves.
+
+**Files touched:**
+- AGENTS.md, stardust/direction.md, package.json, .gitignore — updated
+- wp-theme/cinewright/, tests/wp/, tools/package.mjs, playwright.config.mjs — created
+
+**Next:** Task 2 of the plan.
+
+---
