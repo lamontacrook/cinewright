@@ -1,7 +1,7 @@
 <?php
 /**
- * Fallback template: single posts (as a page), the blog, archives and search.
- * The CSS each one needs comes from cw_css_for_request().
+ * Fallback template: the blog and any singular content without a template of its own.
+ * Archives and search have their own templates; all of them share template-parts/post-list.php.
  *
  * @package cinewright
  */
@@ -14,28 +14,6 @@ if ( is_singular() ) {
 	return;
 }
 get_header();
-cw_page_head(
-	array(
-		'summary' => is_search() ? get_search_query( false ) : '',
-	)
-);
-if ( have_posts() ) :
-	?>
-	<section data-section="post-list" class="body" aria-label="<?php esc_attr_e( 'Posts', 'cinewright' ); ?>">
-		<div class="wrap">
-			<div class="post-list">
-				<?php
-				while ( have_posts() ) {
-					the_post();
-					get_template_part( 'template-parts/post-card' );
-				}
-				?>
-			</div>
-		</div>
-	</section>
-	<?php
-	get_template_part( 'template-parts/pagination' );
-else :
-	get_template_part( 'template-parts/empty-state' );
-endif;
+cw_page_head( array( 'summary' => cw_archive_summary() ) );
+get_template_part( 'template-parts/post-list', null, array( 'search' => is_search() ) );
 get_footer();

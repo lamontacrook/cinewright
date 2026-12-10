@@ -55,7 +55,7 @@
 .workshops__head h2 a:hover { text-decoration: underline; text-decoration-color: var(--color-safelight); text-decoration-thickness: 3px; text-underline-offset: 6px; }
 
 /* Testimonials */
-.proof { padding-block: var(--section-padding-mobile); background: var(--color-slate-raised); }
+.proof { padding-top: var(--section-padding-mobile); padding-bottom: var(--section-padding-mobile); background: var(--color-slate-raised); }
 .proof__grid { display: grid; gap: var(--spacing-xl); margin-top: var(--spacing-xl); }
 .proof__grid > * { min-width: 0; }
 .proof__grid > :only-child { grid-column: 1 / -1; }
@@ -80,7 +80,7 @@
 @media (min-width: 640px) {
   .hero { min-height: 680px; }
   .hero__text { padding-block: var(--spacing-xl) var(--section-padding-tablet); }
-  .first-timer, .workshops, .proof, .stats { padding-block: var(--section-padding-tablet); }
+  .first-timer, .workshops, .proof, .stats { padding-top: var(--section-padding-tablet); padding-bottom: var(--section-padding-tablet); }
   .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .panel--3 { grid-column: 1 / -1; }
   .reel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -90,7 +90,7 @@
   .hero { min-height: min(86svh, 820px); }
   .hero.hero--type { min-height: 0; }
   .hero__text { padding-block: var(--spacing-2xl) var(--section-padding); }
-  .first-timer, .workshops, .proof, .stats { padding-block: var(--section-padding); }
+  .first-timer, .workshops, .proof, .stats { padding-top: var(--section-padding); padding-bottom: var(--section-padding); }
   .panels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .panel--3 { grid-column: auto; }
   .panel--2 { margin-top: var(--spacing-xl); }

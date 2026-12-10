@@ -5,17 +5,16 @@
 
 /* Buttons and text links. Hover keeps Safelight and adds a white ring (no new colour).
    The two call-to-action links share one look, then each device class demotes one to a text link. */
-.btn, :where(.cw-cta) a, .post-password-form input[type="submit"], .text-link {
+.btn, :where(.cw-cta) a, .text-link {
   display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
   font-family: var(--heading-font-family); font-weight: 600; font-size: var(--body-sm);
   letter-spacing: 0.4px; line-height: 1.2; cursor: pointer; transition: box-shadow 220ms var(--ease-out-cubic);
 }
-.btn, :where(.cw-cta) a, .post-password-form input[type="submit"] { padding: 12px 28px; border: 0; text-decoration: none; }
-.btn, .cw-cta__primary, .post-password-form input[type="submit"] {
+.btn, :where(.cw-cta) a { padding: 12px 28px; border: 0; text-decoration: none; }
+.btn, .cw-cta__primary {
   background: var(--components-button-primary-backgroundColor); color: var(--components-button-primary-textColor); border-radius: var(--components-button-primary-rounded);
 }
-.btn:hover, .btn:focus-visible, .cw-cta__primary:hover, .cw-cta__primary:focus-visible,
-.post-password-form input[type="submit"]:hover { box-shadow: var(--shadow-pill-glow), 0 0 0 2px var(--color-leader); }
+.btn:hover, .btn:focus-visible, .cw-cta__primary:hover, .cw-cta__primary:focus-visible { box-shadow: var(--shadow-pill-glow), 0 0 0 2px var(--color-leader); }
 .btn--lg { padding: 16px 36px; font-size: var(--body); }
 .text-link, .cw-cta__secondary {
   justify-content: flex-start; padding: 0; background: none; border-radius: 0; box-shadow: none;
@@ -83,11 +82,6 @@ main:focus { outline: none; }
 /* Page rhythm: 32px, 48px, 64px sections */
 .section { padding-block: var(--section-padding-mobile); }
 .section--raised { background: var(--color-slate-raised); }
-.post-password-form label { display: block; }
-.post-password-form input[type="password"] {
-  display: block; width: 100%; max-width: 20em; min-height: 44px; margin: var(--spacing-sm) 0 var(--spacing-md); padding: 0 var(--spacing-md);
-  background: var(--color-slate-raised); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: var(--radius);
-}
 
 @media (min-width: 640px) {
   .wrap { padding-inline: var(--spacing-xl); }

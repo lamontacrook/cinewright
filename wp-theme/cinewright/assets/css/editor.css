@@ -1,0 +1,20 @@
+/* Editor canvas: the theme's background, text colour, fonts and prose width. Loaded after tokens.css and content.css
+   by add_editor_style(); it imports nothing. The front-end budgets do not apply here. */
+.editor-styles-wrapper, body.mce-content-body, body#tinymce {
+  background: var(--color-bg);
+  color: var(--color-proof);
+  font-family: var(--body-font-family);
+  font-size: var(--body);
+  line-height: var(--line-height-body);
+  letter-spacing: 0.2px;
+}
+.editor-styles-wrapper :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .editor-post-title__input), body.mce-content-body :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--heading-font-family);
+  font-weight: 800;
+  line-height: var(--line-height-heading);
+  color: var(--color-leader);
+}
+.editor-styles-wrapper .wp-block:not([data-align="wide"], [data-align="full"]), .editor-styles-wrapper .wp-block-post-title { max-width: var(--max-prose); }
+.editor-styles-wrapper .wp-block[data-align="wide"] { max-width: var(--max-width); }
+.editor-styles-wrapper a, body.mce-content-body a { color: var(--color-leader); text-decoration-color: var(--color-safelight); text-decoration-thickness: 2px; }
+body.mce-content-body { max-width: var(--max-prose); margin-inline: auto; padding: var(--spacing-md); }

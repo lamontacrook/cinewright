@@ -73,6 +73,20 @@ function cw_current_title(): string {
 }
 
 /**
+ * The summary line of a list page: the query for search, the term (or author) description for an archive,
+ * nothing for the blog.
+ */
+function cw_archive_summary(): string {
+	if ( is_search() ) {
+		return get_search_query( false );
+	}
+	if ( is_archive() ) {
+		return trim( wp_strip_all_tags( get_the_archive_description() ) );
+	}
+	return '';
+}
+
+/**
  * Whether the post a page head describes is password protected and still locked.
  *
  * @param int $post_id Post id, or 0 for the current post.

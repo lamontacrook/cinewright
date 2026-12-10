@@ -947,3 +947,104 @@ add_filter( 'theme_mod_cw_org_founding_year', function ( $value ) {
 add_filter( 'theme_mod_cw_org_founder', function ( $value ) {
 	return ( 'noname' === ( $_GET['cw_test_org'] ?? '' ) ) ? '' : $value;
 } );
+
+// ---------------------------------------------------------------------------------------------
+// Task 9 (remaining templates): fixtures and test-only switches. Kept in one block at the end.
+// ---------------------------------------------------------------------------------------------
+
+// ?cw_test_user=admin renders the request as the first administrator (no admin bar).
+add_action( 'init', function () {
+	if ( isset( $_GET['cw_test_user'] ) && 'admin' === $_GET['cw_test_user'] ) {
+		$ids = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+		if ( $ids ) {
+			wp_set_current_user( (int) $ids[0] );
+		}
+		add_filter( 'show_admin_bar', '__return_false' );
+	}
+}, 1 );
+
+// ?cw_test_plugin_newsletter=1 registers a [newsletter] shortcode before the theme looks, as a plugin would.
+add_action( 'init', function () {
+	if ( isset( $_GET['cw_test_plugin_newsletter'] ) ) {
+		add_shortcode( 'newsletter', function () { return '<p>PLUGIN NEWSLETTER OUTPUT</p>'; } );
+	}
+}, 50 );
+
+// Stand-in for the Forminator shortcode: a form with the controls a plugin form has.
+add_shortcode( 'forminator_form', function () {
+	return '<form class="forminator-ui" method="post" action="#"><div class="forminator-row"><div class="forminator-field"><label for="cwf-name">Name</label><input type="text" id="cwf-name" name="n" placeholder="Your name"></div></div>'
+		. '<div class="forminator-field"><label for="cwf-email">Email</label><input type="email" id="cwf-email" name="e"></div>'
+		. '<div class="forminator-field"><label for="cwf-sel">Option</label><select id="cwf-sel" name="o"><option>One</option><option>Two</option></select></div>'
+		. '<div class="forminator-field"><label for="cwf-msg">Message</label><textarea id="cwf-msg" name="m"></textarea></div>'
+		. '<label class="forminator-checkbox"><input type="checkbox" name="c"> I agree</label>'
+		. '<span class="forminator-error-message" role="alert">Name is required.</span>'
+		. '<button type="submit" class="forminator-button">Register</button></form>';
+} );
+
+// ?cw_test_cal=upcoming-empty makes every workshop past; =all-empty removes every workshop from cw_get_workshops().
+add_filter( 'get_post_metadata', function ( $value, $post_id, $key ) {
+	if ( '_cw_status' === $key && isset( $_GET['cw_test_cal'] ) && 'upcoming-empty' === $_GET['cw_test_cal'] && 'page' === get_post_type( $post_id ) ) {
+		return 'past';
+	}
+	return $value;
+}, 10, 3 );
+add_filter( 'posts_pre_query', function ( $posts, $query ) {
+	if ( isset( $_GET['cw_test_cal'] ) && 'all-empty' === $_GET['cw_test_cal'] && ! $query->is_main_query() && 'page' === $query->get( 'post_type' ) && is_array( $query->get( 'meta_query' ) ) ) {
+		return array();
+	}
+	return $posts;
+}, 10, 2 );
+
+// ?cw_test_ppp=1 shows one post per page, so an archive has several pages.
+add_filter( 'pre_option_posts_per_page', function ( $value ) {
+	return isset( $_GET['cw_test_ppp'] ) ? 1 : $value;
+} );
+
+add_action( 'init', function () {
+	if ( get_page_by_path( 'tpl-post-b', OBJECT, 'post' ) && get_page_by_path( 'prod-test' ) ) {
+		return;
+	}
+	$img = cw_test_image();
+	$cat = wp_insert_term( 'Test notes', 'category', array( 'slug' => 'tpl-notes', 'description' => 'Notes from the field.' ) );
+	$cat = is_wp_error( $cat ) ? (int) get_term_by( 'slug', 'tpl-notes', 'category' )->term_id : (int) $cat['term_id'];
+	wp_insert_term( 'Test empty', 'category', array( 'slug' => 'tpl-empty' ) );
+	$posts = array(
+		'tpl-post-a' => array( 'Template post A', '2024-01-10 10:00:00', '<p>Body of post A.</p>', array( '_thumbnail_id' => $img ), array() ),
+		'tpl-post-b' => array( 'Template post B', '2024-02-10 10:00:00', "<p>Body of post B with zebraquartz.</p>\n\n<p>Second paragraph.</p>", array(), array( 'tpl-tag' ) ),
+		'tpl-post-c' => array( 'Template post C', '2024-03-10 10:00:00', '<p>Body of post C.</p>', array(), array() ),
+	);
+	foreach ( $posts as $slug => $def ) {
+		if ( ! get_page_by_path( $slug, OBJECT, 'post' ) ) {
+			wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $def[0], 'post_date' => $def[1], 'post_date_gmt' => $def[1], 'post_content' => $def[2], 'post_author' => 1, 'post_category' => array( $cat ), 'meta_input' => $def[3], 'tags_input' => $def[4] ) );
+		}
+	}
+	$pages = array(
+		'cal-test'    => array( 'Calendar test', '', array( '_wp_page_template' => 'templates/calendar.php' ) ),
+		'cal-intro'   => array( 'Calendar intro', '<p>Calendar intro text.</p>', array( '_wp_page_template' => 'templates/calendar.php' ) ),
+		'prod-test'   => array( 'Production test', "<p>Production story text.</p>\n\n<h2>Festival</h2>\n\n<p>Shown at a test festival.</p>", array( '_wp_page_template' => 'templates/production.php', '_thumbnail_id' => $img ) ),
+		'prod-plain'  => array( 'Production plain', '<p>Plain production text.</p>', array( '_wp_page_template' => 'templates/production.php' ) ),
+		'nl-test'     => array( 'Newsletter test', "<!-- wp:shortcode -->\n[newsletter]\n<!-- /wp:shortcode -->", array() ),
+		'reg-test'    => array( 'Registration test', "<!-- wp:paragraph -->\n<p>Register below.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:shortcode -->\n[forminator_form id=\"1\"]\n<!-- /wp:shortcode -->", array() ),
+		'h1-page'     => array( 'Heading levels', "<!-- wp:heading {\"level\":1} -->\n<h1 class=\"wp-block-heading\">Inner level one</h1>\n<!-- /wp:heading -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Inner level two</h2>\n<!-- /wp:heading -->\n\n<!-- wp:heading {\"level\":3} -->\n<h3 class=\"wp-block-heading\">Inner level three</h3>\n<!-- /wp:heading -->", array() ),
+		'search-page' => array( 'Search page', '<p>A page that mentions zebraquartz too.</p>', array() ),
+	);
+	foreach ( $pages as $slug => $def ) {
+		if ( ! get_page_by_path( $slug ) ) {
+			wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $def[0], 'post_content' => $def[1], 'meta_input' => $def[2] ) );
+		}
+	}
+	flush_rewrite_rules( false );
+}, 40 );
+
+// /?cw_test_h1=front|rest prints a level 1 Heading block as the theme renders it (REST_REQUEST defined for "rest").
+add_action( 'template_redirect', function () {
+	if ( ! is_front_page() || ! isset( $_GET['cw_test_h1'] ) ) {
+		return;
+	}
+	if ( 'rest' === $_GET['cw_test_h1'] && ! defined( 'REST_REQUEST' ) ) {
+		define( 'REST_REQUEST', true );
+	}
+	header( 'Content-Type: text/plain' );
+	echo do_blocks( "<!-- wp:heading {\"level\":1} -->\n<h1 class=\"wp-block-heading\">X</h1>\n<!-- /wp:heading -->" ); // phpcs:ignore
+	exit;
+} );

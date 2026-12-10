@@ -1,6 +1,6 @@
 <?php
 /**
- * Empty state for a list with nothing in it. Args: heading (default "Nothing posted here yet."), text.
+ * Empty state for a list with nothing in it. Args: heading (default "Nothing posted here yet."), text, search (bool: print the search form).
  *
  * @package cinewright
  */
@@ -20,5 +20,10 @@ cw_require_css( 'cards', 'template-parts/empty-state' );
 		<?php if ( '' !== $cw_text ) : ?>
 			<p><?php echo esc_html( $cw_text ); ?></p>
 		<?php endif; ?>
+		<?php
+		if ( ! empty( $cw_args['search'] ) ) {
+			get_search_form();
+		}
+		?>
 	</div>
 </section>

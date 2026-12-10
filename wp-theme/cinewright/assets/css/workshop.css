@@ -28,3 +28,9 @@ dl.facts--compact dd { font-size: var(--body-sm); letter-spacing: 0.4px; }
 
 .region-card { max-width: var(--max-prose); padding: var(--spacing-lg); background: var(--color-slate-raised); border-radius: var(--radius); box-shadow: var(--shadow-frame); }
 .region-card > * + * { margin-top: var(--spacing-md); }
+
+/* Calendar: the Upcoming and Past blocks */
+.workshop-block { display: grid; gap: var(--spacing-lg); justify-items: start; }
+.workshop-block > * { min-width: 0; }
+.workshop-block h2 { font-size: clamp(2rem, 1.1rem + 3.6vw, var(--heading-xl)); text-wrap: balance; }
+.workshop-block .workshop-list { justify-self: stretch; }

@@ -1,0 +1,10 @@
+/* Single post: previous and next links. Loaded by cw_css_for_request() on a single post. */
+/* Previous and next post */
+.post-nav { padding-bottom: var(--section-padding-mobile); }
+.post-nav__in { display: grid; gap: var(--spacing-md); }
+.post-nav__link { display: grid; gap: var(--spacing-xs); align-content: center; min-height: 44px; padding: var(--spacing-md) var(--spacing-lg); background: var(--color-slate-raised); border-radius: var(--radius); box-shadow: var(--shadow-frame); text-decoration: none; overflow-wrap: anywhere; }
+.post-nav__label { font-family: var(--heading-font-family); font-weight: 600; font-size: var(--body-sm); letter-spacing: 0.4px; color: var(--color-safelight); }
+.post-nav__title { font-family: var(--heading-font-family); font-weight: 600; font-size: var(--heading-sm); line-height: 1.25; color: var(--color-leader); }
+.post-nav__link:is(:hover, :focus-visible) .post-nav__title { text-decoration: underline; text-decoration-color: var(--color-safelight); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+@media (min-width: 640px) { .post-nav { padding-bottom: var(--section-padding-tablet); } .post-nav__in { grid-template-columns: repeat(2, minmax(0, 1fr)); } .post-nav__link--next { grid-column: 2; text-align: right; } }
+@media (min-width: 1024px) { .post-nav { padding-bottom: var(--section-padding); } }

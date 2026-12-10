@@ -112,3 +112,16 @@ Template wording not in the capture. "In a prototype" means the string appears i
 | "Past workshop" (head and card label) | `cw_page_head()`, workshop card | yes (all) |
 | "Nothing posted here yet." (empty state default) | `template-parts/empty-state.php` | yes (`category-buenos-aires`) |
 | "Page not found", "That page does not exist or has moved.", "Go to the home page" | `404.php` | no |
+
+## Wording flags added with the remaining templates (Task 9)
+
+| Wording | Where | In a prototype |
+|---|---|---|
+| "Upcoming", "Past" (calendar block headings) | `templates/calendar.php` | yes (`calendar`) |
+| "No workshops are listed yet." (empty Upcoming block) | `templates/calendar.php` | yes (`calendar`) |
+| "Previous", "Next" (links to neighbouring posts) | `single.php` | yes (`category-buenos-aires`) |
+| "Post navigation" (nav label) | `single.php` | no |
+| "Search" (label of the search field and its button) | `searchform.php` | no |
+| "Page not found", "That page does not exist or has moved.", "Go to the home page", "See the calendar" (the 404 links home and to the calendar) | `404.php` | no |
+| "Newsletter sign-up is not set up yet. Choose a provider, then replace this shortcode." (shown only to people who can edit pages) | `inc/content.php` | no (the shape file leaves the sign-up unsourced) |
+| "Protected: " (title prefix of a locked page) | WordPress core, via `the_title` | no |

@@ -28,6 +28,10 @@ function cw_setup(): void {
 		)
 	);
 
+	// Tokens and content styles first so the editor canvas matches the front end; editor.css sets the canvas itself.
+	add_theme_support( 'editor-styles' );
+	add_editor_style( array( 'assets/css/tokens.css', 'assets/css/content.css', 'assets/css/editor.css' ) );
+
 	register_nav_menus(
 		array(
 			'primary' => __( 'Primary navigation', 'cinewright' ),

@@ -87,6 +87,8 @@ function cw_read_css( string $name ): string {
  *  - workshop: facts, placeholders, past label, workshop cards: workshop and calendar templates (the front page adds its own through cw_home_css())
  *  - video:    video facade: workshop template, or content that mentions a YouTube or Vimeo video
  *  - cards:    link cards, post cards, pagination, empty state: blog, archives, search
+ *  - post:     previous and next post links: single posts
+ *  - forms:    plugin forms, search form, password form, editor notice: search, and singular content with a form, a Forminator shortcode, a password form or the [newsletter] notice
  *
  * @return string[]
  */
@@ -96,6 +98,9 @@ function cw_css_for_request(): array {
 		$files[] = 'content';
 	} elseif ( is_home() || ( ! is_singular() && ( is_archive() || is_search() ) ) ) {
 		$files[] = 'cards';
+		if ( is_search() ) {
+			$files[] = 'forms';
+		}
 	} elseif ( is_singular() ) {
 		$files[] = 'content';
 		$post    = get_post();
@@ -107,6 +112,12 @@ function cw_css_for_request(): array {
 		}
 		if ( $post && ! post_password_required( $post ) && preg_match( '#video-facade|vimeo-facade|youtube\.com|youtu\.be|vimeo\.com#i', (string) $post->post_content ) ) {
 			$files[] = 'video';
+		}
+		if ( is_singular( 'post' ) ) {
+			$files[] = 'post';
+		}
+		if ( cw_request_has_form() ) {
+			$files[] = 'forms';
 		}
 	}
 	$files = apply_filters( 'cw_css_for_request', $files );
