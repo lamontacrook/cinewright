@@ -45,8 +45,18 @@ test.describe('queries', () => {
   test('upcoming: start-date order, undated last, past, date-expired and protected left out', async ({ request }) => {
     expect(await list(request, 'upcoming')).toEqual(['ws-early', 'ws-badend', 'ws-late', 'ws-undated']);
   });
-  test('past: status past and date-expired workshops', async ({ request }) => {
+  test('past: status past and date-expired workshops, never a protected one', async ({ request }) => {
     expect(await list(request, 'past')).toEqual(['ws-expired', 'ws-past']);
+  });
+  test('the list cache follows creates, meta changes, template changes and deletes', async ({ request }) => {
+    const r = await (await q(request, { cw_test_cache: '1' })).json();
+    expect(r.before).not.toContain('ws-cache-tmp');
+    expect(r.created).toContain('ws-cache-tmp');
+    expect(r.past_meta[0]).not.toContain('ws-cache-tmp');
+    expect(r.past_meta[1]).toContain('ws-cache-tmp');
+    expect(r.template_removed).not.toContain('ws-cache-tmp');
+    expect(r.deleted).not.toContain('ws-cache-tmp');
+    expect(await list(request, 'any')).not.toContain('ws-cache-tmp');
   });
   test('an unknown status gives an empty list', async ({ request }) => {
     expect(await list(request, 'archived')).toEqual([]);
@@ -145,6 +155,11 @@ test.describe('date ranges', () => {
     expect(await range(request, '2099-05-10,2099-05-17', 'j F Y')).toBe('[10–17 May 2099]');
     expect(await range(request, '2099-09-28,2099-10-05', 'j F Y')).toBe('[28 September – 5 October 2099]');
     expect(await range(request, '2098-12-28,2099-01-04', 'j F Y')).toBe('[28 December 2098 – 4 January 2099]');
+  });
+  test('formats with escaped text or weekday names print both ends in full', async ({ request }) => {
+    expect(await range(request, '2099-05-10,2099-05-17', 'j \\o\\f F Y')).toBe('[10 of May 2099 \u2013 17 of May 2099]');
+    expect(await range(request, '2099-05-10,2099-05-17', 'j \\d\\e F \\d\\e Y')).toBe('[10 de May de 2099 \u2013 17 de May de 2099]');
+    expect(await range(request, '2099-05-10,2099-05-17', 'l, F j, Y')).toBe('[Sunday, May 10, 2099 \u2013 Sunday, May 17, 2099]');
   });
   test('a numeric format prints no month once-only form', async ({ request }) => {
     expect(await range(request, '2099-05-10,2099-05-17', 'm/d/Y')).toBe('[05/10 – 05/17/2099]');

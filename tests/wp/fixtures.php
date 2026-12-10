@@ -386,3 +386,38 @@ add_action( 'template_redirect', function () {
 	get_footer();
 	exit;
 } );
+
+// A password-protected workshop whose status is past: must stay out of the past list.
+add_action( 'init', function () {
+	if ( get_page_by_path( 'ws-protected-past' ) ) {
+		return;
+	}
+	wp_insert_post( array(
+		'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'ws-protected-past',
+		'post_title' => 'Workshop protected past', 'post_password' => 'cw-test-password',
+		'meta_input' => array( '_wp_page_template' => 'templates/workshop.php', '_cw_status' => 'past', '_cw_start_date' => '2097-01-01', '_cw_place' => 'Test place Q' ),
+	) );
+}, 11 );
+
+// /?cw_test_cache=1 lists, creates a workshop page, lists again, changes it, lists again, deletes it.
+add_action( 'template_redirect', function () {
+	if ( ! is_front_page() || ! isset( $_GET['cw_test_cache'] ) ) {
+		return;
+	}
+	header( 'Content-Type: application/json' );
+	$slugs = function ( $status ) {
+		return array_map( function ( $p ) { return $p->post_name; }, cw_get_workshops( $status ) );
+	};
+	$out    = array( 'before' => $slugs( 'upcoming' ) );
+	$id     = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'ws-cache-tmp', 'post_title' => 'Cache tmp', 'meta_input' => array( '_wp_page_template' => 'templates/workshop.php', '_cw_start_date' => '2099-01-01' ) ) );
+	$out['created'] = $slugs( 'upcoming' );
+	update_post_meta( $id, '_cw_status', 'past' );
+	$out['past_meta'] = array( $slugs( 'upcoming' ), $slugs( 'past' ) );
+	update_post_meta( $id, '_cw_status', 'upcoming' );
+	update_post_meta( $id, '_wp_page_template', 'default' );
+	$out['template_removed'] = $slugs( 'upcoming' );
+	wp_delete_post( $id, true );
+	$out['deleted'] = $slugs( 'any' );
+	echo wp_json_encode( $out );
+	exit;
+} );

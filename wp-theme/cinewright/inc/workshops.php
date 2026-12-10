@@ -167,11 +167,9 @@ function cw_workshop_is_past( int $post_id ): bool {
 /**
  * The stored facts. Each value is a string, or null when empty. `status` is the derived
  * status (see cw_workshop_is_past()); `currency` falls back to USD only because it is a
- * unit, never a fact.
+ * unit, never a fact. Password-protected pages give no facts at all.
  *
  * @param int $post_id Page ID.
- * Password-protected pages give no facts at all.
- *
  * @return array<string,?string>
  */
 function cw_workshop_facts( int $post_id ): array {
@@ -205,6 +203,48 @@ function cw_workshop_facts( int $post_id ): array {
 }
 
 /**
+ * Per-request store for cw_get_workshops(). Read with a status; write with a status and a
+ * list; clear with cw_workshops_cache_reset().
+ *
+ * @param ?string       $status Cache key.
+ * @param ?WP_Post[]    $set    List to store.
+ * @return ?WP_Post[]
+ */
+function cw_workshops_cache( ?string $status = null, ?array $set = null ): ?array {
+	static $store = array();
+	if ( null === $status ) {
+		$store = array();
+		return null;
+	}
+	if ( null !== $set ) {
+		$store[ $status ] = $set;
+	}
+	return $store[ $status ] ?? null;
+}
+
+/**
+ * Clears the workshop list cache.
+ */
+function cw_workshops_cache_reset(): void {
+	cw_workshops_cache( null );
+}
+
+add_action( 'clean_post_cache', 'cw_workshops_cache_reset' );
+foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) as $cw_hook ) {
+	add_action(
+		$cw_hook,
+		static function ( $meta_id, $post_id, $meta_key ) {
+			if ( is_string( $meta_key ) && ( 0 === strpos( $meta_key, '_cw_' ) || '_wp_page_template' === $meta_key ) ) {
+				cw_workshops_cache_reset();
+			}
+		},
+		10,
+		3
+	);
+}
+unset( $cw_hook );
+
+/**
  * Workshop pages, ordered by start date with undated ones last. Password-protected pages
  * are left out. An unknown status gives an empty array. Cached per status for the request.
  *
@@ -212,12 +252,12 @@ function cw_workshop_facts( int $post_id ): array {
  * @return WP_Post[]
  */
 function cw_get_workshops( string $status = 'upcoming' ): array {
-	static $cache = array();
 	if ( ! in_array( $status, array( 'upcoming', 'past', 'any' ), true ) ) {
 		return array();
 	}
-	if ( isset( $cache[ $status ] ) ) {
-		return $cache[ $status ];
+	$cached = cw_workshops_cache( $status );
+	if ( null !== $cached ) {
+		return $cached;
 	}
 	$posts = get_posts(
 		array(
@@ -253,8 +293,9 @@ function cw_get_workshops( string $status = 'upcoming' ): array {
 			return array( $a[0], $a[1] ) <=> array( $b[0], $b[1] );
 		}
 	);
-	$cache[ $status ] = array_column( $rows, 2 );
-	return $cache[ $status ];
+	$result = array_column( $rows, 2 );
+	cw_workshops_cache( $status, $result );
+	return $result;
 }
 
 /**
@@ -331,7 +372,9 @@ function cw_format_date_range( ?string $start, ?string $end ): ?string {
 		return cw_format_date( $end, $full );
 	}
 	$dash = "\u{2013}";
-	if ( substr( $start, 0, 4 ) !== substr( $end, 0, 4 ) ) {
+	// Collapse a month or year only for formats made of plain day, month and year characters
+	// and separators. Escaped text, weekday names and other characters print in full.
+	if ( ! preg_match( '/^[djFMmnYy][djFMmnYy\s,.\/\-]*$/', $full ) || substr( $start, 0, 4 ) !== substr( $end, 0, 4 ) ) {
 		return cw_format_date( $start, $full ) . ' ' . $dash . ' ' . cw_format_date( $end, $full );
 	}
 	$no_year = cw_format_without( $full, 'Yyo' );
