@@ -63,8 +63,11 @@ test('palette checker self-test', () => {
   for (const css_ of ok) expect(checkCss(css_), css_).toHaveLength(0);
 });
 
-test('tokens.css and base.css contain no colour outside the palette', () => {
-  for (const f of ['tokens.css', 'base.css']) expect(checkCss(css(f)), f).toEqual([]);
+test('every stylesheet in assets/css contains no colour outside the palette', () => {
+  const files = fs.readdirSync(path.join(root, 'wp-theme/cinewright/assets/css')).filter((f) => f.endsWith('.css'));
+  // The shell files must be covered; later tasks add more.
+  for (const f of ['tokens.css', 'base.css', 'shell.css']) expect(files).toContain(f);
+  for (const f of files) expect(checkCss(css(f)), f).toEqual([]);
 });
 
 test('tokens.css defines every custom property in the prototype :root', () => {

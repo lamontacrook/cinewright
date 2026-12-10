@@ -1,0 +1,121 @@
+/* Shell: layout wrapper, buttons, header and menu, footer, call to action, page rhythm.
+   Ported from stardust/prototypes/index-cinematic.html. Mobile first; every query is width >= N. */
+
+.wrap { width: 100%; max-width: var(--max-width); margin-inline: auto; padding-inline: var(--spacing-md); }
+
+/* Buttons and text links. Hover keeps Safelight and adds a white ring (no new colour). */
+.btn,
+.cw-cta__primary,
+.post-password-form input[type="submit"] {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 12px 28px;
+  background: var(--components-button-primary-backgroundColor);
+  color: var(--components-button-primary-textColor);
+  border: 0; border-radius: var(--components-button-primary-rounded);
+  font-family: var(--heading-font-family); font-weight: 600; font-size: var(--body-sm);
+  letter-spacing: 0.4px; line-height: 1.2; text-decoration: none; cursor: pointer;
+  transition: box-shadow 220ms var(--ease-out-cubic);
+}
+.btn:hover, .btn:focus-visible,
+.cw-cta__primary:hover, .cw-cta__primary:focus-visible,
+.post-password-form input[type="submit"]:hover { box-shadow: var(--shadow-pill-glow), 0 0 0 2px var(--color-leader); }
+.btn--lg { padding: 16px 36px; font-size: var(--body); }
+.text-link,
+.cw-cta__secondary {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--color-leader); font-family: var(--heading-font-family); font-weight: 600; font-size: var(--body-sm);
+  text-decoration: underline; text-decoration-color: var(--color-safelight);
+  text-decoration-thickness: 2px; text-underline-offset: 5px;
+}
+.text-link:hover, .cw-cta__secondary:hover { text-decoration-thickness: 4px; }
+
+/* Call to action: phones lead with the text message; pointer devices lead with Contact. */
+.cw-cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-sm) var(--spacing-lg); }
+@media (hover: hover) and (pointer: fine) {
+  .cw-cta__secondary {
+    justify-content: center; padding: 12px 28px;
+    background: var(--components-button-primary-backgroundColor); color: var(--components-button-primary-textColor);
+    border-radius: var(--components-button-primary-rounded); letter-spacing: 0.4px; line-height: 1.2;
+    text-decoration: none; transition: box-shadow 220ms var(--ease-out-cubic);
+  }
+  .cw-cta__secondary:hover, .cw-cta__secondary:focus-visible { box-shadow: var(--shadow-pill-glow), 0 0 0 2px var(--color-leader); }
+  .cw-cta__primary, .cw-cta__primary:hover, .cw-cta__primary:focus-visible {
+    padding: 0; background: none; color: var(--color-leader); border-radius: 0; box-shadow: none;
+    text-decoration: underline; text-decoration-color: var(--color-safelight);
+    text-decoration-thickness: 2px; text-underline-offset: 5px;
+  }
+  .cw-cta__primary:hover { text-decoration-thickness: 4px; }
+}
+
+/* Header: a white band, because the logo needs a light ground. */
+.site-header { position: relative; z-index: 20; color-scheme: light; background: var(--color-leader); color: var(--color-script-bold); }
+.site-header :focus-visible { outline-color: var(--color-script-bold); }
+.site-header__in { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); padding-block: var(--spacing-sm); }
+.brand, .custom-logo-link {
+  display: inline-flex; align-items: center; min-height: 44px; min-width: 0;
+  color: var(--color-script-bold); text-decoration: none;
+}
+.brand { font-family: var(--heading-font-family); font-weight: 800; font-size: var(--heading-sm); letter-spacing: -0.5px; overflow-wrap: anywhere; }
+.custom-logo { height: 52px; width: auto; }
+
+/* Menu: a <details> panel, so it works without JavaScript. */
+.nav-menu__toggle {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--spacing-lg);
+  border: 2px solid currentColor; border-radius: var(--radius-button);
+  font-family: var(--heading-font-family); font-weight: 600; font-size: var(--body-sm); letter-spacing: 0.4px;
+  list-style: none; cursor: pointer;
+}
+.nav-menu__toggle::-webkit-details-marker { display: none; }
+.nav-menu nav {
+  position: absolute; inset-inline: 0; top: 100%;
+  padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
+  background: var(--color-leader); border-top: 1px solid rgba(51, 51, 51, 0.15); box-shadow: var(--shadow-lift);
+}
+.nav-list { display: grid; gap: 0; }
+.nav-list a {
+  display: flex; align-items: center; min-height: 44px;
+  font-family: var(--heading-font-family); font-weight: 600; font-size: var(--body-sm); letter-spacing: 0.4px;
+  color: var(--color-script-bold); text-decoration: none; border-bottom: 2px solid transparent;
+}
+.nav-list a:hover, .nav-list [aria-current] { border-bottom-color: var(--color-safelight); }
+
+/* Footer */
+.site-footer { background: var(--color-bg); border-top: 1px solid rgba(255, 255, 255, 0.14); padding-block: var(--spacing-xl); }
+.site-footer__cta { padding-bottom: var(--spacing-lg); }
+.site-footer__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-sm) var(--spacing-xl); font-size: var(--body-sm); }
+.site-footer__copy { min-width: 0; overflow-wrap: anywhere; }
+.site-footer__social, .site-footer .nav-list { display: flex; flex-wrap: wrap; gap: 0 var(--spacing-lg); }
+.site-footer .nav-list a { color: var(--color-leader); border-bottom: 0; }
+
+/* Page rhythm: 32px, 48px, 64px sections */
+.section { padding-block: var(--section-padding-mobile); }
+.section--raised { background: var(--color-slate-raised); }
+.page-header { padding-bottom: var(--spacing-lg); }
+.entry-content { max-width: var(--max-prose); min-width: 0; }
+.entry-content > * + * { margin-top: var(--spacing-md); }
+.entry-content a { color: var(--color-leader); text-decoration-color: var(--color-safelight); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.entry-title { font-size: var(--heading-sm); }
+.entry + .entry { margin-top: var(--spacing-xl); }
+.post-password-form label { display: block; }
+.post-password-form input[type="password"] {
+  display: block; width: 100%; max-width: 20em; min-height: 44px; margin: var(--spacing-sm) 0 var(--spacing-md); padding: 0 var(--spacing-md);
+  background: var(--color-slate-raised); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: var(--radius);
+}
+
+@media (width >= 640px) {
+  .wrap { padding-inline: var(--spacing-xl); }
+  .nav-menu nav { padding-inline: var(--spacing-xl); }
+  .section { padding-block: var(--section-padding-tablet); }
+  .custom-logo { height: 64px; }
+}
+
+@media (width >= 1024px) {
+  .section { padding-block: var(--section-padding); }
+  /* Show the menu inline where the browser can display a closed <details>; elsewhere the toggle stays. */
+  @supports selector(::details-content) {
+    .nav-menu > summary { display: none; }
+    .nav-menu::details-content { content-visibility: visible; display: contents; }
+    .nav-menu nav { position: static; padding: 0; background: none; border: 0; box-shadow: none; }
+    .nav-list { display: flex; gap: var(--spacing-lg); }
+  }
+}

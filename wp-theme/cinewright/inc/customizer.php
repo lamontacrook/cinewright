@@ -1,0 +1,149 @@
+<?php
+/**
+ * Customizer: call to action and organisation facts.
+ *
+ * @package cinewright
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * URL schemes allowed in call-to-action links.
+ *
+ * @return string[]
+ */
+function cw_cta_protocols(): array {
+	return array( 'sms', 'tel', 'mailto', 'http', 'https' );
+}
+
+/**
+ * Sanitize callback for call-to-action URLs.
+ *
+ * @param mixed $url Raw value.
+ */
+function cw_sanitize_cta_url( $url ): string {
+	return esc_url_raw( trim( (string) $url ), cw_cta_protocols() );
+}
+
+/**
+ * Sanitize callback for the sms number: digits and a leading plus only.
+ *
+ * @param mixed $value Raw value.
+ */
+function cw_sanitize_phone( $value ): string {
+	return preg_replace( '/(?!^\+)[^0-9]/', '', trim( (string) $value ) );
+}
+
+/**
+ * Reads a text theme mod, falling back to the default when it is empty.
+ *
+ * @param string $key     Theme mod name.
+ * @param string $default Default value.
+ */
+function cw_mod( string $key, string $default ): string {
+	$value = get_theme_mod( $key, $default );
+	return ( is_scalar( $value ) && '' !== trim( (string) $value ) ) ? (string) $value : $default;
+}
+
+/**
+ * Primary call to action. On 2026-12-10 the owner changed the live label to "Text Me".
+ *
+ * @return array{label: string, url: string}
+ */
+function cw_primary_cta(): array {
+	return array(
+		'label' => cw_mod( 'cw_cta_label', 'Text Me' ),
+		'url'   => cw_mod( 'cw_cta_url', 'sms:+12022463321' ),
+	);
+}
+
+/**
+ * Secondary call to action. Desktop browsers cannot open sms: links, so this one
+ * becomes the button on devices without touch.
+ *
+ * @return array{label: string, url: string}
+ */
+function cw_secondary_cta(): array {
+	return array(
+		'label' => cw_mod( 'cw_cta2_label', 'Contact' ),
+		'url'   => cw_mod( 'cw_cta2_url', home_url( '/contact/' ) ),
+	);
+}
+
+/**
+ * Organisation facts. Defaults are the values captured in stardust/current/pages/index.json
+ * ("since 2002" is from the stats heading). `sms` is the bare number, not a URI.
+ *
+ * @return array{name: string, founder: string, founder_url: string, founding_year: int, sms: string, instagram: string, facebook: string}
+ */
+function cw_org(): array {
+	return array(
+		'name'          => cw_mod( 'cw_org_name', 'Cinewright' ),
+		'founder'       => cw_mod( 'cw_org_founder', 'Tom Donohue' ),
+		'founder_url'   => cw_mod( 'cw_org_founder_url', 'https://www.mainemedia.edu/faculty/list/tom-donohue/' ),
+		'founding_year' => (int) cw_mod( 'cw_org_founding_year', '2002' ),
+		'sms'           => cw_mod( 'cw_org_sms', '+12022463321' ),
+		'instagram'     => cw_mod( 'cw_org_instagram', 'https://www.instagram.com/cinewright/' ),
+		'facebook'      => cw_mod( 'cw_org_facebook', 'https://www.facebook.com/cinewrightworkshops' ),
+	);
+}
+
+add_action( 'customize_register', 'cw_customize_register' );
+
+/**
+ * Registers the call-to-action and organisation sections.
+ *
+ * @param WP_Customize_Manager $wp_customize Customizer manager.
+ */
+function cw_customize_register( WP_Customize_Manager $wp_customize ): void {
+	$wp_customize->add_section(
+		'cw_cta',
+		array(
+			'title'       => __( 'Call to action', 'cinewright' ),
+			'description' => __( 'Phones show the first link as the button. Computers show the second link as the button, because text-message links do nothing there.', 'cinewright' ),
+			'priority'    => 30,
+		)
+	);
+	$wp_customize->add_section(
+		'cw_org',
+		array(
+			'title'    => __( 'Organisation', 'cinewright' ),
+			'priority' => 31,
+		)
+	);
+
+	// key => [ section, label, default, sanitize callback, control type ].
+	$settings = array(
+		'cw_cta_label'         => array( 'cw_cta', __( 'First label', 'cinewright' ), 'Text Me', 'sanitize_text_field', 'text' ),
+		'cw_cta_url'           => array( 'cw_cta', __( 'First link', 'cinewright' ), 'sms:+12022463321', 'cw_sanitize_cta_url', 'text' ),
+		'cw_cta2_label'        => array( 'cw_cta', __( 'Second label', 'cinewright' ), 'Contact', 'sanitize_text_field', 'text' ),
+		'cw_cta2_url'          => array( 'cw_cta', __( 'Second link', 'cinewright' ), home_url( '/contact/' ), 'cw_sanitize_cta_url', 'text' ),
+		'cw_org_name'          => array( 'cw_org', __( 'Name', 'cinewright' ), 'Cinewright', 'sanitize_text_field', 'text' ),
+		'cw_org_founder'       => array( 'cw_org', __( 'Founder', 'cinewright' ), 'Tom Donohue', 'sanitize_text_field', 'text' ),
+		'cw_org_founder_url'   => array( 'cw_org', __( 'Founder page', 'cinewright' ), 'https://www.mainemedia.edu/faculty/list/tom-donohue/', 'esc_url_raw', 'url' ),
+		'cw_org_founding_year' => array( 'cw_org', __( 'Founding year', 'cinewright' ), '2002', 'absint', 'number' ),
+		'cw_org_sms'           => array( 'cw_org', __( 'Text message number', 'cinewright' ), '+12022463321', 'cw_sanitize_phone', 'text' ),
+		'cw_org_instagram'     => array( 'cw_org', __( 'Instagram', 'cinewright' ), 'https://www.instagram.com/cinewright/', 'esc_url_raw', 'url' ),
+		'cw_org_facebook'      => array( 'cw_org', __( 'Facebook', 'cinewright' ), 'https://www.facebook.com/cinewrightworkshops', 'esc_url_raw', 'url' ),
+	);
+	foreach ( $settings as $key => $def ) {
+		$wp_customize->add_setting(
+			$key,
+			array(
+				'default'           => $def[2],
+				'sanitize_callback' => $def[3],
+				'transport'         => 'refresh',
+			)
+		);
+		$wp_customize->add_control(
+			$key,
+			array(
+				'section' => $def[0],
+				'label'   => $def[1],
+				'type'    => $def[4],
+			)
+		);
+	}
+}
