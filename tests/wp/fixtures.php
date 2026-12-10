@@ -21,6 +21,13 @@ add_action( 'init', function () {
 		'long-unbroken'   => array( str_repeat( 'Cinewright', 12 ), array() ),
 		'private-videos'  => array( 'Videos', array( 'post_password' => 'cw-test-password' ) ),
 		'block-page'      => array( 'Block page', array( 'post_content' => "<!-- wp:paragraph -->\n<p>Block content.</p>\n<!-- /wp:paragraph -->" ) ),
+		// Workshops. Fake values, far-future dates so they never expire (ws-expired is past on purpose).
+		'ws-late'         => array( 'Workshop late', cw_test_workshop( array( '_cw_start_date' => '2099-09-28', '_cw_end_date' => '2099-10-05', '_cw_place' => 'Test place B', '_cw_price' => '6280', '_cw_currency' => 'USD', '_cw_capacity' => '8', '_cw_summary' => 'Late summary.' ) ) ),
+		'ws-early'        => array( 'Workshop early', cw_test_workshop( array( '_cw_start_date' => '2099-05-10', '_cw_end_date' => '2099-05-17', '_cw_place' => 'Test place A', '_cw_price' => '4200', '_cw_currency' => 'EUR', '_cw_capacity' => '6', '_cw_summary' => 'Early summary.' ) ) ),
+		'ws-undated'      => array( 'Workshop undated', cw_test_workshop( array() ) ),
+		'ws-past'         => array( 'Workshop past', cw_test_workshop( array( '_cw_status' => 'past', '_cw_start_date' => '2098-01-05', '_cw_end_date' => '2098-01-12', '_cw_place' => 'Test place C', '_cw_price' => '3000', '_cw_capacity' => '4' ) ) ),
+		// Status says upcoming, but the end date was long ago: past by derivation.
+		'ws-expired'      => array( 'Workshop expired', cw_test_workshop( array( '_cw_status' => 'upcoming', '_cw_start_date' => '2020-01-03', '_cw_end_date' => '2020-01-10', '_cw_place' => 'Test place D' ) ) ),
 	);
 	foreach ( $extra as $slug => $def ) {
 		$slugs[ $slug ] = $def;
@@ -91,4 +98,56 @@ add_action( 'init', function () {
 	header( 'Content-Type: text/plain' );
 	echo 'phone' === $_GET['cw_test_sanitize'] ? cw_sanitize_phone( $v ) : cw_sanitize_cta_url( $v ); // phpcs:ignore
 	exit;
+} );
+
+/**
+ * Builds wp_insert_post args for a workshop fixture: the template plus meta.
+ */
+function cw_test_workshop( array $meta ): array {
+	return array( 'meta_input' => array_merge( array( '_wp_page_template' => 'templates/workshop.php' ), $meta ) );
+}
+
+// Test endpoints, on the front page: render, query and write through the theme's workshop helpers.
+add_action( 'template_redirect', function () {
+	if ( ! is_front_page() ) {
+		return;
+	}
+	$page = function ( $slug ) {
+		$p = isset( $_GET['slug'] ) ? get_page_by_path( sanitize_key( wp_unslash( $_GET['slug'] ) ) ) : null;
+		return $p ? $p->ID : 0;
+	};
+	// /?cw_test_workshops=upcoming|past|any prints a JSON list of slugs.
+	if ( isset( $_GET['cw_test_workshops'] ) ) {
+		header( 'Content-Type: application/json' );
+		echo wp_json_encode( array_map( function ( $p ) { return $p->post_name; }, cw_get_workshops( sanitize_key( wp_unslash( $_GET['cw_test_workshops'] ) ) ) ) );
+		exit;
+	}
+	// /?cw_test_past=1&slug=x prints 1 or 0.
+	if ( isset( $_GET['cw_test_past'] ) ) {
+		header( 'Content-Type: text/plain' );
+		echo cw_workshop_is_past( $page( 0 ) ) ? '1' : '0';
+		exit;
+	}
+	// /?cw_test_part=facts|card|facts-compact&slug=x renders a template part inside the theme shell.
+	if ( isset( $_GET['cw_test_part'] ) ) {
+		$part = sanitize_key( wp_unslash( $_GET['cw_test_part'] ) );
+		get_header();
+		echo '<main id="main"><div class="wrap">';
+		if ( 'card' === $part ) {
+			get_template_part( 'template-parts/workshop-card', null, array( 'post_id' => $page( 0 ) ) );
+		} else {
+			get_template_part( 'template-parts/facts', null, array( 'post_id' => $page( 0 ), 'compact' => 'facts-compact' === $part ) );
+		}
+		echo '</div></main>';
+		get_footer();
+		exit;
+	}
+	// /?cw_test_meta=_cw_price&slug=x&v=... saves through update_post_meta and prints the stored value.
+	if ( isset( $_GET['cw_test_meta'], $_GET['v'] ) ) {
+		header( 'Content-Type: text/plain' );
+		$key = sanitize_text_field( wp_unslash( $_GET['cw_test_meta'] ) );
+		update_post_meta( $page( 0 ), $key, wp_unslash( $_GET['v'] ) );
+		echo '[' . get_post_meta( $page( 0 ), $key, true ) . ']'; // phpcs:ignore
+		exit;
+	}
 } );

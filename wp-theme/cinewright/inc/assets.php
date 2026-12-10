@@ -45,7 +45,7 @@ function cw_read_css( string $name ): string {
 }
 
 /**
- * Prints one <style id="cw-css"> with tokens, base and shell CSS plus the given files.
+ * Prints one <style id="cw-css"> with tokens, base, shell and components CSS plus the given files.
  * Font URLs are rewritten from ../fonts/ to absolute theme URLs. The result is built
  * once per set of files per request.
  *
@@ -53,7 +53,7 @@ function cw_read_css( string $name ): string {
  */
 function cw_inline_css( array $files = array() ): void {
 	static $cache = array();
-	$names = array_values( array_unique( array_merge( array( 'tokens', 'base', 'shell' ), $files ) ) );
+	$names = array_values( array_unique( array_merge( array( 'tokens', 'base', 'shell', 'components' ), $files ) ) );
 	$key   = implode( ',', $names );
 	if ( ! isset( $cache[ $key ] ) ) {
 		$css = '';
