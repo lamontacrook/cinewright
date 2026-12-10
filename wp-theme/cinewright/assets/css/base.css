@@ -19,9 +19,6 @@ a { color: inherit; }
 h1, h2, h3, h4, h5, h6, p, figure, blockquote { margin: 0; padding: 0; }
 nav ul, nav ol, .list-plain { margin: 0; padding: 0; }
 nav ul, nav ol, .list-plain { list-style: none; }
-.entry-content ul, .entry-content ol { padding-inline-start: 1.5em; }
-.entry-content ul { list-style: disc; }
-.entry-content ol { list-style: decimal; }
 .surface-dark { color-scheme: dark; }
 button, input, textarea, select { font: inherit; color: inherit; }
 
@@ -37,7 +34,6 @@ h2 { font-size: var(--heading-md); font-weight: 800; letter-spacing: -0.5px; }
 h3 { font-size: var(--heading-sm); font-weight: 600; }
 h4 { font-size: var(--body); font-weight: 600; }
 h5, h6 { font-size: var(--body-sm); font-weight: 600; }
-.t-display { font-size: var(--heading-display-fluid); font-weight: 800; letter-spacing: -1px; }
 @media (min-width: 640px) {
   h1 { font-size: var(--heading-xl); }
   h2 { font-size: var(--heading-lg); }
@@ -48,13 +44,6 @@ h5, h6 { font-size: var(--body-sm); font-weight: 600; }
   h1 { font-size: var(--heading-xxl); }
   h2 { font-size: var(--heading-xl); }
 }
-.t-xxl { font-size: var(--heading-xxl); }
-.t-xl { font-size: var(--heading-xl); }
-.t-lg { font-size: var(--heading-lg); }
-.t-md { font-size: var(--heading-md); }
-.t-sm { font-size: var(--heading-sm); }
-.t-body { font-size: var(--body); }
-.t-body-sm { font-size: var(--body-sm); }
 
 :focus-visible { outline: 3px solid var(--color-safelight); outline-offset: 3px; }
 

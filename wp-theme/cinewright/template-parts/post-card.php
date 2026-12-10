@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 $cw_thumb = has_post_thumbnail() && ! post_password_required() ? cw_img( (int) get_post_thumbnail_id(), 'cw-card', array( 'alt' => '', 'sizes' => '(min-width: 1024px) 480px, 100vw' ) ) : '';
+cw_require_css( 'cards', 'template-parts/post-card' );
 ?>
 <article <?php post_class( 'post-card' . ( '' === $cw_thumb ? ' post-card--no-thumb' : '' ) ); ?>>
 	<?php if ( '' !== $cw_thumb ) : ?>

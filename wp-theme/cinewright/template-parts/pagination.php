@@ -29,6 +29,7 @@ $cw_links = paginate_links(
 if ( empty( $cw_links ) ) {
 	return;
 }
+cw_require_css( 'cards', 'template-parts/pagination' );
 ?>
 <nav data-section="pagination" class="pagination" aria-label="<?php esc_attr_e( 'Pagination', 'cinewright' ); ?>">
 	<div class="wrap">

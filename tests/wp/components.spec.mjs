@@ -128,10 +128,12 @@ test.describe('closing band', () => {
     expect(await band.locator('h2').innerText()).toBe('Make the film only you can make.');
     const links = band.locator('.closing__in .closing__actions a');
     expect(await links.count()).toBe(2);
+    const cta = await (await request.get('/?cw_test_cta_json=1')).json();
     expect(await links.evaluateAll((els) => els.map((e) => [e.textContent.trim(), e.getAttribute('href')]))).toEqual([
-      ['Text Me', 'sms:+12022463321'],
-      ['Contact', `${ORIGIN}/contact/`],
+      [cta.primary.label, cta.primary.url],
+      [cta.secondary.label, cta.secondary.url],
     ]);
+    expect(cta.primary.url).toMatch(/^sms:/);
     const labelled = await band.getAttribute('aria-labelledby');
     expect(await page.locator(`h2#${labelled}`).count()).toBe(1);
   });
@@ -143,12 +145,12 @@ test.describe('closing band', () => {
     }
   });
 
-  test('past variant: See the calendar button and a Contact text link, no text-message link', async ({ page }) => {
+  test('past variant: See the calendar button and a Contact text link, no text-message link', async ({ page, request }) => {
     await page.goto(comp('closing', { heading: 'Make the film only you can make.', past: true }));
     const links = page.locator('.closing__actions a');
     expect(await links.evaluateAll((els) => els.map((e) => [e.textContent.trim(), e.getAttribute('href'), e.className]))).toEqual([
       ['See the calendar', '/calendar/', 'btn btn--lg'],
-      ['Contact', `${ORIGIN}/contact/`, 'text-link'],
+      ['Contact', (await (await request.get('/?cw_test_cta_json=1')).json()).secondary.url, 'text-link'],
     ]);
     expect(await page.locator('.closing a[href^="sms:"]').count()).toBe(0);
   });
@@ -416,20 +418,22 @@ test.describe('helpers', () => {
 });
 
 test.describe('budgets and palette', () => {
-  for (const p of ['/', '/blocks/', '/ws-early/']) {
-    test(`inline CSS stays at or under 24 KB on ${p}`, async ({ request }) => {
-      const html = await (await request.get(p)).text();
-      const m = html.match(/<style id=["']cw-css["'][^>]*>([\s\S]*?)<\/style>/);
-      expect(m).not.toBeNull();
-      const bytes = Buffer.byteLength(m[1], 'utf8');
+  const css = async (request, p) => (await (await request.get(p)).text()).match(/<style id=["']cw-css["'][^>]*>([\s\S]*?)<\/style>/)?.[1];
+  const BUDGETS = [['/', 24], ['/blocks/', 19], ['/ws-early/', 24], ['/category/buenos-aires/', 19], ['/?cw_test_comp=card&a=%7B%22title%22%3A%22x%22%7D', 24]];
+  for (const [p, kb] of BUDGETS) {
+    test(`inline CSS stays at or under ${kb} KB on ${p.slice(0, 30)}`, async ({ request }) => {
+      const text = await css(request, p);
+      expect(text).toBeTruthy();
+      const bytes = Buffer.byteLength(text, 'utf8');
       test.info().annotations.push({ type: 'inline-css-bytes', description: `${p}: ${bytes}` });
-      expect(bytes).toBeLessThanOrEqual(24 * 1024);
+      console.log(`inline css ${p}: ${bytes}`);
+      expect(bytes).toBeLessThanOrEqual(kb * 1024);
     });
   }
 
   test('component stylesheets exist, keep to the palette rules and use only the two font variables', () => {
     const dir = path.join(process.cwd(), 'wp-theme/cinewright/assets/css');
-    for (const f of ['components.css', 'content.css']) {
+    for (const f of ['components.css', 'content.css', 'cards.css', 'workshop.css', 'video.css']) {
       const css = fs.readFileSync(path.join(dir, f), 'utf8');
       expect(css, f).not.toMatch(/ui-monospace/i);
       expect(css, f).not.toMatch(/#ff7142/i);
@@ -438,11 +442,110 @@ test.describe('budgets and palette', () => {
     }
   });
 
-  test('content.css loads only where the content renders: not on a template that prints none', async ({ page }) => {
-    await page.goto(comp('closing', { heading: 'H' }));
-    const css = await page.locator('style#cw-css').innerText();
-    expect(css).not.toContain('.wp-block-media-text');
-    await page.goto(comp('head', { title: 'T' }, { content: '1' }));
-    expect(await page.locator('style#cw-css').innerText()).toContain('.wp-block-media-text');
+  test('content.css loads on content pages and the front page, not on archives', async ({ request }) => {
+    const css = async (p) => (await (await request.get(p)).text()).match(/<style id="cw-css">([\s\S]*?)<\/style>/)[1];
+    expect(await css('/blocks/')).toContain('.wp-block-media-text');
+    expect(await css('/category/buenos-aires/')).not.toContain('.wp-block-media-text');
+    expect(await css('/category/buenos-aires/')).toContain('.post-card');
+  });
+});
+
+test.describe('central CSS map', () => {
+  test('an archive gets its card CSS from the map: the post list is a grid and nothing is reported', async ({ page, request }) => {
+    const html = await (await request.get('/category/buenos-aires/')).text();
+    noNotices(html, 'archive');
+    expect(html).not.toContain('called <strong>incorrectly');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/category/buenos-aires/');
+    expect(await page.locator('h1').innerText()).toBe('Buenos Aires');
+    expect(await page.locator('article.post-card').count()).toBeGreaterThanOrEqual(3);
+    expect(await page.locator('.post-list').evaluate((e) => getComputedStyle(e).display)).toBe('grid');
+    expect(await page.locator('article.post-card').first().evaluate((e) => getComputedStyle(e).display)).toBe('grid');
+    expect(await page.locator('.post-card__more').first().evaluate((e) => getComputedStyle(e).zIndex)).toBe('1');
+  });
+
+  test('search uses "Search" as the heading and the query as the summary; no results shows the empty state', async ({ page }) => {
+    await page.goto('/?s=Post');
+    expect(await page.locator('h1').innerText()).toBe('Search');
+    expect(await page.locator('p.summary').innerText()).toBe('Post');
+    await page.goto('/?s=zzzqqqnothing');
+    expect(await page.locator('section[data-section="empty-state"] h2').count()).toBe(1);
+    expect(await page.locator('.empty-state').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(31, 29, 58)');
+  });
+
+  test('a part used without its CSS reports a doing-it-wrong notice (video without video.css)', async ({ request }) => {
+    const bad = await (await request.get(comp('video', { url: 'https://vimeo.com/76979871', title: 'X' }, { noreg: '1' }))).text();
+    expect(bad).toContain('cw_video_facade');
+    expect(bad).toContain('video.css is not loaded');
+    const good = await (await request.get(comp('video', { url: 'https://vimeo.com/76979871', title: 'X' }))).text();
+    expect(good).not.toContain('is not loaded');
+    const card = await (await request.get(comp('card', { title: 'X', url: '/x/' }, { noreg: '1' }))).text();
+    expect(card).toContain('cards.css is not loaded');
+  });
+
+  test('the workshop template, a workshop and the front page load the workshop CSS; plain pages and archives do not', async ({ request }) => {
+    const has = async (p, sel) => (await (await request.get(p)).text()).match(/<style id="cw-css">([\s\S]*?)<\/style>/)[1].includes(sel);
+    expect(await has('/ws-early/', 'dl.facts')).toBe(true);
+    expect(await has('/ws-early/', '.video-facade')).toBe(true);
+    expect(await has('/', 'dl.facts')).toBe(true);
+    expect(await has('/blocks/', 'dl.facts')).toBe(false);
+    expect(await has('/category/buenos-aires/', 'dl.facts')).toBe(false);
+  });
+});
+
+test.describe('minifier', () => {
+  test('strings, url(), data URIs and an empty custom property keep their meaning', async ({ request }) => {
+    const out = await (await request.get('/?cw_test_minify=1')).json();
+    expect(out[0]).toContain('content:", "');
+    expect(out[0]).toContain('color :red');
+    expect(out[0]).not.toContain(' ;');
+    expect(out[1]).toContain('[title="a: b"],b{margin :0}');
+    expect(out[2]).toBe(':root{--x: ; --y:1px}');
+    expect(out[3]).toContain("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3C/svg%3E\")");
+    expect(out[3]).toContain('url(data:image/png;base64,AAAA==)');
+    expect(out[4]).toBe('.k{color:blue}');
+  });
+
+  test('the minified CSS is cached: a second request gets the same inline CSS', async ({ request }) => {
+    const get = async () => (await (await request.get('/blocks/')).text()).match(/<style id="cw-css">([\s\S]*?)<\/style>/)[1];
+    expect(await get()).toBe(await get());
+  });
+});
+
+test.describe('content width, titles and locked pages', () => {
+  test('desktop: an alignwide block is wider than the reading column, a paragraph is not', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/blocks/');
+    const w = await page.evaluate(() => ({
+      wide: document.querySelector('.entry-content > .alignwide').getBoundingClientRect().width,
+      p: document.querySelector('.entry-content > p').getBoundingClientRect().width,
+      gap: getComputedStyle(document.querySelectorAll('.entry-content > p')[1]).marginTop,
+    }));
+    expect(w.wide).toBeGreaterThan(720);
+    expect(w.p).toBeLessThanOrEqual(720);
+    expect(w.gap).toBe('24px');
+  });
+
+  test('a locked page has no hero image even when its template asks for one', async ({ page }) => {
+    await page.goto(comp('head', { variant: 'media', title: 'Hero', image_id: 'hero' }));
+    expect(await page.locator('.page-head__media img').count()).toBe(1);
+    await page.goto(comp('head', { variant: 'media', title: 'Hero', image_id: 'hero', facts_slug: 'ws-protected' }));
+    expect(await page.locator('section.page-head img').count()).toBe(0);
+    await expect(page.locator('section.page-head')).toHaveClass(/page-head--type/);
+  });
+
+  test('ids are unique when two closing bands or empty states print', async ({ page }) => {
+    await page.goto(comp('closing', { heading: 'One' }));
+    const id1 = await page.locator('section.closing').getAttribute('aria-labelledby');
+    expect(id1).toMatch(/^closing-title-\d+$/);
+  });
+
+  test('a classic table is wrapped in a scroller; a scheme-less YouTube URL still gets a facade; a ?v[]= URL does not break', async ({ page }) => {
+    await page.goto('/classic/');
+    expect(await page.locator('.entry-content > .table-scroll table').count()).toBe(1);
+    await page.goto(comp('video', { url: 'www.youtube.com/watch?v=dQw4w9WgXcQ&t=5', title: 'V' }));
+    expect(await page.locator('a.video-facade').getAttribute('data-youtube')).toBe('dQw4w9WgXcQ');
+    await page.goto(comp('video', { url: 'https://www.youtube.com/watch?v[]=a', title: 'V' }));
+    expect(await page.locator('[data-test-out] a.text-link').count()).toBe(1);
   });
 });

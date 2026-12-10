@@ -9,7 +9,6 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-cw_page_css( 'content' );
 get_header();
 
 while ( have_posts() ) :

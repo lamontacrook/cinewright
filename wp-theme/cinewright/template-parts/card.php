@@ -15,6 +15,7 @@ $cw_title = isset( $cw_args['title'] ) ? trim( (string) $cw_args['title'] ) : ''
 if ( '' === $cw_title ) {
 	return;
 }
+cw_require_css( 'cards', 'template-parts/card' );
 $cw_image = cw_img( (int) ( $cw_args['image_id'] ?? 0 ), 'cw-card', array( 'alt' => '', 'sizes' => '(min-width: 1024px) 380px, (min-width: 640px) 45vw, 100vw' ) );
 $cw_url   = isset( $cw_args['url'] ) ? (string) $cw_args['url'] : '';
 $cw_text  = isset( $cw_args['text'] ) ? trim( (string) $cw_args['text'] ) : '';

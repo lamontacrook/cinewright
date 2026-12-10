@@ -1,6 +1,6 @@
 <?php
 /**
- * One workshop as a card. The caller wraps it in `li` inside `ul.workshop-list`.
+ * One workshop as a list item: `li.workshop-card`. The caller supplies only the `ul.workshop-list`.
  * Args: post_id (int, default current post).
  *
  * @package cinewright
@@ -12,8 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 $cw_args    = isset( $args ) && is_array( $args ) ? $args : array();
 $cw_post_id = isset( $cw_args['post_id'] ) ? (int) $cw_args['post_id'] : (int) get_the_ID();
 $cw_facts   = cw_workshop_facts( $cw_post_id );
+cw_require_css( 'workshop', 'template-parts/workshop-card' );
 ?>
-<article class="workshop-card" data-section="workshop-card">
+<li class="workshop-card" data-section="workshop-card"<?php echo null !== $cw_facts['status'] ? ' data-status="' . esc_attr( $cw_facts['status'] ) . '"' : ''; ?>>
 	<div class="workshop-card__when">
 		<?php if ( 'past' === $cw_facts['status'] ) : ?>
 			<p class="label-past" data-section="past-label"><?php esc_html_e( 'Past workshop', 'cinewright' ); ?></p>
@@ -35,4 +36,4 @@ $cw_facts   = cw_workshop_facts( $cw_post_id );
 			<p class="summary"><?php echo esc_html( $cw_facts['summary'] ); ?></p>
 		<?php endif; ?>
 	</div>
-</article>
+</li>

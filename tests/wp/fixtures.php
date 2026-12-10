@@ -140,7 +140,9 @@ add_action( 'template_redirect', function () {
 		get_header();
 		echo '<div class="cw-test-part"><div class="wrap">';
 		if ( 'card' === $part ) {
+			echo '<ul class="workshop-list">';
 			get_template_part( 'template-parts/workshop-card', null, array( 'post_id' => $page( 0 ) ) );
+			echo '</ul>';
 		} else {
 			get_template_part( 'template-parts/facts', null, array( 'post_id' => $page( 0 ), 'compact' => 'facts-compact' === $part ) );
 		}
@@ -293,6 +295,7 @@ function cw_test_blocks_content( int $img_id ): string {
 		. "<!-- wp:buttons -->\n<div class=\"wp-block-buttons\"><!-- wp:button -->\n<div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/contact/\">Button</a></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n\n"
 		. "<!-- wp:separator -->\n<hr class=\"wp-block-separator has-alpha-channel-opacity\"/>\n<!-- /wp:separator -->\n\n"
 		. "<!-- wp:media-text {\"mediaId\":{$img_id},\"mediaType\":\"image\"} -->\n<div class=\"wp-block-media-text is-stacked-on-mobile\"><figure class=\"wp-block-media-text__media\"><img src=\"{$src}\" alt=\"\" class=\"wp-image-{$img_id} size-full\"/></figure><div class=\"wp-block-media-text__content\"><!-- wp:paragraph -->\n<p>Media and text.</p>\n<!-- /wp:paragraph --></div></div>\n<!-- /wp:media-text -->\n\n"
+		. "<!-- wp:group {\"align\":\"wide\"} -->\n<div class=\"wp-block-group alignwide\"><!-- wp:paragraph -->\n<p>A wide group.</p>\n<!-- /wp:paragraph --></div>\n<!-- /wp:group -->\n\n"
 		. "<!-- wp:paragraph -->\n<p>" . str_repeat( 'W', 60 ) . "</p>\n<!-- /wp:paragraph -->";
 }
 
@@ -335,11 +338,14 @@ add_action( 'template_redirect', function () {
 		$a['facts_post_id'] = $p ? $p->ID : 0;
 		unset( $a['facts_slug'] );
 	}
-	if ( ! empty( $_GET['content'] ) || 'blocks' === $comp ) {
-		cw_page_css( 'content' );
-	}
-	if ( in_array( $comp, array( 'card', 'postcard', 'pagination', 'empty' ), true ) ) {
-		cw_page_css( 'cards' );
+	// The front page's map does not load these; register them here unless the test asks for none (guard test).
+	if ( empty( $_GET['noreg'] ) ) {
+		if ( in_array( $comp, array( 'card', 'postcard', 'pagination', 'empty' ), true ) ) {
+			cw_page_css( 'cards' );
+		}
+		if ( 'video' === $comp ) {
+			cw_page_css( 'video' );
+		}
 	}
 	get_header();
 	echo '<div class="cw-test-part">';
@@ -420,4 +426,41 @@ add_action( 'template_redirect', function () {
 	$out['deleted'] = $slugs( 'any' );
 	echo wp_json_encode( $out );
 	exit;
+} );
+
+// Archive fixtures: three posts in one category, so the blog archive and a paged archive render.
+add_action( 'init', function () {
+	if ( get_page_by_path( 'cw-post-one', OBJECT, 'post' ) ) {
+		return;
+	}
+	$cat = wp_insert_term( 'Buenos Aires', 'category', array( 'slug' => 'buenos-aires' ) );
+	$cat = is_wp_error( $cat ) ? (int) get_term_by( 'slug', 'buenos-aires', 'category' )->term_id : (int) $cat['term_id'];
+	foreach ( array( 'one', 'two', 'three' ) as $n ) {
+		wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_name' => 'cw-post-' . $n, 'post_title' => 'Post ' . $n, 'post_content' => 'Body of post ' . $n . '.', 'post_category' => array( $cat ) ) );
+	}
+	flush_rewrite_rules( false );
+}, 30 );
+
+// /?cw_test_cta_json=1 prints the call-to-action helpers' output; /?cw_test_minify=<n> prints cw_minify_css() of a fixed input.
+add_action( 'template_redirect', function () {
+	if ( ! is_front_page() ) {
+		return;
+	}
+	if ( isset( $_GET['cw_test_cta_json'] ) ) {
+		header( 'Content-Type: application/json' );
+		echo wp_json_encode( array( 'primary' => cw_primary_cta(), 'secondary' => cw_secondary_cta() ) );
+		exit;
+	}
+	if ( isset( $_GET['cw_test_minify'] ) ) {
+		$inputs = array(
+			"a::before { content: \", \" ; color : red }",
+			"a[title=\"a: b\"] , b { margin : 0 }",
+			":root { --x: ; --y: 1px; }",
+			".i { background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3C/svg%3E\"); }\n.j { background: url(data:image/png;base64,AAAA==) }",
+			"/* a { color: red } */\n.k {\n  color: blue;\n}\n",
+		);
+		header( 'Content-Type: application/json' );
+		echo wp_json_encode( array_map( 'cw_minify_css', $inputs ) );
+		exit;
+	}
 } );

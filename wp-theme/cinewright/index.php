@@ -1,6 +1,7 @@
 <?php
 /**
- * Fallback template: single posts, archives and the blog index.
+ * Fallback template: single posts (as a page), the blog, archives and search.
+ * The CSS each one needs comes from cw_css_for_request().
  *
  * @package cinewright
  */
@@ -8,39 +9,33 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-cw_page_css( 'content' );
+if ( is_singular() ) {
+	require __DIR__ . '/page.php';
+	return;
+}
 get_header();
-?>
-<section class="section">
-	<div class="wrap">
-		<?php if ( ! is_singular() ) : ?>
-			<div class="page-header">
-				<h1 class="page-title">
-					<?php
-					if ( is_home() || is_front_page() ) {
-						bloginfo( 'name' );
-					} else {
-						echo wp_kses_post( get_the_archive_title() );
-					}
-					?>
-				</h1>
+cw_page_head(
+	array(
+		'summary' => is_search() ? get_search_query( false ) : '',
+	)
+);
+if ( have_posts() ) :
+	?>
+	<section data-section="post-list" class="body" aria-label="<?php esc_attr_e( 'Posts', 'cinewright' ); ?>">
+		<div class="wrap">
+			<div class="post-list">
+				<?php
+				while ( have_posts() ) {
+					the_post();
+					get_template_part( 'template-parts/post-card' );
+				}
+				?>
 			</div>
-		<?php endif; ?>
-		<?php
-		while ( have_posts() ) :
-			the_post();
-			?>
-			<article <?php post_class( 'entry' ); ?>>
-				<?php if ( is_singular() ) : ?>
-					<div class="page-header"><?php the_title( '<h1 class="page-title">', '</h1>' ); ?></div>
-					<div class="entry-content"><?php the_content(); ?></div>
-				<?php else : ?>
-					<h2 class="entry-title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
-					<div class="entry-content"><?php the_excerpt(); ?></div>
-				<?php endif; ?>
-			</article>
-		<?php endwhile; ?>
-	</div>
-</section>
-<?php
+		</div>
+	</section>
+	<?php
+	get_template_part( 'template-parts/pagination' );
+else :
+	get_template_part( 'template-parts/empty-state' );
+endif;
 get_footer();

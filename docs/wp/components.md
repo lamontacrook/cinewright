@@ -95,3 +95,20 @@ For these the shape file is the source. Render them as ordinary block content in
 - Template wording: "Text me with a question about the workshops.", "Back to Buenos Aires Archives", "See the calendar", "Watch the video", "Nothing posted here yet.", "No workshops are listed yet.", form error and "Message sent." copy.
 - Captured typos kept verbatim: "Beginer", "curriculmn", "costal", "our the children".
 - spain hero image dimensions (1920x1080) are assumed.
+
+## Wording flags added with the shared components (Task 6b)
+
+Template wording not in the capture. "In a prototype" means the string appears in `stardust/prototypes/`.
+
+| Wording | Where | In a prototype |
+|---|---|---|
+| "Continue reading" (post card link) | `template-parts/post-card.php` | yes (`category-buenos-aires`) |
+| "Previous", "Next" (pagination) | `template-parts/pagination.php` | yes (`category-buenos-aires`) |
+| "Pagination" (nav label) | `template-parts/pagination.php` | no (the prototype says "Posts pages") |
+| "Page " (screen-reader prefix on page numbers) | `template-parts/pagination.php` | yes (`category-buenos-aires`) |
+| "Search" (search page heading; the query is the summary) | `cw_current_title()` | no |
+| "Posts" (aria-label of the post list) | `index.php` | yes (`category-buenos-aires`) |
+| "Watch the video" (video link without a title) | `cw_video_facade()` | yes (`backwindow`) |
+| "Past workshop" (head and card label) | `cw_page_head()`, workshop card | yes (all) |
+| "Nothing posted here yet." (empty state default) | `template-parts/empty-state.php` | yes (`category-buenos-aires`) |
+| "Page not found", "That page does not exist or has moved.", "Go to the home page" | `404.php` | no |

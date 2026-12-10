@@ -83,20 +83,22 @@ test.describe('past is derived', () => {
 test.describe('card', () => {
   test('a past workshop card has the past label, compact facts and a link', async ({ page }) => {
     await page.goto('/?cw_test_part=card&slug=ws-expired');
-    const card = page.locator('article.workshop-card');
+    const card = page.locator('li.workshop-card');
     await expect(card.locator('p.label-past')).toHaveText('Past workshop');
+    await expect(card).toHaveAttribute('data-status', 'past');
+    expect(await page.locator('ul.workshop-list > li.workshop-card').count()).toBe(1);
     expect(await card.locator('dl.facts.facts--compact').count()).toBe(1);
     await expect(card.locator('h3 a')).toHaveAttribute('href', /\/ws-expired\/$/);
   });
   test('an upcoming card has no past label and shows the summary', async ({ page }) => {
     await page.goto('/?cw_test_part=card&slug=ws-early');
-    const card = page.locator('article.workshop-card');
+    const card = page.locator('li.workshop-card');
     expect(await card.locator('.label-past').count()).toBe(0);
     await expect(card.locator('p.summary')).toHaveText('Early summary.');
   });
   test('a card with no facts has placeholders and no summary element', async ({ page }) => {
     await page.goto('/?cw_test_part=card&slug=ws-undated');
-    const card = page.locator('article.workshop-card');
+    const card = page.locator('li.workshop-card');
     expect(await card.locator('[data-placeholder]').count()).toBe(4);
     expect(await card.locator('p.summary').count()).toBe(0);
   });

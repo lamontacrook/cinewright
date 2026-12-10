@@ -49,10 +49,20 @@ function cw_placeholder( string $type, string $label ): string {
 	return cw_fact( null, $label, $type );
 }
 
+add_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
+
 /**
- * The title for a page head when the caller gives none.
+ * The title for a page head when the caller gives none: the page title (also for the posts
+ * page), the archive title without core's "Category:" style prefix, "Search" for search.
  */
 function cw_current_title(): string {
+	if ( is_home() && ! is_front_page() ) {
+		$page_id = (int) get_option( 'page_for_posts' );
+		return $page_id ? get_the_title( $page_id ) : get_bloginfo( 'name' );
+	}
+	if ( is_search() ) {
+		return __( 'Search', 'cinewright' );
+	}
 	if ( is_singular() ) {
 		return get_the_title();
 	}
@@ -96,16 +106,19 @@ function cw_page_head( array $args = array() ): void {
 			'eyebrow'       => '',
 		)
 	);
-	$title   = '' !== trim( (string) $args['title'] ) ? (string) $args['title'] : cw_current_title();
-	$variant = in_array( $args['variant'], array( 'media', 'split' ), true ) ? $args['variant'] : 'type';
-	$image   = (int) $args['image_id'];
-	$img_ok  = $image > 0 && wp_attachment_is_image( $image );
-	if ( 'type' !== $variant && ! $img_ok ) {
-		$variant = 'type';
-	}
+	$title    = '' !== trim( (string) $args['title'] ) ? (string) $args['title'] : cw_current_title();
 	$facts_id = (int) $args['facts_post_id'];
 	$locked   = cw_head_is_locked( $facts_id ) || cw_head_is_locked();
-	$summary  = $locked ? '' : trim( (string) $args['summary'] );
+	$variant  = in_array( $args['variant'], array( 'media', 'split' ), true ) ? $args['variant'] : 'type';
+	$image    = (int) $args['image_id'];
+	// A locked page shows no image, as a locked post card shows none. Without an image the head is the type variant.
+	if ( 'type' !== $variant && ( $locked || $image <= 0 || ! wp_attachment_is_image( $image ) ) ) {
+		$variant = 'type';
+	}
+	$summary = $locked ? '' : trim( (string) $args['summary'] );
+	if ( ! empty( $args['label_past'] ) && ! $locked ) {
+		cw_require_css( 'workshop', 'cw_page_head (past label)' );
+	}
 	?>
 <section data-section="page-head" class="page-head page-head--<?php echo esc_attr( $variant ); ?>" aria-labelledby="page-title">
 	<?php if ( 'media' === $variant ) : ?>
@@ -152,10 +165,11 @@ function cw_closing( array $args = array() ): void {
 	if ( '' === $heading ) {
 		return;
 	}
+	$id = wp_unique_id( 'closing-title-' );
 	?>
-<section data-section="closing-cta" class="closing" aria-labelledby="closing-title">
+<section data-section="closing-cta" class="closing" aria-labelledby="<?php echo esc_attr( $id ); ?>">
 	<div class="wrap closing__in">
-		<h2 id="closing-title"><?php echo esc_html( $heading ); ?></h2>
+		<h2 id="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $heading ); ?></h2>
 		<?php
 		get_template_part(
 			'template-parts/cta',
@@ -194,7 +208,7 @@ function cw_video_parts( string $url ): array {
 	$qs   = array();
 	wp_parse_str( $parts['query'] ?? '', $qs );
 	if ( in_array( $host, array( 'youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com' ), true ) ) {
-		$id = '/watch' === rtrim( $path, '/' ) && isset( $qs['v'] ) ? (string) $qs['v'] : '';
+		$id = '/watch' === rtrim( $path, '/' ) && isset( $qs['v'] ) && is_string( $qs['v'] ) ? $qs['v'] : '';
 		if ( '' === $id && preg_match( '#^/(?:embed|shorts|live|v)/([A-Za-z0-9_-]{11})(?:/|$)#', $path, $m ) ) {
 			$id = $m[1];
 		}
@@ -225,10 +239,11 @@ function cw_video_facade( string $url, int $poster_id = 0, string $title = '' ):
 	}
 	$title = trim( $title );
 	$label = '' !== $title ? $title : __( 'Watch the video', 'cinewright' );
-	list( $provider, $id ) = cw_video_parts( trim( $url ) );
+	list( $provider, $id ) = cw_video_parts( html_entity_decode( $href, ENT_QUOTES ) );
 	if ( '' === $provider ) {
 		return sprintf( '<a class="text-link" href="%s">%s</a>', $href, esc_html( $label ) );
 	}
+	cw_require_css( 'video', 'cw_video_facade' );
 	$poster = cw_img( $poster_id, 'large', array( 'alt' => '', 'sizes' => '(min-width: 1024px) 880px, 100vw' ) );
 	$class  = 'vimeo' === $provider ? 'vimeo-facade' : 'video-facade';
 	$inner  = '' !== $poster
@@ -253,4 +268,19 @@ function cw_video_facade( string $url, int $poster_id = 0, string $title = '' ):
  */
 function cw_vimeo_facade( string $url, int $poster_id = 0, string $title = '' ): string {
 	return cw_video_facade( $url, $poster_id, $title );
+}
+
+add_filter( 'the_content', 'cw_wrap_bare_tables', 20 );
+
+/**
+ * Classic-editor tables are bare `<table>` elements. In the main content, when no table block
+ * is present, wraps each in a scrolling container so a wide table never widens the page.
+ *
+ * @param string $html Content.
+ */
+function cw_wrap_bare_tables( string $html ): string {
+	if ( ! in_the_loop() || ! is_main_query() || false === stripos( $html, '<table' ) || false !== strpos( $html, 'wp-block-table' ) ) {
+		return $html;
+	}
+	return (string) preg_replace( '#<table\b.*?</table>#is', '<div class="table-scroll">$0</div>', $html );
 }

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { NAMED_COLORS } from './css-named-colors.mjs';
-import { generated, tokensPath } from '../../tools/build-tokens.mjs';
+import { generated, tokensPath, allProps } from '../../tools/build-tokens.mjs';
 
 // These checks read files on disk; they do not use the WordPress server.
 const root = process.cwd();
@@ -70,13 +70,18 @@ test('every stylesheet in assets/css contains no colour outside the palette', ()
   for (const f of files) expect(checkCss(css(f)), f).toEqual([]);
 });
 
-test('tokens.css defines every custom property in the prototype :root', () => {
-  const proto = fs.readFileSync(path.join(root, 'stardust/prototypes/index-cinematic.html'), 'utf8');
-  const block = proto.match(/:root\s*\{([\s\S]*?)\n\}/)[1];
-  const names = [...block.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]);
-  expect(names.length).toBeGreaterThan(50);
-  const defined = new Set([...css('tokens.css').matchAll(/(?<![\w-])(--[\w-]+)\s*:/g)].map((m) => m[1]));
-  for (const n of names) expect(defined.has(n), n).toBe(true);
+test('every emitted custom property equals its value in tokens.json, and every var() the stylesheets use is defined', () => {
+  const emitted = [...css('tokens.css').matchAll(/(?<![\w-])(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]);
+  expect(emitted.length).toBeGreaterThan(30);
+  for (const [name, val] of emitted) expect(allProps.get(name), name).toBe(val);
+  const defined = new Set(emitted.map(([n]) => n));
+  const dir = path.join(root, 'wp-theme/cinewright/assets/css');
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.css') && x !== 'tokens.css')) {
+    const text = css(f);
+    const local = new Set([...text.matchAll(/(?<![\w-])(--[\w-]+)\s*:/g)].map((m) => m[1]));
+    for (const m of text.matchAll(/var\((--[\w-]+)/g)) expect(defined.has(m[1]) || local.has(m[1]), `${f}: ${m[1]}`).toBe(true);
+  }
+  for (const n of ['--color-slate', '--color-safelight', '--font-heading', '--font-body']) expect(defined.has(n), n).toBe(true);
 });
 
 test('font files exist and are under 30 KB; @font-face is Montserrat 600/800, swap, Latin', () => {
@@ -94,7 +99,7 @@ test('font files exist and are under 30 KB; @font-face is Montserrat 600/800, sw
     weights.push(w);
     expect(f.match(/src:\s*([^;]+);/)[1].trim()).toBe(`url(../fonts/montserrat-${w}.woff2) format("woff2")`);
     expect(f).toMatch(/font-display:\s*swap;/);
-    expect(f).toContain('unicode-range');
+    expect(f).not.toContain('unicode-range');
   }
   expect(weights.sort()).toEqual(['600', '800']);
 });

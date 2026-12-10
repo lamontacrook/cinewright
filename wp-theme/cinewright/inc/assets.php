@@ -28,7 +28,37 @@ function cw_page_css( string ...$names ): array {
 }
 
 /**
- * Reads a stylesheet from assets/css, without comments, indentation or spaces around punctuation.
+ * Minifies CSS: drops comments and whitespace around punctuation. Quoted strings, url(...)
+ * and an empty-value custom property (`--x: ;`) are copied unchanged, so `content: ", "`,
+ * `[title="a: b"]` and data URIs keep their meaning.
+ *
+ * @param string $css Source CSS.
+ */
+function cw_minify_css( string $css ): string {
+	$string = '"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'';
+	$parts  = preg_split(
+		'#(/\*.*?\*/|url\(\s*(?:' . $string . '|[^)]*)\s*\)|' . $string . '|--[\w-]+:\s+;)#s',
+		$css,
+		-1,
+		PREG_SPLIT_DELIM_CAPTURE
+	);
+	$out    = '';
+	foreach ( $parts as $i => $part ) {
+		if ( 0 === $i % 2 ) {
+			$part = preg_replace( '/\s+/', ' ', $part );
+			$part = preg_replace( '/\s*([{};,])\s*/', '$1', $part );
+			$part = preg_replace( '/:\s+(?![;}])/', ':', $part );
+			$out .= str_replace( ';}', '}', $part );
+		} elseif ( '/*' !== substr( $part, 0, 2 ) ) {
+			$out .= $part;
+		}
+	}
+	return trim( str_replace( ';}', '}', $out ) );
+}
+
+/**
+ * Reads a stylesheet from assets/css, minified. The result is kept in a transient keyed on the
+ * theme version and the file's modification time, so the work is not repeated on every request.
  *
  * @param string $name File name without the extension.
  */
@@ -37,16 +67,84 @@ function cw_read_css( string $name ): string {
 	if ( ! is_readable( $file ) ) {
 		return '';
 	}
-	$css = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-	$css = preg_replace( '#/\*.*?\*/#s', '', $css );
-	$css = preg_replace( '/^[ \t]+|[ \t]+$/m', '', $css );
-	// Compact whitespace around braces, semicolons, commas and colons. Spaces inside values
-	// (calc(), rgb(), media ranges) stay; none of the theme's CSS has braces inside strings.
-	$css = preg_replace( '/\s*\n\s*/', ' ', $css );
-	$css = preg_replace( '/\s*([{};,])\s*/', '$1', $css );
-	$css = preg_replace( '/:\s+/', ':', $css );
-	$css = str_replace( ';}', '}', $css );
-	return trim( $css );
+	$key = 'cw_css_' . md5( $name . '|' . wp_get_theme()->get( 'Version' ) . '|' . filemtime( $file ) );
+	$css = get_transient( $key );
+	if ( ! is_string( $css ) ) {
+		$css = cw_minify_css( (string) file_get_contents( $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		set_transient( $key, $css, 30 * DAY_IN_SECONDS );
+	}
+	return $css;
+}
+
+/**
+ * The page CSS files this request needs, decided from what the request shows. Every
+ * template gets its CSS without registering anything; a template may still add names with
+ * cw_page_css(). Later tasks extend the map through the `cw_css_for_request` filter or by
+ * adding a branch here.
+ *
+ * Always loaded: tokens, base, shell, components. Files:
+ *  - content:  singular pages (and the front page until it has its own template), 404
+ *  - workshop: facts, placeholders, past label, workshop cards: front page, workshop and calendar templates
+ *  - video:    video facade: workshop template, or content that mentions a YouTube or Vimeo video
+ *  - cards:    link cards, post cards, pagination, empty state: blog, archives, search
+ *
+ * @return string[]
+ */
+function cw_css_for_request(): array {
+	$files = array();
+	if ( is_404() ) {
+		$files[] = 'content';
+	} elseif ( is_home() || ( ! is_singular() && ( is_archive() || is_search() ) ) ) {
+		$files[] = 'cards';
+	} elseif ( is_front_page() ) {
+		array_push( $files, 'content', 'workshop' );
+	} elseif ( is_singular() ) {
+		$files[] = 'content';
+		$post    = get_post();
+		if ( is_page_template( 'templates/workshop.php' ) || ( $post && cw_is_workshop( $post->ID ) ) ) {
+			array_push( $files, 'workshop', 'video' );
+		}
+		if ( is_page_template( 'templates/calendar.php' ) ) {
+			$files[] = 'workshop';
+		}
+		if ( $post && ! post_password_required( $post ) && preg_match( '#video-facade|vimeo-facade|youtube\.com|youtu\.be|vimeo\.com#i', (string) $post->post_content ) ) {
+			$files[] = 'video';
+		}
+	}
+	$files = apply_filters( 'cw_css_for_request', $files );
+	return array_values( array_unique( array_filter( array_map( 'strval', (array) $files ) ) ) );
+}
+
+/**
+ * Names of the page CSS files printed in <head> on this request. Pass a list to record it.
+ *
+ * @param string[]|null $set Files just printed, or null to read.
+ * @return string[]
+ */
+function cw_css_printed( ?array $set = null ): array {
+	static $printed = null;
+	if ( null !== $set ) {
+		$printed = $set;
+	}
+	return (array) $printed;
+}
+
+/**
+ * Debug guard for a part that needs a stylesheet: when WP_DEBUG is on and the head has
+ * already printed without the file, report it (tests fail on the notice).
+ *
+ * @param string $name  File name without the extension.
+ * @param string $where The function or template part that needs it.
+ */
+function cw_require_css( string $name, string $where ): void {
+	if ( ! ( defined( 'WP_DEBUG' ) && WP_DEBUG ) || ! did_action( 'wp_head' ) || in_array( $name, cw_css_printed(), true ) ) {
+		return;
+	}
+	_doing_it_wrong(
+		esc_html( $where ),
+		esc_html( sprintf( 'assets/css/%1$s.css is not loaded on this request. Add it to cw_css_for_request() or call cw_page_css( \'%1$s\' ) before get_header().', $name ) ),
+		'1.0'
+	);
 }
 
 /**
@@ -84,7 +182,9 @@ function cw_head_assets(): void {
 		'<link rel="preload" as="font" type="font/woff2" href="%s" crossorigin>' . "\n",
 		esc_url( get_template_directory_uri() . '/assets/fonts/montserrat-800.woff2' )
 	);
-	cw_inline_css( cw_page_css() );
+	$files = array_values( array_unique( array_merge( cw_css_for_request(), cw_page_css() ) ) );
+	cw_css_printed( $files );
+	cw_inline_css( $files );
 }
 
 add_action( 'wp', 'cw_trim_block_assets' );
