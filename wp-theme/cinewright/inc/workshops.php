@@ -313,7 +313,7 @@ function cw_fact( ?string $value, string $label, string $type = 'other' ): strin
 		$type = 'other';
 	}
 	return sprintf(
-		'<span class="ph" data-placeholder="true" data-placeholder-type="%s" data-placeholder-source="%s"><span class="ph__eyebrow">%s</span><span class="ph__shape">%s</span></span>',
+		'<span class="ph" data-nosnippet data-placeholder="true" data-placeholder-type="%s" data-placeholder-source="%s"><span class="ph__eyebrow">%s</span><span class="ph__shape">%s</span></span>',
 		esc_attr( $type ),
 		esc_attr( $label ),
 		esc_html__( 'PLACEHOLDER', 'cinewright' ),

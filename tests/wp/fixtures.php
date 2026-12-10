@@ -771,3 +771,94 @@ add_action( 'template_redirect', function () {
 		exit;
 	}
 } );
+
+// ---------------------------------------------------------------------------------------------
+// Workshop template fix round 1: other embeds, pasted embeds, cached embeds, editor contexts.
+// ---------------------------------------------------------------------------------------------
+
+// Any other remote request is logged in the same list and blocked (WordPress's own API is left alone).
+add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
+	$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+	if ( '' === $host || in_array( $host, array( '127.0.0.1', 'localhost' ), true ) || preg_match( '/wordpress\.org$|w\.org$/', $host ) || preg_match( '/vimeo|youtube|youtu\.be|ytimg/i', $host ) ) {
+		return $pre;
+	}
+	$log   = get_option( 'cw_test_http_log', array() );
+	$log[] = $url;
+	update_option( 'cw_test_http_log', $log, false );
+	return new WP_Error( 'cw_test_blocked', 'Blocked in tests.' );
+}, 9, 3 );
+
+add_action( 'init', function () {
+	if ( get_page_by_path( 'embeds-other' ) && get_page_by_path( 'embeds-pasted' ) && get_page_by_path( 'embeds-cached' ) && get_page_by_path( 'big-image' ) ) {
+		return;
+	}
+	$img   = cw_test_image();
+	$src   = (string) wp_get_attachment_image_url( $img, 'large' );
+	$pages = array(
+		'embeds-other'  => array( 'Embeds other', "<p>Before.</p>\n\nhttps://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC\n\n<p>Middle.</p>\n\nhttps://vimeo.com/showcase/1234567\n\n<p>Then.</p>\n\nhttps://www.youtube.com/playlist?list=PLabcdefghijk\n\n<p>After.</p>" ),
+		'embeds-pasted' => array( 'Embeds pasted', "<p>Before.</p>\n<iframe src=\"https://player.vimeo.com/video/76979871\" width=\"640\" height=\"360\"></iframe>\n<p><iframe src=\"https://www.google.com/maps/embed?pb=!1m18\" width=\"600\" height=\"450\"></iframe></p>\n<script src=\"https://widgets.example.com/widget.js\"></script>\n<iframe src=\"/block-page/\" title=\"Same origin\"></iframe>\n<p>After.</p>" ),
+		'embeds-cached' => array( 'Embeds cached', "<p>Before.</p>\n\nhttps://vimeo.com/76979871\n\n<p>After.</p>" ),
+		'big-image'     => array( 'Big image', "<p>Intro.</p>\n<img src=\"{$src}\" alt=\"\" class=\"wp-image-{$img}\" />\n<p>After.</p>" ),
+	);
+	kses_remove_filters(); // Pasted iframes and scripts must survive the insert, as they do for an editor.
+	foreach ( $pages as $slug => $def ) {
+		if ( ! get_page_by_path( $slug ) ) {
+			wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $def[0], 'post_content' => $def[1] ) );
+		}
+	}
+	kses_init_filters();
+	// Seed the oEmbed cache the way core does, with an iframe, as an old Elementor-era page would hold.
+	$cached = get_page_by_path( 'embeds-cached' );
+	if ( $cached && ! get_post_meta( $cached->ID, '_cw_test_seeded', true ) ) {
+		global $wp_embed, $post;
+		$post = $cached; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+		$wp_embed->post_ID = $cached->ID;
+		$seed = function () {
+			return '<iframe src="https://player.vimeo.com/video/76979871" width="640" height="360"></iframe>';
+		};
+		add_filter( 'wp_doing_ajax', '__return_true' );
+		add_filter( 'pre_oembed_result', $seed, 1 );
+		$wp_embed->shortcode( array(), 'https://vimeo.com/76979871' );
+		remove_filter( 'pre_oembed_result', $seed, 1 );
+		remove_filter( 'wp_doing_ajax', '__return_true' );
+		update_post_meta( $cached->ID, '_cw_test_seeded', '1' );
+	}
+}, 23 );
+
+// /?cw_test_ctx=front|admin|ajax|rest&u=<url>: wp_oembed_get() for a URL in that context. Prints the result and the blocked requests.
+// /?cw_test_cached=1: whether the cached page holds an iframe in an _oembed_ meta row.
+add_action( 'template_redirect', function () {
+	if ( ! is_front_page() ) {
+		return;
+	}
+	if ( isset( $_GET['cw_test_cached'] ) ) {
+		header( 'Content-Type: application/json' );
+		$p    = get_page_by_path( 'embeds-cached' );
+		$rows = array();
+		foreach ( (array) get_post_meta( $p->ID ) as $k => $v ) {
+			if ( 0 === strpos( $k, '_oembed_' ) ) {
+				$rows[] = $v[0];
+			}
+		}
+		echo wp_json_encode( $rows );
+		exit;
+	}
+	if ( ! isset( $_GET['cw_test_ctx'] ) ) {
+		return;
+	}
+	delete_option( 'cw_test_http_log' );
+	$ctx = sanitize_key( wp_unslash( $_GET['cw_test_ctx'] ) );
+	if ( 'admin' === $ctx ) {
+		require_once ABSPATH . 'wp-admin/includes/class-wp-screen.php';
+		require_once ABSPATH . 'wp-admin/includes/screen.php';
+		set_current_screen( 'dashboard' );
+	} elseif ( 'ajax' === $ctx ) {
+		add_filter( 'wp_doing_ajax', '__return_true' );
+	} elseif ( 'rest' === $ctx ) {
+		define( 'REST_REQUEST', true );
+	}
+	header( 'Content-Type: application/json' );
+	$r = wp_oembed_get( esc_url_raw( wp_unslash( $_GET['u'] ) ) );
+	echo wp_json_encode( array( 'front_end' => cw_is_front_end(), 'result' => $r, 'log' => get_option( 'cw_test_http_log', array() ) ) );
+	exit;
+} );

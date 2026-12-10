@@ -61,11 +61,9 @@ test.describe('workshop page: order, headings, regions', () => {
       const label = page.locator('section.page-head p.label-past');
       expect(await label.count(), url).toBe(1);
       expect(await label.innerText()).toBe('Past workshop');
-      const before = await page.evaluate(() => {
-        const h1 = document.querySelector('main h1'); const l = document.querySelector('main p.label-past');
-        return !!(h1.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING);
-      });
-      expect(before, url).toBe(true);
+      await expect(label, url).toBeVisible();
+      const next = await page.evaluate(() => document.querySelector('main h1').nextElementSibling.className);
+      expect(next, url).toBe('label-past');
       const closing = page.locator('section[data-section="closing-cta"]');
       expect(await closing.locator('.cw-cta__primary, .cw-cta__secondary').count(), url).toBe(0);
       expect(await closing.locator('a.btn[href="/calendar/"]').innerText(), url).toBe('See the calendar');
@@ -80,7 +78,7 @@ test.describe('password-protected workshops', () => {
     test(`${slug}: title and password form only`, async ({ page, request }) => {
       const html = await (await request.get(`/${slug}/`)).text();
       noNotices(html, slug);
-      for (const leak of ['Protected summary.', 'Locked summary.', 'Test place P', 'Test place R', '1111', '2222', 'Locked body text.', 'Past workshop', 'See the calendar']) {
+      for (const leak of ['Protected summary.', 'Locked summary.', 'Test place P', 'Test place R', '1111', '2222', 'Locked body text.', 'Past workshop', 'See the calendar', 'cw-test-hero', 'og:image', 'as="image"', 'class="page-head__media"', 'wp-image-']) {
         expect(html, leak).not.toContain(leak);
       }
       await page.goto(`/${slug}/`);
@@ -170,14 +168,21 @@ test.describe('at 360px', () => {
       expect(wide).toEqual([]);
     });
   }
-  test('a 90-character title is fully visible', async ({ page }) => {
+  test('a 90-character title is fully visible: no clipped box, text inside the viewport', async ({ page }) => {
     for (const slug of ['ws-long', 'ws-long-unbroken']) {
       await page.goto(`/${slug}/`);
-      const t = await page.locator('h1').innerText();
-      expect(t.length).toBeGreaterThanOrEqual(90);
-      const r = await page.locator('h1').boundingBox();
-      expect(r.x).toBeGreaterThanOrEqual(0);
-      expect(r.x + r.width).toBeLessThanOrEqual(360);
+      const fit = await page.evaluate(() => {
+        const h1 = document.querySelector('h1');
+        const range = document.createRange();
+        range.selectNodeContents(h1);
+        const rects = [...range.getClientRects()];
+        return { len: h1.textContent.trim().length, scroll: h1.scrollWidth - h1.clientWidth, left: Math.min(...rects.map((r) => r.left)), right: Math.max(...rects.map((r) => r.right)), w: window.innerWidth, lines: rects.length };
+      });
+      expect(fit.len, slug).toBeGreaterThanOrEqual(90);
+      expect(fit.scroll, slug).toBeLessThanOrEqual(0);
+      expect(fit.left, slug).toBeGreaterThanOrEqual(0);
+      expect(fit.right, slug).toBeLessThanOrEqual(fit.w);
+      expect(fit.lines, slug).toBeGreaterThan(1);
     }
   });
 });
@@ -200,4 +205,121 @@ test.describe('assets', () => {
     expect(html).toContain('href="https://youtu.be/dQw4w9WgXcQ"');
     expect(inlineCss(html)).toContain('.video-facade');
   });
+});
+
+const fetchJson = async (request, params) => (await request.get('/', { params })).json();
+
+test.describe('no third-party embeds on the front end', () => {
+  test('other providers and odd video URL shapes become plain links; nothing is requested', async ({ page, request }) => {
+    await request.get('/', { params: { cw_test_http: 'reset' } });
+    const urls = [];
+    page.on('request', (r) => urls.push(r.url()));
+    await page.goto('/embeds-other/', { waitUntil: 'networkidle' });
+    expect(await page.locator('iframe, script[src], blockquote').count()).toBe(0);
+    for (const u of urls) if (!/^(data|blob):/.test(u)) expect(new URL(u).origin, u).toBe(ORIGIN);
+    for (const href of ['https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', 'https://vimeo.com/showcase/1234567', 'https://www.youtube.com/playlist?list=PLabcdefghijk']) {
+      expect(await page.locator(`main a[href="${href}"]`).count(), href).toBeGreaterThan(0);
+    }
+    expect(await fetchJson(request, { cw_test_http: 'get' })).toEqual([]);
+    noNotices(await (await request.get('/embeds-other/')).text(), 'embeds-other');
+  });
+
+  test('a cached iframe in post meta is replaced', async ({ page, request }) => {
+    const rows = await fetchJson(request, { cw_test_cached: '1' });
+    expect(rows.some((r) => r.includes('<iframe')), 'the cache holds an iframe').toBe(true);
+    await request.get('/', { params: { cw_test_http: 'reset' } });
+    const urls = [];
+    page.on('request', (r) => urls.push(r.url()));
+    await page.goto('/embeds-cached/', { waitUntil: 'networkidle' });
+    expect(await page.locator('iframe').count()).toBe(0);
+    for (const u of urls) if (!/^(data|blob):/.test(u)) expect(new URL(u).origin, u).toBe(ORIGIN);
+    expect(await page.locator('main a.vimeo-facade[href="https://vimeo.com/76979871"]').count()).toBe(1);
+    expect(await fetchJson(request, { cw_test_http: 'get' })).toEqual([]);
+  });
+
+  test('pasted iframes and external scripts become links; same-origin iframes stay', async ({ page, request }) => {
+    const urls = [];
+    page.on('request', (r) => urls.push(r.url()));
+    await page.goto('/embeds-pasted/', { waitUntil: 'networkidle' });
+    for (const u of urls) if (!/^(data|blob):/.test(u)) expect(new URL(u).origin, u).toBe(ORIGIN);
+    const o = await page.evaluate(() => ({
+      iframes: [...document.querySelectorAll('iframe')].map((i) => i.getAttribute('src')),
+      scripts: [...document.querySelectorAll('script[src]')].map((s) => s.src),
+      links: [...document.querySelectorAll('.entry-content a')].map((a) => [a.getAttribute('href'), a.textContent.trim()]),
+    }));
+    expect(o.iframes).toEqual(['/block-page/']);
+    expect(o.scripts.filter((s) => !s.startsWith(ORIGIN))).toEqual([]);
+    expect(o.links).toEqual(expect.arrayContaining([['https://www.google.com/maps/embed?pb=!1m18', 'www.google.com'], ['https://widgets.example.com/widget.js', 'widgets.example.com']]));
+    expect(await page.locator('.entry-content a.vimeo-facade[href="https://vimeo.com/76979871"]').count()).toBe(1);
+    noNotices(await (await request.get('/embeds-pasted/')).text(), 'embeds-pasted');
+  });
+
+  test('the editor contexts keep core embeds: admin, ajax and REST ask the provider; the front end does not', async ({ request }) => {
+    const u = 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC';
+    const front = await fetchJson(request, { cw_test_ctx: 'front', u });
+    expect(front.front_end).toBe(true);
+    expect(front.log).toEqual([]);
+    for (const ctx of ['admin', 'ajax', 'rest']) {
+      const r = await fetchJson(request, { cw_test_ctx: ctx, u });
+      expect(r.front_end, ctx).toBe(false);
+      expect(r.log.some((l) => l.includes('spotify')), `${ctx} reaches the provider: ${JSON.stringify(r.log)}`).toBe(true);
+    }
+  });
+});
+
+test.describe('loading attributes', () => {
+  test('lazy-load of every content image only on a workshop page; the header logo is eager on both', async ({ page }) => {
+    await page.goto('/big-image/');
+    const first = await page.locator('.entry-content img').first().getAttribute('loading');
+    expect(first).not.toBe('lazy');
+    expect(await page.locator('header img').first().getAttribute('loading')).toBe('eager');
+    await page.goto('/ws-full/');
+    const loads = await page.locator('.entry-content img').evaluateAll((els) => els.map((e) => e.getAttribute('loading')));
+    expect(loads.length).toBeGreaterThan(0);
+    expect(loads.every((l) => l === 'lazy')).toBe(true);
+    expect(await page.locator('header img').first().getAttribute('loading')).toBe('eager');
+  });
+});
+
+test.describe('placeholders', () => {
+  test('are kept out of search snippets', async ({ request }) => {
+    const html = await (await request.get('/ws-undated/')).text();
+    expect((html.match(/<span class="ph" data-nosnippet /g) || []).length).toBe(4);
+  });
+});
+
+test.describe('contrast', () => {
+  const pages = ['/ws-undated/', '/ws-past/', '/ws-early/', '/?cw_test_part=card&slug=ws-expired', '/?cw_test_part=card&slug=ws-early', '/?cw_test_part=card&slug=ws-undated', '/'];
+  for (const url of pages) {
+    test(`workshop text meets WCAG AA: ${url}`, async ({ page }) => {
+      await page.goto(url);
+      const bad = await page.evaluate(() => {
+        const parse = (c) => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+        const over = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
+        const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+        const bg = (el) => {
+          const stack = [];
+          for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c.a > 0) stack.push(c); if (c.a === 1) break; }
+          let out = { r: 16, g: 24, b: 48, a: 1 };
+          for (const c of stack.reverse()) out = over(c, out);
+          return out;
+        };
+        const sel = '.label-past, .ph__eyebrow, .ph__shape, .workshop-card dt, .workshop-card dd, dl.facts dt, dl.facts dd, .workshop-card h3 a, .workshop-card .summary, .page-head .summary';
+        const res = [];
+        for (const el of document.querySelectorAll(sel)) {
+          if (!el.getClientRects().length || el.closest('.page-head--media')) continue;
+          const cs = getComputedStyle(el);
+          const fg = over(parse(cs.color), bg(el));
+          const l1 = lum(fg); const l2 = lum(bg(el));
+          const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+          const size = parseFloat(cs.fontSize); const bold = Number(cs.fontWeight) >= 700;
+          const need = size >= 24 || (size >= 18.66 && bold) ? 3 : 4.5;
+          if (ratio < need) res.push(`${el.className || el.tagName} "${el.textContent.trim().slice(0, 16)}" ${ratio.toFixed(2)} < ${need}`);
+        }
+        return { count: document.querySelectorAll(sel).length, res };
+      });
+      expect(bad.count).toBeGreaterThan(0);
+      expect(bad.res).toEqual([]);
+    });
+  }
 });

@@ -123,11 +123,18 @@ test('long titles wrap at 360px (spaced words and one unbroken string)', async (
     const title = (await page.locator('h1').innerText()).trim();
     expect(title.length, slug).toBe(120);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), slug).toBe(true);
-    const clipped = await page.evaluate(() => {
-      const r = document.querySelector('h1').getBoundingClientRect();
-      return r.left < 0 || r.right > window.innerWidth;
+    // The box can fit while its text spills out or is clipped: check the content and the text itself.
+    const fit = await page.evaluate(() => {
+      const h1 = document.querySelector('h1');
+      const range = document.createRange();
+      range.selectNodeContents(h1);
+      const rects = [...range.getClientRects()];
+      return { scroll: h1.scrollWidth - h1.clientWidth, left: Math.min(...rects.map((r) => r.left)), right: Math.max(...rects.map((r) => r.right)), w: window.innerWidth, lines: rects.length };
     });
-    expect(clipped, slug).toBe(false);
+    expect(fit.scroll, slug).toBeLessThanOrEqual(0);
+    expect(fit.left, slug).toBeGreaterThanOrEqual(0);
+    expect(fit.right, slug).toBeLessThanOrEqual(fit.w);
+    expect(fit.lines, slug).toBeGreaterThan(1);
   }
 });
 

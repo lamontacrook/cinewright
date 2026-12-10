@@ -1,21 +1,21 @@
 /* Workshop parts: past label, placeholder, facts, workshop card. Loaded by cw_css_for_request(). */
 .label-past { display: inline-block; background: var(--components-badge-backgroundColor); color: var(--components-badge-textColor); border-radius: var(--components-badge-rounded); padding: var(--components-badge-padding); font-family: var(--heading-font-family); font-weight: 600; font-size: var(--body-sm); line-height: 1.2; letter-spacing: 0.4px; }
 
-.ph { display: inline-flex; flex-direction: column; gap: 2px; max-width: 100%; padding: 6px 10px; border: 2px dashed var(--color-safelight); border-radius: var(--radius); background: rgb(31 29 58 / 0.7); }
+.ph { display: inline-flex; flex-direction: column; gap: 2px; max-width: 100%; padding: 6px 10px; border: 2px dashed var(--color-safelight); border-radius: var(--radius); background: var(--color-slate-raised); }
 .ph__eyebrow { font-family: var(--body-font-family); font-size: var(--body-sm); letter-spacing: 0.4px; color: var(--color-safelight); }
 .ph__shape { font-size: var(--body-sm); color: var(--color-proof); }
 
 dl.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-md); width: 100%; margin: 0; }
-dl.facts > div { display: grid; align-content: start; gap: var(--spacing-xs); min-width: 0; padding-top: var(--spacing-md); border-top: 1px solid rgba(255, 255, 255, 0.28); }
+dl.facts > div { display: grid; align-content: start; gap: var(--spacing-xs); min-width: 0; }
+dl.facts:not(.facts--compact) > div { padding-top: var(--spacing-md); border-top: 1px solid rgba(255, 255, 255, 0.28); }
 dl.facts dt { font-family: var(--heading-font-family); font-weight: 600; font-size: var(--body-sm); letter-spacing: 0.4px; color: var(--color-safelight); }
 dl.facts dd { margin: 0; font-family: var(--heading-font-family); font-weight: 600; font-size: var(--body); line-height: 1.3; color: var(--color-leader); overflow-wrap: anywhere; }
 dl.facts--compact { display: grid; grid-template-columns: 1fr; gap: var(--spacing-sm); }
-dl.facts--compact > div { padding-top: 0; border-top: 0; }
 dl.facts--compact dt { color: var(--color-leader); }
 dl.facts--compact dd { font-size: var(--body-sm); letter-spacing: 0.4px; }
 
 .workshop-list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
-.workshop-card { display: grid; gap: var(--spacing-md); padding-block: var(--spacing-lg); border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.workshop-card { display: grid; gap: var(--spacing-md); padding-top: var(--spacing-lg); padding-bottom: var(--spacing-lg); border-top: 1px solid rgba(255, 255, 255, 0.14); }
 .workshop-card__when, .workshop-card__body { display: grid; gap: var(--spacing-md); align-content: start; justify-items: start; min-width: 0; }
 .workshop-card h3 { font-weight: 600; font-size: clamp(1.5rem, 1rem + 2.2vw, var(--heading-lg)); color: var(--color-leader); text-wrap: balance; }
 .workshop-card h3 a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }

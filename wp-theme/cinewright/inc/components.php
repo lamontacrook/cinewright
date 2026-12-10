@@ -228,8 +228,44 @@ function cw_video_parts( string $url ): array {
 }
 
 /**
- * A video as a plain link in the core embed wrapper. No iframe and no third-party request:
- * the poster is a Media Library image, or a palette panel with the title. Works without JavaScript.
+ * The link for a video: the facade anchor for a YouTube or Vimeo URL, a plain text link for any other
+ * http(s) URL, '' for anything else. No iframe and no third-party request: the poster is a Media Library
+ * image, or a palette panel with the title.
+ *
+ * @param string $url       Video URL.
+ * @param int    $poster_id Attachment id of the poster, or 0.
+ * @param string $title     Video title, shown on the panel and read out for the link.
+ * @return string[] The anchor markup and the provider (youtube | vimeo | '').
+ */
+function cw_video_anchor( string $url, int $poster_id = 0, string $title = '' ): array {
+	$href = esc_url( $url, array( 'http', 'https' ) );
+	if ( '' === $href ) {
+		return array( '', '' );
+	}
+	$title = trim( $title );
+	$label = '' !== $title ? $title : __( 'Watch the video', 'cinewright' );
+	list( $provider, $id ) = cw_video_parts( html_entity_decode( $href, ENT_QUOTES ) );
+	if ( '' === $provider ) {
+		return array( sprintf( '<a class="text-link" href="%s">%s</a>', $href, esc_html( $label ) ), '' );
+	}
+	cw_require_css( 'video', 'cw_video_facade' );
+	$poster = cw_img( $poster_id, 'large', array( 'alt' => '', 'sizes' => '(min-width: 1024px) 880px, 100vw' ) );
+	$inner  = '' !== $poster
+		? $poster . '<span class="screen-reader-text">' . esc_html( $label ) . '</span>'
+		: '<span class="video-facade__title">' . esc_html( $label ) . '</span>';
+	$anchor = sprintf(
+		'<a class="%1$s" href="%2$s" data-%3$s="%4$s">%5$s<span class="video-facade__play" aria-hidden="true"></span></a>',
+		esc_attr( 'vimeo' === $provider ? 'vimeo-facade' : 'video-facade' ),
+		$href,
+		esc_attr( $provider ),
+		esc_attr( $id ),
+		$inner // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+	);
+	return array( $anchor, $provider );
+}
+
+/**
+ * A video as a plain link in the core embed wrapper. No iframe and no third-party request.
  * A URL that is neither YouTube nor Vimeo becomes a plain link; a non-http(s) URL gives ''.
  *
  * @param string $url       Video URL.
@@ -237,30 +273,11 @@ function cw_video_parts( string $url ): array {
  * @param string $title     Video title, shown on the panel and read out for the link.
  */
 function cw_video_facade( string $url, int $poster_id = 0, string $title = '' ): string {
-	$href = esc_url( $url, array( 'http', 'https' ) );
-	if ( '' === $href ) {
-		return '';
-	}
-	$title = trim( $title );
-	$label = '' !== $title ? $title : __( 'Watch the video', 'cinewright' );
-	list( $provider, $id ) = cw_video_parts( html_entity_decode( $href, ENT_QUOTES ) );
+	list( $anchor, $provider ) = cw_video_anchor( $url, $poster_id, $title );
 	if ( '' === $provider ) {
-		return sprintf( '<a class="text-link" href="%s">%s</a>', $href, esc_html( $label ) );
+		return $anchor;
 	}
-	cw_require_css( 'video', 'cw_video_facade' );
-	$poster = cw_img( $poster_id, 'large', array( 'alt' => '', 'sizes' => '(min-width: 1024px) 880px, 100vw' ) );
-	$class  = 'vimeo' === $provider ? 'vimeo-facade' : 'video-facade';
-	$inner  = '' !== $poster
-		? $poster . '<span class="screen-reader-text">' . esc_html( $label ) . '</span>'
-		: '<span class="video-facade__title">' . esc_html( $label ) . '</span>';
-	return sprintf(
-		'<figure class="wp-block-embed is-type-video" data-section="video"><div class="wp-block-embed__wrapper"><a class="%1$s" href="%2$s" data-%3$s="%4$s">%5$s<span class="video-facade__play" aria-hidden="true"></span></a></div></figure>',
-		esc_attr( $class ),
-		$href,
-		esc_attr( $provider ),
-		esc_attr( $id ),
-		$inner // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
-	);
+	return '<figure class="wp-block-embed is-type-video" data-section="video"><div class="wp-block-embed__wrapper">' . $anchor . '</div></figure>';
 }
 
 /**
@@ -274,49 +291,160 @@ function cw_vimeo_facade( string $url, int $poster_id = 0, string $title = '' ):
 	return cw_video_facade( $url, $poster_id, $title );
 }
 
-// Core leaves the first three content images eager. The page head holds the priority image, so every image in the content is lazy.
-add_filter( 'wp_omit_loading_attr_threshold', '__return_zero' );
-
-add_filter( 'pre_oembed_result', 'cw_pre_oembed_video', 10, 2 );
-add_filter( 'embed_oembed_html', 'cw_embed_oembed_video', 10, 2 );
+add_filter( 'wp_omit_loading_attr_threshold', 'cw_omit_loading_threshold' );
 
 /**
- * The link that stands in for a YouTube or Vimeo embed: the facade without its figure, so it can sit
- * inside a core embed block or on a line of its own. '' for any other URL.
+ * On a workshop page the page head holds the priority image, so every image in the content is lazy
+ * (core would leave the first three eager). Elsewhere core's threshold stays.
+ *
+ * @param int $threshold Core's threshold.
+ */
+function cw_omit_loading_threshold( $threshold ) {
+	$post = is_singular() ? get_queried_object() : null;
+	return ( $post instanceof WP_Post && cw_is_workshop( $post->ID ) ) ? 0 : $threshold;
+}
+
+/**
+ * Whether this is a public page request. False in the admin, during AJAX, cron and REST requests, so
+ * the block editor and the classic editor keep core's embed previews.
+ */
+function cw_is_front_end(): bool {
+	if ( is_admin() || wp_doing_ajax() || wp_doing_cron() ) {
+		return false;
+	}
+	if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+		return false;
+	}
+	return ! ( function_exists( 'wp_is_serving_rest_request' ) && wp_is_serving_rest_request() );
+}
+
+// Front end only: no remote oEmbed at all. Videos from YouTube and Vimeo become the facade link; anything
+// else becomes a plain link. A backstop replaces any third-party HTML an embed still returns.
+add_filter( 'oembed_providers', 'cw_no_oembed_providers' );
+add_filter( 'embed_oembed_discover', 'cw_no_oembed_discover' );
+add_filter( 'pre_oembed_result', 'cw_pre_oembed_video', 10, 2 );
+add_filter( 'embed_oembed_html', 'cw_embed_oembed_video', 10, 2 );
+add_filter( 'embed_maybe_make_link', 'cw_embed_plain_link', 10, 2 );
+
+/**
+ * @param array $providers Core's providers.
+ * @return array
+ */
+function cw_no_oembed_providers( $providers ) {
+	return cw_is_front_end() ? array() : $providers;
+}
+
+/**
+ * @param bool $discover Whether to look for oEmbed links in the page.
+ */
+function cw_no_oembed_discover( $discover ) {
+	return cw_is_front_end() ? false : $discover;
+}
+
+/**
+ * The link that stands in for a YouTube or Vimeo embed: the facade anchor without its figure, so it can
+ * sit inside a core embed block or on a line of its own. '' for any other URL.
  *
  * @param string $url Embed URL.
  */
 function cw_embed_video_link( string $url ): string {
-	list( $provider ) = cw_video_parts( $url );
-	if ( '' === $provider ) {
-		return '';
-	}
-	$facade = cw_video_facade( $url );
-	return preg_match( '#<div class="wp-block-embed__wrapper">(.*)</div></figure>$#s', $facade, $m ) ? $m[1] : '';
+	list( $anchor, $provider ) = cw_video_anchor( $url );
+	return '' !== $provider ? $anchor : '';
 }
 
 /**
- * Answers an oEmbed request for a YouTube or Vimeo URL before core makes a remote request.
+ * Answers an oEmbed request before core makes a remote one. Front end only.
  *
  * @param string|null $result Short-circuit result.
  * @param string      $url    Embed URL.
- * @return string|null
+ * @return string|false|null
  */
 function cw_pre_oembed_video( $result, $url ) {
+	if ( ! cw_is_front_end() ) {
+		return $result;
+	}
 	$link = cw_embed_video_link( (string) $url );
-	return '' !== $link ? $link : $result;
+	return '' !== $link ? $link : false;
 }
 
 /**
- * Replaces any oEmbed HTML for a YouTube or Vimeo URL, including an iframe cached in post meta, with the link.
+ * A URL no provider handles stays a link: core leaves a bare URL line as unlinked text.
+ *
+ * @param string $output Core's output.
+ * @param string $url    Embed URL.
+ */
+function cw_embed_plain_link( $output, $url ) {
+	if ( ! cw_is_front_end() ) {
+		return $output;
+	}
+	$href = esc_url( (string) $url, array( 'http', 'https' ) );
+	return '' !== $href ? sprintf( '<a class="text-link" href="%s">%s</a>', $href, esc_html( (string) wp_parse_url( $href, PHP_URL_HOST ) ) ) : $output;
+}
+
+/**
+ * Replaces oEmbed HTML on the front end: a YouTube or Vimeo URL gives the facade link (also over an iframe
+ * cached in post meta); any other HTML with an iframe, script or blockquote gives a plain link to the URL.
  *
  * @param string|false $html Embed HTML.
  * @param string       $url  Embed URL.
  * @return string|false
  */
 function cw_embed_oembed_video( $html, $url ) {
+	if ( ! cw_is_front_end() ) {
+		return $html;
+	}
 	$link = cw_embed_video_link( (string) $url );
-	return '' !== $link ? $link : $html;
+	if ( '' !== $link ) {
+		return $link;
+	}
+	if ( is_string( $html ) && preg_match( '#<(iframe|script|blockquote)\b#i', $html ) ) {
+		$href = esc_url( (string) $url, array( 'http', 'https' ) );
+		return '' !== $href ? sprintf( '<a class="text-link" href="%s">%s</a>', $href, esc_html( (string) wp_parse_url( $href, PHP_URL_HOST ) ) ) : '';
+	}
+	return $html;
+}
+
+add_filter( 'the_content', 'cw_localise_pasted_embeds', 99 );
+
+/**
+ * Front end: a raw iframe or external script pasted into the content is replaced. YouTube and Vimeo iframes
+ * become the facade link; any other iframe or `script src` from another origin becomes a plain link to its
+ * source, named by its host. Same-origin iframes stay. Password forms and feeds are left alone.
+ *
+ * @param string $html Content.
+ */
+function cw_localise_pasted_embeds( string $html ): string {
+	if ( ! cw_is_front_end() || is_feed() || ( false === stripos( $html, '<iframe' ) && false === stripos( $html, '<script' ) ) || false !== strpos( $html, 'post-password-form' ) ) {
+		return $html;
+	}
+	$own     = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+	$replace = function ( array $m ) use ( $own ): string {
+		if ( ! preg_match( '#\bsrc\s*=\s*(["\'])(.*?)\1#is', $m[0], $src ) ) {
+			return '';
+		}
+		$url  = html_entity_decode( trim( $src[2] ), ENT_QUOTES );
+		if ( str_starts_with( $url, '//' ) ) {
+			$url = 'https:' . $url;
+		}
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		if ( '' === $host && ! preg_match( '#^[a-z][a-z0-9+.-]*:#i', $url ) ) {
+			return $m[0]; // Relative: same origin.
+		}
+		if ( $host === $own ) {
+			return $m[0];
+		}
+		if ( '' === $host || ! preg_match( '#^https?://#i', $url ) ) {
+			return '';
+		}
+		list( $provider, $id ) = 0 === stripos( $m[0], '<iframe' ) ? cw_video_parts( $url ) : array( '', '' );
+		if ( '' !== $provider ) {
+			$url = 'vimeo' === $provider ? 'https://vimeo.com/' . $id : 'https://www.youtube.com/watch?v=' . $id;
+			return cw_embed_video_link( $url );
+		}
+		return sprintf( '<a class="text-link" href="%s">%s</a>', esc_url( $url, array( 'http', 'https' ) ), esc_html( $host ) );
+	};
+	$html = (string) preg_replace_callback( '#<iframe\b[^>]*>.*?</iframe\s*>|<iframe\b[^>]*/>#is', $replace, $html );
+	return (string) preg_replace_callback( '#<script\b[^>]*\bsrc\s*=[^>]*>.*?</script\s*>#is', $replace, $html );
 }
 
 add_filter( 'the_content', 'cw_wrap_bare_tables', 20 );
