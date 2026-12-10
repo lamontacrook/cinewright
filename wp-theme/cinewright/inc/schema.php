@@ -40,11 +40,11 @@ function cw_register_video_date_meta(): void {
 
 if ( ! function_exists( 'cw_seo_plugin_active' ) ) {
 	/**
-	 * Whether an SEO plugin that prints its own schema graph is active: Yoast SEO, Rank Math, or anything
-	 * that returns true from the `cw_seo_plugin_active` filter.
+	 * Whether an SEO plugin that prints its own schema graph is active: Yoast SEO, Rank Math, All in One SEO,
+	 * SEOPress, or anything that returns true from the `cw_seo_plugin_active` filter.
 	 */
 	function cw_seo_plugin_active(): bool {
-		$active = defined( 'WPSEO_VERSION' ) || class_exists( 'RankMath', false );
+		$active = defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' ) || class_exists( 'RankMath', false );
 		return (bool) apply_filters( 'cw_seo_plugin_active', $active );
 	}
 }

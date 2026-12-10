@@ -1048,3 +1048,151 @@ add_action( 'template_redirect', function () {
 	echo do_blocks( "<!-- wp:heading {\"level\":1} -->\n<h1 class=\"wp-block-heading\">X</h1>\n<!-- /wp:heading -->" ); // phpcs:ignore
 	exit;
 } );
+
+// ---------------------------------------------------------------------------------------------
+// Task 13 (meta tags, llms.txt, crawler rules): fixtures and test-only switches. Kept in one block at the end.
+// ---------------------------------------------------------------------------------------------
+
+// ?cw_test_tagline=<text> sets the site tagline.
+add_filter( 'pre_option_blogdescription', function ( $value ) {
+	return isset( $_GET['cw_test_tagline'] ) ? sanitize_text_field( wp_unslash( $_GET['cw_test_tagline'] ) ) : $value;
+} );
+// ?cw_test_seo_ppp=1 shows one post per page, so an archive has several pages.
+add_filter( 'pre_option_posts_per_page', function ( $value ) {
+	return isset( $_GET['cw_test_seo_ppp'] ) ? 1 : $value;
+} );
+// ?cw_test_public=0 sets "discourage search engines".
+add_filter( 'pre_option_blog_public', function ( $value ) {
+	return isset( $_GET['cw_test_public'] ) ? sanitize_text_field( wp_unslash( $_GET['cw_test_public'] ) ) : $value;
+} );
+// ?cw_test_sitemaps=off turns the core sitemaps off.
+add_filter( 'wp_sitemaps_enabled', function ( $enabled ) {
+	return isset( $_GET['cw_test_sitemaps'] ) && 'off' === $_GET['cw_test_sitemaps'] ? false : $enabled;
+} );
+// ?cw_test_robots=yoast replaces core's sitemap line with one like an SEO plugin prints;
+// ?cw_test_robots=dup repeats core's sitemap line.
+add_filter( 'robots_txt', function ( $output ) {
+	$mode = isset( $_GET['cw_test_robots'] ) ? $_GET['cw_test_robots'] : '';
+	if ( 'yoast' === $mode ) {
+		$output = preg_replace( '/^Sitemap:.*\R?/mi', '', $output );
+		$output = rtrim( $output ) . "\n\nSitemap: " . home_url( '/sitemap_index.xml' ) . "\n";
+	} elseif ( 'dup' === $mode ) {
+		$output = rtrim( $output ) . "\nSitemap: " . home_url( '/wp-sitemap.xml' ) . "\n";
+	}
+	return $output;
+}, 1 );
+// ?cw_test_llms_filter=1 appends a marker line to the llms.txt body.
+add_filter( 'cw_llms_txt', function ( $body ) {
+	return isset( $_GET['cw_test_llms_filter'] ) ? $body . "\n# filtered\n" : $body;
+} );
+
+/**
+ * Pages the SEO tests create and delete: slug => [ title, post args, meta ].
+ */
+function cw_test_seo_defs(): array {
+	$img = cw_test_image();
+	return array(
+		'seo-text'        => array( 'SEO text page', array( 'post_content' => "<!-- wp:heading -->\n<h2>Heading words</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>[cw_unknown_code a=\"b\"]First paragraph with <strong>bold</strong> text &amp; an entity. It goes on for a while so that the text is longer than one hundred and fifty five characters in total, which forces a cut at a word boundary somewhere near here.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Second paragraph.</p>\n<!-- /wp:paragraph -->" ), array() ),
+		'seo-excerpt'     => array( 'SEO excerpt page', array( 'post_excerpt' => 'Manual excerpt wins over everything else.', 'post_content' => '<p>Content loses.</p>' ), array( '_cw_summary' => 'Summary loses to the excerpt.' ) ),
+		'seo-summary'     => array( 'SEO summary page', array( 'post_content' => '<p>Content text that loses.</p>' ), array( '_cw_summary' => 'Summary beats content here.' ) ),
+		'seo-protected'   => array( 'SEO protected page', array( 'post_password' => 'cw-test-password', 'post_excerpt' => 'Secret excerpt text.', 'post_content' => '<p>Secret words that must not leak.</p>' ), array( '_cw_summary' => 'Secret summary.', '_thumbnail_id' => $img ) ),
+		'seo-empty'       => array( 'SEO empty page', array(), array() ),
+		'seo-slots' => array( 'SEO slots page', array( 'post_content' => "<p>PLACEHOLDER</p>\n<p><span data-placeholder=\"true\">Placeholder date</span></p>" ), array() ),
+		'seo-mixed'       => array( 'SEO mixed page', array( 'post_content' => "<p>PLACEHOLDER dates go here.</p>\n<p>Real sentence after.</p>" ), array() ),
+		'seo-quotes'      => array( 'Say "hi" &amp; \'bye\'', array( 'post_excerpt' => 'A "quoted" excerpt with \'single\' marks &amp; an ampersand.', 'post_content' => '<p>Body.</p>' ), array( '_thumbnail_id' => $img ) ),
+		'seo-draft'       => array( 'SEO draft page', array( 'post_status' => 'draft', 'post_content' => '<p>Draft text.</p>' ), array() ),
+		'seo-private'     => array( 'SEO private page', array( 'post_status' => 'private', 'post_content' => '<p>Private text.</p>' ), array() ),
+		'seo-noindex'     => array( 'SEO noindex page', array( 'post_content' => '<p>Noindex text.</p>' ), array( '_yoast_wpseo_meta-robots-noindex' => '1' ) ),
+		'seo-post'        => array( 'SEO post', array( 'post_type' => 'post', 'post_content' => '<p>A post with some words in it.</p>' ), array() ),
+	);
+}
+
+// ?cw_test_seo_op=seed|clean creates or deletes the pages above (the SEO spec cleans up after itself).
+// ?cw_test_geo=cached|rename|meta|theme_mod|delete|unflush|reflush|path tests the llms.txt cache and request matching.
+// Runs on wp_loaded: core defers a rewrite flush until then.
+add_action( 'wp_loaded', function () {
+	if ( isset( $_GET['cw_test_seo_op'] ) ) {
+		$op = sanitize_key( wp_unslash( $_GET['cw_test_seo_op'] ) );
+		foreach ( cw_test_seo_defs() as $slug => $def ) {
+			foreach ( get_posts( array( 'name' => $slug, 'post_type' => array( 'page', 'post' ), 'post_status' => 'any', 'posts_per_page' => -1, 'suppress_filters' => true ) ) as $old ) {
+				wp_delete_post( $old->ID, true );
+			}
+			if ( 'seed' === $op ) {
+				wp_insert_post( array_merge( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $def[0], 'meta_input' => $def[2] ), $def[1] ) );
+			}
+		}
+		header( 'Content-Type: application/json' );
+		echo wp_json_encode( array( 'op' => $op ) );
+		exit;
+	}
+	if ( ! isset( $_GET['cw_test_geo'] ) ) {
+		return;
+	}
+	$op  = sanitize_key( wp_unslash( $_GET['cw_test_geo'] ) );
+	$get = function ( $k ) {
+		return isset( $_GET[ $k ] ) ? wp_unslash( $_GET[ $k ] ) : '';
+	};
+	$out = array();
+	if ( 'cached' === $op ) {
+		$out['cached'] = false !== get_transient( 'cw_llms_txt' );
+	} elseif ( 'rename' === $op ) {
+		$p = get_page_by_path( sanitize_key( $get( 'slug' ) ) );
+		wp_update_post( array( 'ID' => $p->ID, 'post_title' => sanitize_text_field( $get( 'title' ) ) ) );
+		$out['ok'] = true;
+	} elseif ( 'meta' === $op ) {
+		$p = get_page_by_path( sanitize_key( $get( 'slug' ) ) );
+		update_post_meta( $p->ID, sanitize_key( $get( 'key' ) ), sanitize_text_field( $get( 'value' ) ) );
+		$out['ok'] = true;
+	} elseif ( 'theme_mod' === $op ) {
+		if ( '' === $get( 'value' ) ) {
+			remove_theme_mod( sanitize_key( $get( 'key' ) ) );
+		} else {
+			set_theme_mod( sanitize_key( $get( 'key' ) ), sanitize_text_field( $get( 'value' ) ) );
+		}
+		$out['ok'] = true;
+	} elseif ( 'delete' === $op ) {
+		$p = get_page_by_path( sanitize_key( $get( 'slug' ) ), OBJECT, array( 'page', 'post' ) );
+		wp_delete_post( $p->ID, true );
+		$out['ok'] = true;
+	} elseif ( 'unflush' === $op ) {
+		// Stored rewrite rules that predate the theme: the llms.txt rule is gone.
+		$rules = get_option( 'rewrite_rules' );
+		unset( $rules['^llms\.txt$'] );
+		update_option( 'rewrite_rules', $rules );
+		$out['has_rule'] = isset( $rules['^llms\.txt$'] );
+	} elseif ( 'reflush' === $op ) {
+		flush_rewrite_rules( false );
+		$out['has_rule'] = isset( get_option( 'rewrite_rules' )['^llms\.txt$'] );
+	} elseif ( 'rule' === $op ) {
+		$out['has_rule'] = isset( get_option( 'rewrite_rules' )['^llms\.txt$'] );
+	} elseif ( 'path' === $op ) {
+		$out['match'] = cw_llms_is_request( $get( 'uri' ), $get( 'home' ) );
+	}
+	header( 'Content-Type: application/json' );
+	echo wp_json_encode( $out );
+	exit;
+}, 20 );
+// End of the Task 13 block.
+
+// ---------------------------------------------------------------------------------------------
+// Task 9 fix round 1: locked calendar, locked post, default-category post, block-inserted form.
+// ---------------------------------------------------------------------------------------------
+add_action( 'init', function () {
+	if ( get_page_by_path( 'tpl-locked-post', OBJECT, 'post' ) && get_page_by_path( 'cal-locked' ) ) {
+		return;
+	}
+	if ( ! get_page_by_path( 'tpl-locked-post', OBJECT, 'post' ) ) {
+		wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_name' => 'tpl-locked-post', 'post_title' => 'Locked template post', 'post_date' => '2025-02-01 10:00:00', 'post_date_gmt' => '2025-02-01 10:00:00', 'post_password' => 'cw-test-password', 'post_excerpt' => 'quokkasecret excerpt', 'post_content' => '<p>Body with quokkaprotect inside.</p>', 'post_author' => 1 ) );
+		wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_name' => 'tpl-post-default', 'post_title' => 'Default category post', 'post_date' => '2025-01-01 10:00:00', 'post_date_gmt' => '2025-01-01 10:00:00', 'post_content' => '<p>Default category body.</p>', 'post_author' => 1 ) );
+	}
+	$pages = array(
+		'cal-locked' => array( 'Calendar locked', '<p>Locked calendar body.</p>', array( '_wp_page_template' => 'templates/calendar.php' ), 'cw-test-password' ),
+		'form-block' => array( 'Form block', "<!-- wp:forminator/forms {\"module_id\":\"1\"} /-->", array(), '' ),
+	);
+	foreach ( $pages as $slug => $d ) {
+		if ( ! get_page_by_path( $slug ) ) {
+			wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $d[0], 'post_content' => $d[1], 'meta_input' => $d[2], 'post_password' => $d[3] ) );
+		}
+	}
+	flush_rewrite_rules( false );
+}, 41 );
