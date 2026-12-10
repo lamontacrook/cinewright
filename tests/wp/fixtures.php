@@ -618,3 +618,95 @@ add_action( 'template_redirect', function () {
 		exit;
 	}
 } );
+
+// ---------------------------------------------------------------------------------------------
+// Workshop template (Task 8): a full workshop, long titles, a protected full workshop, an embeds page
+// and a log of requests the theme tries to make to video hosts.
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Block content for the full workshop: every optional region as ordinary blocks, a Vimeo embed block,
+ * a bare YouTube line, images and a gallery.
+ */
+function cw_test_workshop_content( int $img_id ): string {
+	$src = (string) wp_get_attachment_image_url( $img_id, 'large' );
+	$img = function () use ( $img_id, $src ) {
+		return "<!-- wp:image {\"id\":{$img_id},\"sizeSlug\":\"large\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-large\"><img src=\"{$src}\" alt=\"\" class=\"wp-image-{$img_id}\"/></figure>\n<!-- /wp:image -->\n\n";
+	};
+	$p = function ( $t ) {
+		return "<!-- wp:paragraph -->\n<p>{$t}</p>\n<!-- /wp:paragraph -->\n\n";
+	};
+	$h = function ( $t, $l = 2 ) {
+		$lvl = 2 === $l ? '' : " {\"level\":{$l}}";
+		return "<!-- wp:heading{$lvl} -->\n<h{$l} class=\"wp-block-heading\">{$t}</h{$l}>\n<!-- /wp:heading -->\n\n";
+	};
+	return $p( 'Intro paragraph with a <a href="/calendar/">link inside the text</a> that wraps on a phone.' )
+		. $img()
+		. "<!-- wp:group {\"className\":\"region-card\"} -->\n<div class=\"wp-block-group region-card\">" . $h( 'Instructor' ) . $p( 'Instructor paragraph.' ) . "</div>\n<!-- /wp:group -->\n\n"
+		. $h( 'Itinerary' )
+		. "<!-- wp:list -->\n<ul class=\"wp-block-list\"><!-- wp:list-item -->\n<li>Day one <a href=\"/contact/\">list link</a></li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li>Day two</li>\n<!-- /wp:list-item --></ul>\n<!-- /wp:list -->\n\n"
+		. $h( 'Week one', 3 ) . $p( 'Week one text.' )
+		. $h( 'Policies' )
+		. "<!-- wp:details -->\n<details class=\"wp-block-details\"><summary>Cancellation</summary><!-- wp:paragraph -->\n<p>Policy text.</p>\n<!-- /wp:paragraph --></details>\n<!-- /wp:details -->\n\n"
+		. $h( 'Video' )
+		. "<!-- wp:embed {\"url\":\"https://vimeo.com/76979871\",\"type\":\"video\",\"providerNameSlug\":\"vimeo\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-vimeo wp-block-embed-vimeo wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://vimeo.com/76979871\n</div></figure>\n<!-- /wp:embed -->\n\n"
+		. "\nhttps://www.youtube.com/watch?v=dQw4w9WgXcQ\n\n"
+		. $h( 'Testimonials' )
+		. "<!-- wp:quote -->\n<blockquote class=\"wp-block-quote\"><!-- wp:paragraph -->\n<p>A quote that someone said.</p>\n<!-- /wp:paragraph --><cite>A. Person, Student</cite></blockquote>\n<!-- /wp:quote -->\n\n"
+		. "<!-- wp:gallery {\"linkTo\":\"none\"} -->\n<figure class=\"wp-block-gallery has-nested-images columns-default is-cropped\">" . $img() . $img() . "</figure>\n<!-- /wp:gallery -->";
+}
+
+add_action( 'init', function () {
+	if ( get_page_by_path( 'ws-full' ) && get_page_by_path( 'ws-protected-full' ) && get_page_by_path( 'embeds' ) ) {
+		return;
+	}
+	$img  = cw_test_image();
+	$meta = array( '_wp_page_template' => 'templates/workshop.php', '_thumbnail_id' => $img );
+	$new  = array(
+		'ws-full'           => array( 'Workshop full', cw_test_workshop_content( $img ), array_merge( $meta, array( '_cw_start_date' => '2099-03-02', '_cw_end_date' => '2099-03-09', '_cw_place' => 'Test place F', '_cw_price' => '5100', '_cw_capacity' => '7', '_cw_summary' => 'Full summary sentence.' ) ), '' ),
+		'ws-past-full'      => array( 'Workshop past full', cw_test_workshop_content( $img ), array_merge( $meta, array( '_cw_status' => 'past', '_cw_start_date' => '2098-03-02', '_cw_summary' => 'Past full summary.' ) ), '' ),
+		'ws-long'           => array( 'A very long workshop title that goes on about shooting editing and telling stories about real people', '<p>Body.</p>', array( '_wp_page_template' => 'templates/workshop.php' ), '' ),
+		'ws-long-unbroken'  => array( str_repeat( 'Cinewright', 9 ), '<p>Body.</p>', array( '_wp_page_template' => 'templates/workshop.php' ), '' ),
+		'ws-protected-full' => array( 'Workshop protected full', '<p>Locked body text.</p>', array_merge( $meta, array( '_cw_status' => 'past', '_cw_start_date' => '2097-02-02', '_cw_place' => 'Test place R', '_cw_price' => '2222', '_cw_summary' => 'Locked summary.' ) ), 'cw-test-password' ),
+		'embeds'            => array( 'Embeds', "<p>Before.</p>\n\nhttps://vimeo.com/76979871\n\n<p>Middle.</p>\n\nhttps://youtu.be/dQw4w9WgXcQ\n\n<p>After.</p>", array(), '' ),
+	);
+	foreach ( $new as $slug => $def ) {
+		if ( get_page_by_path( $slug ) ) {
+			continue;
+		}
+		wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $def[0], 'post_content' => $def[1], 'meta_input' => $def[2], 'post_password' => $def[3] ) );
+	}
+}, 22 );
+
+// Requests the server tries to make to video hosts are logged and blocked.
+add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
+	$host = (string) wp_parse_url( $url, PHP_URL_HOST );
+	if ( preg_match( '/vimeo|youtube|youtu\.be|ytimg/i', $host ) ) {
+		$log   = get_option( 'cw_test_http_log', array() );
+		$log[] = $url;
+		update_option( 'cw_test_http_log', $log, false );
+		return new WP_Error( 'cw_test_blocked', 'Blocked in tests.' );
+	}
+	return $pre;
+}, 10, 3 );
+
+// /?cw_test_http=get|reset prints or clears the log; /?cw_test_oembed=<url> prints wp_oembed_get() for the URL.
+add_action( 'template_redirect', function () {
+	if ( ! is_front_page() ) {
+		return;
+	}
+	if ( isset( $_GET['cw_test_http'] ) ) {
+		header( 'Content-Type: application/json' );
+		if ( 'reset' === $_GET['cw_test_http'] ) {
+			delete_option( 'cw_test_http_log' );
+		}
+		echo wp_json_encode( get_option( 'cw_test_http_log', array() ) );
+		exit;
+	}
+	if ( isset( $_GET['cw_test_oembed'] ) ) {
+		header( 'Content-Type: text/html' );
+		$r = wp_oembed_get( esc_url_raw( wp_unslash( $_GET['cw_test_oembed'] ) ) );
+		echo false === $r ? 'FALSE' : $r; // phpcs:ignore
+		exit;
+	}
+} );

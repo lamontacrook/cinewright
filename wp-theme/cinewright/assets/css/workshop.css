@@ -25,3 +25,6 @@ dl.facts--compact dd { font-size: var(--body-sm); letter-spacing: 0.4px; }
 }
 
 .page-head dl.facts { max-width: 40em; }
+
+.region-card { max-width: var(--max-prose); padding: var(--spacing-lg); background: var(--color-slate-raised); border-radius: var(--radius); box-shadow: var(--shadow-frame); }
+.region-card > * + * { margin-top: var(--spacing-md); }

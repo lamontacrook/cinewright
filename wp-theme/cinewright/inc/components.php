@@ -270,6 +270,51 @@ function cw_vimeo_facade( string $url, int $poster_id = 0, string $title = '' ):
 	return cw_video_facade( $url, $poster_id, $title );
 }
 
+// Core leaves the first three content images eager. The page head holds the priority image, so every image in the content is lazy.
+add_filter( 'wp_omit_loading_attr_threshold', '__return_zero' );
+
+add_filter( 'pre_oembed_result', 'cw_pre_oembed_video', 10, 2 );
+add_filter( 'embed_oembed_html', 'cw_embed_oembed_video', 10, 2 );
+
+/**
+ * The link that stands in for a YouTube or Vimeo embed: the facade without its figure, so it can sit
+ * inside a core embed block or on a line of its own. '' for any other URL.
+ *
+ * @param string $url Embed URL.
+ */
+function cw_embed_video_link( string $url ): string {
+	list( $provider ) = cw_video_parts( $url );
+	if ( '' === $provider ) {
+		return '';
+	}
+	$facade = cw_video_facade( $url );
+	return preg_match( '#<div class="wp-block-embed__wrapper">(.*)</div></figure>$#s', $facade, $m ) ? $m[1] : '';
+}
+
+/**
+ * Answers an oEmbed request for a YouTube or Vimeo URL before core makes a remote request.
+ *
+ * @param string|null $result Short-circuit result.
+ * @param string      $url    Embed URL.
+ * @return string|null
+ */
+function cw_pre_oembed_video( $result, $url ) {
+	$link = cw_embed_video_link( (string) $url );
+	return '' !== $link ? $link : $result;
+}
+
+/**
+ * Replaces any oEmbed HTML for a YouTube or Vimeo URL, including an iframe cached in post meta, with the link.
+ *
+ * @param string|false $html Embed HTML.
+ * @param string       $url  Embed URL.
+ * @return string|false
+ */
+function cw_embed_oembed_video( $html, $url ) {
+	$link = cw_embed_video_link( (string) $url );
+	return '' !== $link ? $link : $html;
+}
+
 add_filter( 'the_content', 'cw_wrap_bare_tables', 20 );
 
 /**

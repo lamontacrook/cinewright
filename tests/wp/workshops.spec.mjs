@@ -43,10 +43,10 @@ test.describe('facts', () => {
 
 test.describe('queries', () => {
   test('upcoming: start-date order, undated last, past, date-expired and protected left out', async ({ request }) => {
-    expect(await list(request, 'upcoming')).toEqual(['ws-early', 'ws-badend', 'ws-late', 'ws-undated']);
+    expect(await list(request, 'upcoming')).toEqual(['ws-full', 'ws-early', 'ws-badend', 'ws-late', 'ws-long', 'ws-long-unbroken', 'ws-undated']);
   });
   test('past: status past and date-expired workshops, never a protected one', async ({ request }) => {
-    expect(await list(request, 'past')).toEqual(['ws-expired', 'ws-past']);
+    expect(await list(request, 'past')).toEqual(['ws-expired', 'ws-past', 'ws-past-full']);
   });
   test('the list cache follows creates, meta changes, template changes and deletes', async ({ request }) => {
     const r = await (await q(request, { cw_test_cache: '1' })).json();
@@ -62,7 +62,7 @@ test.describe('queries', () => {
     expect(await list(request, 'archived')).toEqual([]);
   });
   test('any: everything but protected, by start date, undated last', async ({ request }) => {
-    expect(await list(request, 'any')).toEqual(['ws-expired', 'ws-past', 'ws-early', 'ws-badend', 'ws-late', 'ws-undated']);
+    expect(await list(request, 'any')).toEqual(['ws-expired', 'ws-past', 'ws-past-full', 'ws-full', 'ws-early', 'ws-badend', 'ws-late', 'ws-long', 'ws-long-unbroken', 'ws-undated']);
   });
 });
 
