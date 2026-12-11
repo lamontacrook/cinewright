@@ -125,3 +125,20 @@ Template wording not in the capture. "In a prototype" means the string appears i
 | "Page not found", "That page does not exist or has moved.", "Go to the home page", "See the calendar" (the 404 links home and to the calendar) | `404.php` | no |
 | "Newsletter sign-up is not set up yet. Choose a provider, then replace this shortcode." (shown only to people who can edit pages) | `inc/content.php` | no (the shape file leaves the sign-up unsourced) |
 | "Protected: " (title prefix of a locked page) | WordPress core, via `the_title` | no |
+
+## Wording flags added with the contact form (Task 10)
+
+Field labels "Name", "Email", "Message" and the button "Send" are captured (`stardust/current/pages/contact.json`). The intro sentence is captured and lives in the page content. Everything below is template wording, none of it captured.
+
+| Wording | Where | In a prototype |
+|---|---|---|
+| "Send me an inquiry" (form heading) | `templates/contact.php` | yes (`contact`) |
+| "(required)", "(optional)", "Workshop", "Not sure yet", "Leave this field empty" (honeypot label) | `templates/contact.php` | yes (`contact`) |
+| "Message sent.", "Thank you for your interest." | `templates/contact.php` | no (the prototype's sent state has its own copy) |
+| "Your message was not sent.", "Your message could not be sent." | `inc/contact.php` | no |
+| "This form has expired. Send your message again." (cached page, stale nonce) | `inc/contact.php` | no |
+| "Too many messages were sent from this connection. Try again later." (5 per hour) | `inc/contact.php` | no |
+| "Enter your name.", "Use 100 characters or fewer for your name.", "Enter a valid email address.", "Enter a message.", "Use 5,000 characters or fewer for your message.", "Choose a workshop from the list, or leave it blank." | `inc/contact.php` | no |
+| "Website inquiry from %s" (mail subject) | `inc/contact.php` | no |
+| "Contact form recipient" and its help text (Customizer, admin only) | `inc/contact.php` | no |
+| The workshop options are the upcoming workshop titles from `cw_get_workshops()`, not the five names in the prototype | `inc/contact.php` | no |

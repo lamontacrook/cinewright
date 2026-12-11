@@ -1539,3 +1539,82 @@ add_action( 'template_redirect', function () {
 	echo wp_json_encode( array( 'result' => $out, 'posts' => $posts ? $posts : new stdClass(), 'testimonials' => $testimonials ? $testimonials : new stdClass() ), JSON_PARTIAL_OUTPUT_ON_ERROR );
 	exit;
 }, 1 );
+
+// ---------------------------------------------------------------------------------------------
+// Task 10 (contact form): fixture pages, a test-only wp_mail logger and switches. Kept in one block at the end.
+// ---------------------------------------------------------------------------------------------
+add_action( 'init', function () {
+	$pages = array(
+		'contact-form'  => array( 'Contact form', '' ),
+		'contact-intro' => array( 'Contact intro', "<!-- wp:paragraph -->\n<p>Contact intro text.</p>\n<!-- /wp:paragraph -->" ),
+	);
+	foreach ( $pages as $slug => $d ) {
+		if ( ! get_page_by_path( $slug ) ) {
+			wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $d[0], 'post_content' => $d[1], 'meta_input' => array( '_wp_page_template' => 'templates/contact.php' ) ) );
+		}
+	}
+}, 42 );
+
+// Nothing is ever sent: wp_mail() is short-circuited and logged. Mode "fail" makes it return false.
+add_filter( 'pre_wp_mail', function ( $pre, $atts ) {
+	$log   = get_option( 'cw_test_mail_log', array() );
+	$log   = is_array( $log ) ? $log : array();
+	$log[] = array(
+		'to'      => $atts['to'],
+		'subject' => $atts['subject'],
+		'message' => $atts['message'],
+		'headers' => $atts['headers'],
+	);
+	update_option( 'cw_test_mail_log', $log, false );
+	return 'fail' !== get_option( 'cw_test_mail_mode', 'ok' );
+}, 10, 2 );
+
+// The minimum seconds between page load and submission is 0 in tests unless a test asks for the theme's default.
+add_filter( 'cw_contact_min_seconds', function ( $seconds ) {
+	$mode = get_option( 'cw_test_minsec', '0' );
+	return 'default' === $mode ? $seconds : (int) $mode;
+} );
+
+// /?cw_test_contact=reset|fail|log|minsec0|minsec2|minsec-default|to-<email>|control. Prints JSON.
+add_action( 'init', function () {
+	if ( ! isset( $_GET['cw_test_contact'] ) ) {
+		return;
+	}
+	$op  = sanitize_text_field( wp_unslash( $_GET['cw_test_contact'] ) );
+	$out = array( 'ok' => true );
+	if ( 'reset' === $op ) {
+		update_option( 'cw_test_mail_log', array(), false );
+		update_option( 'cw_test_mail_mode', 'ok', false );
+		update_option( 'cw_test_minsec', '0', false );
+		remove_theme_mod( 'cw_contact_to' );
+		if ( function_exists( 'cw_contact_rate_key' ) ) {
+			delete_transient( cw_contact_rate_key() );
+		}
+	} elseif ( 'fail' === $op ) {
+		update_option( 'cw_test_mail_mode', 'fail', false );
+	} elseif ( 'minsec2' === $op ) {
+		update_option( 'cw_test_minsec', '2', false );
+	} elseif ( 'minsec-default' === $op ) {
+		update_option( 'cw_test_minsec', 'default', false );
+	} elseif ( 0 === strpos( $op, 'to-' ) ) {
+		set_theme_mod( 'cw_contact_to', substr( $op, 3 ) );
+	} elseif ( 'control' === $op ) {
+		require_once ABSPATH . WPINC . '/class-wp-customize-manager.php';
+		$manager = new WP_Customize_Manager();
+		do_action( 'customize_register', $manager );
+		$setting = $manager->get_setting( 'cw_contact_to' );
+		$control = $manager->get_control( 'cw_contact_to' );
+		$out     = array(
+			'setting'   => (bool) $setting,
+			'control'   => $control ? $control->type : null,
+			'section'   => $control ? $control->section : null,
+			'sanitized' => $setting ? $setting->sanitize( "  Foo@Example.com\n" ) : null,
+			'bad'       => $setting ? $setting->sanitize( 'not an email' ) : null,
+		);
+	}
+	$out['admin_email'] = get_option( 'admin_email' );
+	$out['log']         = get_option( 'cw_test_mail_log', array() );
+	header( 'Content-Type: application/json' );
+	echo wp_json_encode( $out ); // phpcs:ignore
+	exit;
+}, 60 );
