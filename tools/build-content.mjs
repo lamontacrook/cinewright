@@ -244,6 +244,11 @@ function convert( $, run ) {
 		return [ block( 'heading', level === 2 ? null : { level }, `<h${ level } class="wp-block-heading">${ html }</h${ level }>` ) ];
 	}
 
+	/** A link to one video: YouTube watch?v=, youtu.be/id, /embed/id, /shorts/id; Vimeo vimeo.com/digits, player.vimeo.com/video/digits. */
+	function isVideoUrl( u ) {
+		return /^https?:\/\/(?:www\.|m\.)?(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=[\w-]{6,}|embed\/[\w-]{6,}|shorts\/[\w-]{6,})|youtu\.be\/[\w-]{6,}|vimeo\.com\/\d+|player\.vimeo\.com\/video\/\d+)/i.test( u );
+	}
+
 	function imageBlock( src, alt, w, h, href, caption ) {
 		src = run.img( src );
 		if ( ! src || /^data:/i.test( src ) ) {
@@ -254,17 +259,18 @@ function convert( $, run ) {
 		const link = run.url( href || '' );
 		const a = { sizeSlug: 'large', linkDestination: link ? 'custom' : 'none' };
 		if ( link ) {
-			// A linked image with no captured alt text has no name. For a link to a video the captured wording
-			// "Watch the video" names it; for any other link the owner has to supply the text (listed in the issues).
-			let label = '';
+			// A linked image with no captured alt text has no name. For a link to one video, the theme interface wording
+			// "Watch the video" (not captured wording) becomes the image's alt, which is valid core/image output and names the
+			// link; the manifest lists it for the owner to review. For any other link the owner has to supply the text.
 			if ( ! alt ) {
-				if ( /^https?:\/\/(www\.)?(youtu\.be|youtube\.com|vimeo\.com)\//i.test( link ) ) {
-					label = ' aria-label="Watch the video"';
+				if ( isVideoUrl( link ) ) {
+					img = `<img src="${ escAttr( src ) }" alt="Watch the video"${ dims }/>`;
+					run.notes.push( `generated alt text, owner to review: "Watch the video" on the image linking to ${ link }` );
 				} else {
 					run.notes.push( `linked image with no alt text: ${ link }` );
 				}
 			}
-			img = `<a href="${ escAttr( link ) }"${ label }>${ img }</a>`;
+			img = `<a href="${ escAttr( link ) }">${ img }</a>`;
 		}
 		const cap = caption && ! empty( caption ) ? `<figcaption class="wp-element-caption">${ caption }</figcaption>` : '';
 		return [ block( 'image', a, `<figure class="wp-block-image size-large">${ img }${ cap }</figure>` ) ];

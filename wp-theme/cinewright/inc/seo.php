@@ -108,6 +108,8 @@ function cw_seo_content_text( WP_Post $post ): string {
  * else the captured hero standfirst (the front page template does not print its own content).
  * Pass 0 for a home page that lists the latest posts: that is the standfirst too.
  *
+ * A page with no usable text falls back to the site tagline when one is set.
+ *
  * Never for password-protected or unpublished content: the result is an empty string, and then no
  * description tag is printed. Never made up.
  *
@@ -138,9 +140,22 @@ function cw_meta_description( int $post_id ): string {
 		}
 	}
 	if ( $post && ! $is_front ) {
-		return cw_seo_cut( cw_seo_content_text( $post ) );
+		$text = cw_seo_cut( cw_seo_content_text( $post ) );
+		return '' !== $text ? $text : cw_seo_tagline();
 	}
 	return '';
+}
+
+/**
+ * The site tagline (Settings > General), for a page with no text of its own. Empty when none is set;
+ * WordPress's stock "Just another WordPress site" is not a tagline.
+ */
+function cw_seo_tagline(): string {
+	$tagline = cw_seo_plain( get_bloginfo( 'description', 'display' ) );
+	if ( '' === $tagline || 'Just another WordPress site' === $tagline || __( 'Just another WordPress site' ) === $tagline ) {
+		return '';
+	}
+	return cw_seo_cut( $tagline );
 }
 
 /**

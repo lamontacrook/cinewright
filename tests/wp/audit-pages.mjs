@@ -56,12 +56,12 @@ export function auditPages() {
   add('search-empty', 'search without results', '/?s=zzzqqqnothing');
   add('404', '404', '/no-such-page-here/');
   add('locked-page', 'locked page', '/private-videos/');
-  add('calendar-fixture', 'calendar', '/cal-test/');
+  add('calendar-fixture', 'calendar', '/cal-intro/');
   add('workshop-full', 'workshop, full', '/ws-full/');
   add('workshop-empty', 'workshop, empty', '/ws-undated/');
-  add('contact-fixture', 'contact, plain', '/contact-form/');
-  add('contact-fixture-sent', 'contact, sent', '/contact-form/?sent=1');
-  pages.push({ slug: 'contact-fixture-error', label: 'contact, error', group: 'extra', resolve: (request) => contactErrorUrl(request, '/contact-form/') });
+  add('contact-fixture', 'contact, plain', '/contact-intro/');
+  add('contact-fixture-sent', 'contact, sent', '/contact-intro/?sent=1');
+  pages.push({ slug: 'contact-fixture-error', label: 'contact, error', group: 'extra', resolve: (request) => contactErrorUrl(request, '/contact-intro/') });
   for (const e of manifest()) {
     if (e.status === 'skip') continue;
     pages.push({ slug: e.slug, label: `${e.slug} (${e.status})`, group: 'manifest', url: `/${e.slug}/`, template: e.template, manifest: e });

@@ -109,6 +109,7 @@ Template wording not in the capture. "In a prototype" means the string appears i
 | "Search" (search page heading; the query is the summary) | `cw_current_title()` | no |
 | "Posts" (aria-label of the post list) | `index.php` | yes (`category-buenos-aires`) |
 | "Watch the video" (video link without a title) | `cw_video_facade()` | yes (`backwindow`) |
+| "Watch the video" (generated alt text of a linked video image that had none, in saved page content) | `tools/build-content.mjs` `imageBlock()` | no, generated, not captured; owner to review (`backwindow`, `buenos-aires`, `rearwindowseries`) |
 | "Past workshop" (head and card label) | `cw_page_head()`, workshop card | yes (all) |
 | "Nothing posted here yet." (empty state default) | `template-parts/empty-state.php` | yes (`category-buenos-aires`) |
 | "Page not found", "That page does not exist or has moved.", "Go to the home page" | `404.php` | no |

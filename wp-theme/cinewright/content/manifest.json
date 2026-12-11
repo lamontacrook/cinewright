@@ -87,7 +87,8 @@
 			"button without a link was dropped: \"Watch Excerpt\"",
 			"countdown: the page has a countdown (dropped; target date is in the past or unknown)",
 			"button without a link was dropped: \"Book Tickets\"",
-			"dead internal link: /whorkshops/ (no such page in the inventory)"
+			"dead internal link: /whorkshops/ (no such page in the inventory)",
+			"generated alt text, owner to review: \"Watch the video\" on the image linking to https://youtu.be/KgPpfXMbt7k"
 		]
 	},
 	{
@@ -115,7 +116,8 @@
 		"issues": [
 			"button without a link was dropped: \"Watch Faculty Talk\"",
 			"carousel: image carousel (5 images) converted to a static gallery",
-			"duplicated content: repeats the text of /argentina/"
+			"duplicated content: repeats the text of /argentina/",
+			"generated alt text, owner to review: \"Watch the video\" on the image linking to https://youtu.be/KgPpfXMbt7k"
 		]
 	},
 	{
@@ -355,7 +357,8 @@
 			"button without a link was dropped: \"Watch Excerpt\"",
 			"countdown: the page has a countdown (dropped; target date is in the past or unknown)",
 			"button without a link was dropped: \"Book Tickets\"",
-			"duplicated content: repeats the text of /backwindow/"
+			"duplicated content: repeats the text of /backwindow/",
+			"generated alt text, owner to review: \"Watch the video\" on the image linking to https://youtu.be/KgPpfXMbt7k"
 		]
 	},
 	{

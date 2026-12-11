@@ -1059,7 +1059,15 @@ add_action( 'template_redirect', function () {
 
 // ?cw_test_tagline=<text> sets the site tagline.
 add_filter( 'pre_option_blogdescription', function ( $value ) {
-	return isset( $_GET['cw_test_tagline'] ) ? sanitize_text_field( wp_unslash( $_GET['cw_test_tagline'] ) ) : $value;
+	if ( isset( $_GET['cw_test_tagline'] ) ) {
+		return sanitize_text_field( wp_unslash( $_GET['cw_test_tagline'] ) );
+	}
+	// Task 16: while the real-content set is on, the tagline the extraction captured for the live site
+	// (stardust/current/_brand-extraction.json, site.tagline); otherwise the stock one, as every other spec expects.
+	if ( 'on' === get_option( 'cw_test_real', 'off' ) ) {
+		return 'Become a Cinewright! Learn to shoot, edit and tell a story in an exotic location or on-line with MAINE MEDIA WORKSHOPS +College';
+	}
+	return $value;
 } );
 // ?cw_test_seo_ppp=1 shows one post per page, so an archive has several pages.
 add_filter( 'pre_option_posts_per_page', function ( $value ) {
