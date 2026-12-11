@@ -270,8 +270,8 @@
 		},
 		"status": "needs-review",
 		"issues": [
-			"dead internal link: /inquiries (no such page in the inventory)",
-			"a paragraph of pasted script text was dropped"
+			"pasted script text: a paragraph that looked like script was dropped",
+			"dead internal link: /inquiries (no such page in the inventory)"
 		]
 	},
 	{
@@ -286,7 +286,7 @@
 		"status": "needs-review",
 		"issues": [
 			"carousel: image carousel (8 images) converted to a static gallery",
-			"overlaps /sea-kayaking-mmw/ (inventory: the owner decides which to keep)"
+			"overlaps /sea-kayaking-mmw/; owner decides which to keep"
 		]
 	},
 	{
@@ -380,9 +380,9 @@
 		"meta": {
 			"_cw_status": "past"
 		},
-		"status": "ready",
+		"status": "needs-review",
 		"issues": [
-			"overlaps /kayaking/ (inventory: the owner decides which to keep)"
+			"overlaps /kayaking/; owner decides which to keep"
 		]
 	},
 	{

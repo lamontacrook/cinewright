@@ -221,7 +221,7 @@ function convert( $, run ) {
 			return [];
 		}
 		if ( /\bjQuery\s*\(|\bfunction\s*\(|\$\(\s*(window|document|['\u2018])/.test( plain( html ) ) ) {
-			run.note( 'a paragraph of pasted script text was dropped' );
+			run.flag( 'pasted script text: a paragraph that looked like script was dropped' );
 			return [];
 		}
 		return [ block( 'paragraph', null, `<p>${ html }</p>` ) ];
@@ -822,7 +822,7 @@ function testimonials() {
 			const settings = safeJson( $w.attr( 'data-settings' ) );
 			const m = String( $w.find( 'iframe' ).attr( 'src' ) || '' ).match( /player\.vimeo\.com\/video\/(\d+)/ );
 			if ( m ) {
-				videos.push( { vimeo_id: m[ 1 ], poster: settings.image_overlay && settings.image_overlay.url ? settings.image_overlay.url : null } );
+				videos.push( { vimeo_id: m[ 1 ], url: `https://vimeo.com/${ m[ 1 ] }`, poster: settings.image_overlay && settings.image_overlay.url ? settings.image_overlay.url : null } );
 			}
 		}
 	} );
@@ -833,7 +833,7 @@ function testimonials() {
 		items.push( { title: q.attribution, quote: q.quote, attribution: q.attribution, vimeo_id: '', poster: null } );
 	}
 	for ( const v of videos ) {
-		items.push( { title: `Vimeo ${ v.vimeo_id }`, quote: '', attribution: '', vimeo_id: v.vimeo_id, poster: v.poster } );
+		items.push( { title: v.url, quote: '', attribution: '', vimeo_id: v.vimeo_id, poster: v.poster } );
 	}
 	return items;
 }
@@ -901,6 +901,9 @@ for ( const e of inventory ) {
 		const of = dups.get( e.slug );
 		run.flag( `duplicated content: repeats the text of ${ of === 'index' ? 'the old home page (/)' : `/${ of }/` }` );
 	}
+	if ( OVERLAPS[ e.slug ] ) {
+		run.flag( `overlaps /${ OVERLAPS[ e.slug ] }/; owner decides which to keep` );
+	}
 	const issues = [ ...run.review ];
 	const tpl = templateFor( e );
 	if ( [ 'contact', 'newsletter' ].includes( e.archetype ) ) {
@@ -911,9 +914,6 @@ for ( const e of inventory ) {
 		issues.push( 'calendar template lists workshops; captured entries are past and need entering as workshop details' );
 	}
 	issues.push( ...run.notes );
-	if ( OVERLAPS[ e.slug ] ) {
-		issues.push( `overlaps /${ OVERLAPS[ e.slug ] }/ (inventory: the owner decides which to keep)` );
-	}
 	const meta = {};
 	if ( summary ) {
 		meta._cw_summary = summary;

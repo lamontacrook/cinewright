@@ -59,6 +59,9 @@ test.describe('content conversion (no WordPress)', () => {
     expect(by.index.issues[0]).toMatch(/front-page template/);
     expect(by['category-buenos-aires'].issues[0]).toBe('archive, rendered by the theme');
     for (const s of ['ciff', 'cinewright', 'rearwindowseries', 'registration-doc-school', 'newsletter', 'contact', 'backwindow', 'spain']) expect(by[s].status, s).toBe('needs-review');
+    expect(by['sea-kayaking-mmw'].status).toBe('needs-review');
+    expect(by['sea-kayaking-mmw'].issues).toContain('overlaps /kayaking/; owner decides which to keep');
+    expect(by['india-up-close'].issues.join(' ')).toMatch(/pasted script text/);
     expect(by.ciff.issues.join(' ')).toMatch(/raw HTML/);
     expect(by.cinewright.issues.join(' ')).toMatch(/video-only/);
     expect(by.rearwindowseries.issues.join(' ')).toMatch(/duplicated content: repeats the text of \/backwindow\//);
@@ -265,7 +268,26 @@ test.describe('importer: dry run, safety, writes', () => {
     'an inline event handler': ['<p onclick="x()">x</p>', /event/i],
     'a javascript: URL': ['<p><a href="javascript:alert(1)">x</a></p>', /javascript/i],
     'markup kses would change': ['<p>x</p><marquee>y</marquee>', /allowed|changed|markup/i],
-    'a form': ['<form action="/x"><input name="a"></form>', /./],
+    'a form': ['<form action="/x"><input name="a"></form>', /form/i],
+    'a shortcode with a value': ['<p>[foo=bar]</p>', /shortcode/i],
+    'a self-closing shortcode': ['<p>[foo/]</p>', /shortcode/i],
+    'a shortcode with a value and attributes': ['<p>[foo="a b" x=1]</p>', /shortcode/i],
+    'a shortcode inside an ordinary comment': ['<!-- keep [gallery ids="1,2"] -->\n<!-- wp:paragraph -->\n<p>x</p>\n<!-- /wp:paragraph -->', /shortcode/i],
+    'a shortcode right after a block comment': ['<!-- wp:paragraph -->[foo]<!-- /wp:paragraph -->', /shortcode/i],
+    'an svg with an event handler': ['<svg onload="x()"></svg>', /svg|event/i],
+    'a plain svg': ['<svg width="1"><circle/></svg>', /svg/i],
+    'an object': ['<object data="x"></object>', /object/i],
+    'an embed': ['<embed src="x">', /embed/i],
+    'an input': ['<p>x</p><input name="a">', /input/i],
+    'a textarea': ['<textarea></textarea>', /textarea/i],
+    'a select': ['<select><option>1</option></select>', /select/i],
+    'a button element': ['<button>Go</button>', /button/i],
+    'a link element': ['<link rel="stylesheet" href="x.css">', /link/i],
+    'a meta element': ['<meta http-equiv="refresh" content="0">', /meta/i],
+    'a base element': ['<base href="https://example.com/">', /base/i],
+    'a frame': ['<frame src="x">', /frame/i],
+    'a srcdoc attribute': ['<p srcdoc="x">y</p>', /srcdoc/i],
+    'a Custom HTML block': ['<!-- wp:html -->\n<p>x</p>\n<!-- /wp:html -->', /html block/i],
   };
   for (const [name, [content, reason]] of Object.entries(unsafe)) {
     test(`a file containing ${name} is skipped and listed, nothing is written`, async ({ request }) => {
@@ -378,18 +400,110 @@ test.describe('importer: dry run, safety, writes', () => {
     expect(r.result.results[0].message).toMatch(/more than one/i);
   });
 
-  test('with revisions off, the old content goes to _cw_import_backup once and the result says so', async ({ request }) => {
+  const backups = (meta) => Object.entries(meta).filter(([k]) => k.startsWith('_cw_import_backup')).map(([k, v]) => [k, v]);
+  const OLD = 'First old "quoted" \\ content';
+
+  test('a scheduled (future) page matches and keeps its status', async ({ request }) => {
     const m = [entry('imp-a')];
-    const seed = [{ slug: 'imp-a', type: 'page', status: 'publish', title: 'Imp A', content: 'First old "quoted" \\ content' }];
+    const seed = [{ slug: 'imp-a', type: 'page', status: 'future', date: '2036-01-02 03:04:05', title: 'Imp A', content: 'old' }];
+    const r = await run(request, { kind: 'import', manifest: m, files: { 'imp-a.html': para('Body.') }, seed, selected: ['imp-a'], observe: [{ slug: 'imp-a' }] });
+    expect(r.result.results[0].outcome).toBe('updated');
+    expect(r.posts[key('imp-a')]).toMatchObject({ status: 'future', date: '2036-01-02 03:04:05' });
+  });
+
+  test('a page with a parent is refused and the dry run names the parent', async ({ request }) => {
+    const m = [entry('imp-a')];
+    const seed = [
+      { slug: 'imp-b', type: 'page', status: 'publish', title: 'Parent B', content: 'b' },
+      { slug: 'imp-a', type: 'page', status: 'publish', title: 'A', content: 'old', as_child_of: 'imp-b' },
+    ];
+    const plan = await run(request, { kind: 'plan', manifest: m, files: { 'imp-a.html': para('Body.') }, seed });
+    expect(plan.result[0]).toMatchObject({ action: 'skip', selectable: false });
+    expect(plan.result[0].reason).toMatch(/parent Parent B \(\/imp-b\/\)/);
+    const r = await run(request, { kind: 'import', manifest: m, files: { 'imp-a.html': para('Body.') }, selected: ['imp-a'], observe: [{ slug: 'imp-a' }] });
+    expect(r.result.results[0].outcome).toBe('skipped');
+    expect(r.posts[key('imp-a')].content).toBe('old');
+  });
+
+  test('two pages with one slug: the dry run lists each candidate with its parent', async ({ request }) => {
+    const m = [entry('imp-a')];
+    const seed = [
+      { slug: 'imp-b', type: 'page', status: 'publish', title: 'Parent B', content: 'b' },
+      { slug: 'imp-a', type: 'page', status: 'publish', title: 'A one', content: 'one' },
+      { slug: 'imp-a', type: 'page', status: 'draft', title: 'A two', content: 'two', as_child_of: 'imp-b' },
+    ];
+    const plan = await run(request, { kind: 'plan', manifest: m, files: { 'imp-a.html': para('x') }, seed });
+    expect(plan.result[0].reason).toMatch(/more than one/i);
+    expect(plan.result[0].reason).toMatch(/no parent/);
+    expect(plan.result[0].reason).toMatch(/parent Parent B/);
+  });
+
+  test('a replaced page template is kept once in _cw_import_prev_template and named in the result', async ({ request }) => {
+    const m = [entry('imp-a', { template: 'templates/workshop.php' })];
+    const seed = [{ slug: 'imp-a', type: 'page', status: 'publish', title: 'A', content: 'old', meta: { _wp_page_template: 'elementor_header_footer' } }];
+    const r = await run(request, { kind: 'import', manifest: m, files: { 'imp-a.html': para('Body.') }, seed, selected: ['imp-a'], observe: [{ slug: 'imp-a' }] });
+    const p = r.posts[key('imp-a')];
+    expect(p.template).toBe('templates/workshop.php');
+    expect(p.meta._cw_import_prev_template).toBe('elementor_header_footer');
+    expect(r.result.results[0].message).toMatch(/elementor_header_footer.*_cw_import_prev_template/);
+    // a later template change does not overwrite the first value
+    const m2 = [entry('imp-a', { template: 'default' })];
+    const r2 = await run(request, { kind: 'import', manifest: m2, files: { 'imp-a.html': para('Body.') }, selected: ['imp-a'], observe: [{ slug: 'imp-a' }] });
+    expect(r2.posts[key('imp-a')].meta._cw_import_prev_template).toBe('elementor_header_footer');
+  });
+
+  test('with revisions off, the old content goes to _cw_import_backup and the result says so', async ({ request }) => {
+    const m = [entry('imp-a')];
+    const seed = [{ slug: 'imp-a', type: 'page', status: 'publish', title: 'Imp A', content: OLD }];
     const one = await run(request, { kind: 'import', manifest: m, files: { 'imp-a.html': para('Second.') }, seed, selected: ['imp-a'], revisions: false, observe: [{ slug: 'imp-a' }] });
     expect(one.result.results[0].outcome).toBe('updated');
     expect(one.result.results[0].message).toMatch(/_cw_import_backup/);
-    expect(one.posts[key('imp-a')].meta._cw_import_backup).toBe('First old "quoted" \\ content');
+    expect(one.posts[key('imp-a')].meta._cw_import_backup).toBe(OLD);
     expect(one.posts[key('imp-a')].revisions.length).toBe(0);
-    const two = await run(request, { kind: 'import', manifest: m, files: { 'imp-a.html': para('Third.') }, selected: ['imp-a'], revisions: false, observe: [{ slug: 'imp-a' }] });
+  });
+
+  test('a second import with revisions off never loses the content it replaces: the backup is kept, a per-run key holds the new old content', async ({ request }) => {
+    const m = [entry('imp-a')];
+    const seed = [{ slug: 'imp-a', type: 'page', status: 'publish', title: 'Imp A', content: OLD }];
+    await run(request, { kind: 'import', manifest: m, files: { 'imp-a.html': para('Second.') }, seed, selected: ['imp-a'], revisions: false, backup_suffix: 'RUN1' });
+    const two = await run(request, { kind: 'import', manifest: m, files: { 'imp-a.html': para('Third.') }, selected: ['imp-a'], revisions: false, backup_suffix: 'RUN2', observe: [{ slug: 'imp-a' }] });
     expect(two.result.results[0].outcome).toBe('updated');
-    expect(two.posts[key('imp-a')].meta._cw_import_backup).toBe('First old "quoted" \\ content');
-    expect(two.result.results[0].message).toMatch(/already/i);
+    const meta = two.posts[key('imp-a')].meta;
+    expect(meta._cw_import_backup).toBe(OLD); // untouched
+    expect(meta._cw_import_backup_RUN2.trim()).toBe(para('Second.'));
+    expect(two.result.results[0].message).toMatch(/_cw_import_backup_RUN2/);
+    expect(two.posts[key('imp-a')].content.trim()).toBe(para('Third.'));
+  });
+
+  test('when no backup can be stored the entry is skipped and the content is not changed', async ({ request }) => {
+    const m = [entry('imp-a')];
+    const seed = [{ slug: 'imp-a', type: 'page', status: 'publish', title: 'Imp A', content: 'Current content.', meta: { _cw_import_backup: 'earlier one', _cw_import_backup_RUN3: 'earlier two' } }];
+    const r = await run(request, { kind: 'import', manifest: m, files: { 'imp-a.html': para('New.') }, seed, selected: ['imp-a'], revisions: false, backup_suffix: 'RUN3', observe: [{ slug: 'imp-a' }] });
+    expect(r.result.results[0].outcome).toBe('skipped');
+    expect(r.result.results[0].message).toMatch(/could not be kept/i);
+    expect(r.posts[key('imp-a')].content).toBe('Current content.');
+    expect(r.posts[key('imp-a')].meta._cw_import_backup).toBe('earlier one');
+    expect(r.posts[key('imp-a')].meta._cw_import_backup_RUN3).toBe('earlier two');
+  });
+
+  test('a revisions limit of 1 prunes the revision, so the previous content is saved in a custom field after the update', async ({ request }) => {
+    const m = [entry('imp-a')];
+    const seed = [{ slug: 'imp-a', type: 'page', status: 'publish', title: 'Imp A', content: OLD }];
+    const r = await run(request, { kind: 'import', manifest: m, files: { 'imp-a.html': para('Second.') }, seed, selected: ['imp-a'], revisions: 1, observe: [{ slug: 'imp-a' }] });
+    expect(r.result.results[0].outcome).toBe('updated');
+    const p = r.posts[key('imp-a')];
+    const recoverable = p.revisions.includes(OLD) || backups(p.meta).some(([, v]) => v === OLD);
+    expect(recoverable).toBe(true);
+    if (!p.revisions.includes(OLD)) expect(r.result.results[0].message).toMatch(/_cw_import_backup/);
+    expect(p.content.trim()).toBe(para('Second.'));
+  });
+
+  test('with revisions on and unlimited, the old content is a revision and no backup field is written', async ({ request }) => {
+    const m = [entry('imp-a')];
+    const seed = [{ slug: 'imp-a', type: 'page', status: 'publish', title: 'Imp A', content: OLD }];
+    const r = await run(request, { kind: 'import', manifest: m, files: { 'imp-a.html': para('Second.') }, seed, selected: ['imp-a'], observe: [{ slug: 'imp-a' }] });
+    expect(r.posts[key('imp-a')].revisions).toContain(OLD);
+    expect(backups(r.posts[key('imp-a')].meta)).toEqual([]);
   });
 
   test('a page with Elementor data keeps it; the notice says to deactivate Elementor', async ({ request }) => {
@@ -464,6 +578,46 @@ test.describe('importer: dry run, safety, writes', () => {
     expect(after.result).toEqual(before.result);
   });
 
+  // The anonymous harness has no logged-in browser session, so the real handler is driven through
+  // do_action( 'admin_post_cw_import' ) in the test endpoint, with the redirect and wp_die captured.
+  test('admin_post action as an editor with a valid nonce is refused with 403 and changes nothing', async ({ request }) => {
+    const r = await run(request, { kind: 'admin_post', action: 'cw_import', as: 'editor', nonce: 'good', selected: ['artist-way'], observe: [{ slug: 'artist-way' }] });
+    expect(r.result.redirect).toBeNull();
+    expect(r.result.died.status).toBe(403);
+    expect(r.posts[key('artist-way')].found).toBe(false);
+    const t = await run(request, { kind: 'admin_post', action: 'cw_import_testimonials', as: 'editor', nonce: 'good' });
+    expect(t.result.died.status).toBe(403);
+    const none = await run(request, { kind: 'admin_post', action: 'cw_import', as: 'admin', nonce: 'none', selected: ['artist-way'], observe: [{ slug: 'artist-way' }] });
+    expect(none.result.died.status).toBe(403);
+    expect(none.posts[key('artist-way')].found).toBe(false);
+  });
+
+  test('admin_post action as an administrator with a valid nonce runs, redirects, and the screen shows the outcome', async ({ request }) => {
+    const r = await run(request, { kind: 'admin_post', action: 'cw_import', as: 'admin', nonce: 'good', selected: ['artist-way'], observe: [{ slug: 'artist-way' }] });
+    expect(r.result.died).toBeNull();
+    expect(r.result.redirect).toMatch(/themes\.php\?page=cw-setup&cw_done=1/);
+    expect(r.posts[key('artist-way')]).toMatchObject({ found: true, status: 'draft' });
+    expect(r.result.results_html).toContain('Import result');
+    expect(r.result.results_html).toMatch(/Artist Way<\/strong>: Created/);
+  });
+
+  test('the results screen escapes titles, messages and image URLs', async ({ request }) => {
+    const r = await run(request, { kind: 'results_escape' });
+    const html = r.result.html;
+    expect(html).not.toContain('<img src=x');
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
+    expect(html).toContain('&lt;script&gt;alert(2)&lt;/script&gt;');
+    expect(html).not.toContain('<b>');
+  });
+
+  test('the two import forms carry nonce fields with distinct ids', async ({ request }) => {
+    const r = await run(request, { kind: 'screen', manifest: [entry('imp-a')], files: { 'imp-a.html': para('A.') } });
+    const ids = [...r.result.html.matchAll(/<input type="hidden" id="([^"]+)" name="_wpnonce"/g)].map((m) => m[1]);
+    expect(ids.sort()).toEqual(['cw_import_nonce', 'cw_import_testimonials_nonce']);
+    expect(new Set([...r.result.html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])).size).toBe([...r.result.html.matchAll(/ id="([^"]+)"/g)].length);
+  });
+
   test('the setup screen lists every entry with its state, a nonce and escaped output', async ({ request }) => {
     const m = [entry('imp-a', { title: '<b>Bold</b> & "quoted"' }), entry('imp-b', { status: 'needs-review', issues: ['form: has <script>a form</script>'] })];
     const r = await run(request, { kind: 'screen', manifest: m, files: { 'imp-a.html': para('A.') } });
@@ -490,11 +644,27 @@ test.describe('importer: testimonials', () => {
     { title: 'Imp quote', quote: 'A captured “quote” with entities & marks.', attribution: 'Imp quote', vimeo_id: '', poster: null },
     { title: 'Imp video', quote: '', attribution: '', vimeo_id: '699437002', poster: null },
   ];
-  test.beforeEach(async ({ request }) => { await reset(request, [], ['Imp quote', 'Imp video', 'Imp two', 'David Jester', 'Gaetan Pelletier', 'Sharon Hughes', 'Vimeo 699437002', 'Vimeo 699376626', 'Vimeo 699378058']); });
+  test.beforeEach(async ({ request }) => { await reset(request, [], ['Imp quote', 'Imp video', 'Imp two', 'David Jester', 'Gaetan Pelletier', 'Sharon Hughes', 'https://vimeo.com/699437002', 'https://vimeo.com/699376626', 'https://vimeo.com/699378058']); });
 
   test('the real testimonials file validates and is planned as six drafts', async ({ request }) => {
     const r = await run(request, { kind: 'testimonials_plan' });
     expect(r.result.map((x) => x.action)).toEqual(Array(6).fill('create'));
+  });
+
+  test('video-only testimonials are titled with the captured Vimeo URL and titles are unique', async () => {
+    const t = JSON.parse(read('testimonials.json'));
+    for (const x of t.filter((y) => !y.quote)) expect(x.title).toBe(`https://vimeo.com/${x.vimeo_id}`);
+    for (const x of t.filter((y) => y.quote)) expect(x.title).toBe(x.attribution);
+    expect(new Set(t.map((x) => x.title)).size).toBe(t.length);
+  });
+
+  test('duplicate titles in the data are refused whole', async ({ request }) => {
+    const dup = [items[0], { ...items[1], title: items[0].title }];
+    const r = await run(request, { kind: 'testimonials_import', items: dup, observe_testimonials: ['Imp quote'] });
+    expect(r.result.ok).toBe(false);
+    expect(r.result.error).toBe('data');
+    expect(r.result.message).toMatch(/same title/i);
+    expect(r.testimonials['Imp quote'].count).toBe(0);
   });
 
   test('creates draft testimonials with meta, never a video date, and is idempotent', async ({ request }) => {

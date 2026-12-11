@@ -263,18 +263,31 @@ function cw_importer_check_content( string $content ): string {
 	if ( preg_match( '/<\s*style\b/i', $content ) ) {
 		return __( 'Contains a style tag.', 'cinewright' );
 	}
+	// Elements and attributes that are refused whatever kses would say.
+	if ( preg_match( '/<\s*(svg|object|embed|form|input|textarea|select|button|link|meta|base|frame|frameset|applet)\b/i', $content, $m ) ) {
+		/* translators: %s: HTML tag name. */
+		return sprintf( __( 'Contains a %s element, which is not allowed.', 'cinewright' ), strtolower( $m[1] ) );
+	}
+	if ( preg_match( '/\bsrcdoc\s*=/i', $content ) ) {
+		return __( 'Contains a srcdoc attribute, which is not allowed.', 'cinewright' );
+	}
+	if ( preg_match( '/<!--\s*wp:html\b/i', $content ) ) {
+		return __( 'Contains a Custom HTML block, which is not allowed.', 'cinewright' );
+	}
 	if ( preg_match( '/<[^>]*\son[a-z]+\s*=/i', $content ) ) {
 		return __( 'Contains an inline event handler attribute.', 'cinewright' );
 	}
 	if ( preg_match( '/(?:javascript|vbscript)\s*:/i', $content ) ) {
 		return __( 'Contains a javascript: URL.', 'cinewright' );
 	}
-	// Shortcodes: look outside block comments, remove the allow-list, and refuse any bracket tag left.
-	$bare = (string) preg_replace( '/<!--.*?-->/s', '', $content );
+	// Shortcodes: scan the raw content. Only block delimiter comments are removed first, so a
+	// shortcode inside an ordinary comment is still found. The allow-list is removed, then any
+	// bracket tag left ([tag], [tag attr], [tag=value], [tag/], [/tag]) is refused.
+	$bare = (string) preg_replace( '/<!--\s*\/?wp:[a-z0-9_-]+(?:\/[a-z0-9_-]+)?(?:\s+\{[^\n]*?\})?\s*\/?-->/', '', $content );
 	foreach ( cw_importer_allowed_shortcodes() as $tag ) {
-		$bare = (string) preg_replace( '/\[\/?' . preg_quote( $tag, '/' ) . '(?:\s[^\]]*)?\]/i', '', $bare );
+		$bare = (string) preg_replace( '/\[\/?' . preg_quote( $tag, '/' ) . '(?=[\s\/\]=])[^\]]*\]/i', '', $bare );
 	}
-	if ( preg_match( '/\[\/?[A-Za-z0-9_-]+(?:\s[^\]]*)?\]/', $bare ) ) {
+	if ( preg_match( '/\[\/?[A-Za-z0-9_-]+(?=[\s\/\]=])[^\]]*\]/', $bare ) ) {
 		return __( 'Contains a shortcode that is not allowed.', 'cinewright' );
 	}
 	// Anything wp_kses_post would remove or rewrite means the file is not plain post markup.
@@ -373,20 +386,20 @@ function cw_importer_prepare_content( string $content ): array {
 // ---------------------------------------------------------------------------------------------
 
 /**
- * Finds the existing post for a slug and type among published, draft, private and pending posts.
- * Trashed posts never match.
+ * Finds the existing post for a slug and type among published, scheduled, draft, private and
+ * pending posts. Trashed posts never match.
  *
  * @param string $slug Post name.
  * @param string $type page or post.
- * @return array{post: WP_Post|null, count: int}
+ * @return array{post: WP_Post|null, count: int, candidates: WP_Post[]}
  */
 function cw_importer_find_post( string $slug, string $type ): array {
 	$posts = get_posts(
 		array(
 			'name'             => $slug,
 			'post_type'        => $type,
-			'post_status'      => array( 'publish', 'draft', 'private', 'pending' ),
-			'posts_per_page'   => 3,
+			'post_status'      => array( 'publish', 'future', 'draft', 'private', 'pending' ),
+			'posts_per_page'   => 5,
 			'orderby'          => 'ID',
 			'order'            => 'ASC',
 			'no_found_rows'    => true,
@@ -394,9 +407,27 @@ function cw_importer_find_post( string $slug, string $type ): array {
 		)
 	);
 	return array(
-		'post'  => 1 === count( $posts ) ? $posts[0] : null,
-		'count' => count( $posts ),
+		'post'       => 1 === count( $posts ) ? $posts[0] : null,
+		'count'      => count( $posts ),
+		'candidates' => $posts,
 	);
+}
+
+/**
+ * Describes a post's parent for the dry run: "Title (/path/)" or "none".
+ *
+ * @param WP_Post $post Post.
+ */
+function cw_importer_parent_label( WP_Post $post ): string {
+	if ( ! $post->post_parent ) {
+		return __( 'no parent', 'cinewright' );
+	}
+	$parent = get_post( (int) $post->post_parent );
+	return $parent
+		/* translators: 1: parent title, 2: parent path. */
+		? sprintf( __( 'parent %1$s (/%2$s/)', 'cinewright' ), $parent->post_title, $parent->post_name )
+		/* translators: %d: parent post id. */
+		: sprintf( __( 'parent post %d', 'cinewright' ), $post->post_parent );
 }
 
 /**
@@ -434,6 +465,7 @@ function cw_importer_plan_entry( array $e, callable $reader ): array {
 		'meta'         => array(),
 		'template'     => '',
 		'notes'        => array(),
+		'parent'       => '',
 	);
 	$issues = implode( '; ', $e['issues'] );
 	if ( 'skip' === $e['status'] ) {
@@ -463,7 +495,21 @@ function cw_importer_plan_entry( array $e, callable $reader ): array {
 
 	$found = cw_importer_find_post( (string) $e['slug'], (string) $e['post_type'] );
 	if ( $found['count'] > 1 ) {
-		$row['reason'] = __( 'More than one page or post has this slug, so nothing is changed.', 'cinewright' );
+		$labels = array();
+		foreach ( $found['candidates'] as $c ) {
+			/* translators: 1: post id, 2: status, 3: parent description. */
+			$labels[] = sprintf( __( '#%1$d (%2$s, %3$s)', 'cinewright' ), $c->ID, $c->post_status, cw_importer_parent_label( $c ) );
+		}
+		/* translators: %s: list of matching posts. */
+		$row['reason'] = sprintf( __( 'More than one page or post has this slug, so nothing is changed: %s.', 'cinewright' ), implode( ', ', $labels ) );
+		return $row;
+	}
+	if ( $found['post'] && $found['post']->post_parent ) {
+		$row['post_id']     = (int) $found['post']->ID;
+		$row['post_status'] = $found['post']->post_status;
+		$row['parent']      = cw_importer_parent_label( $found['post'] );
+		/* translators: %s: parent description. */
+		$row['reason']      = sprintf( __( 'The existing page has a parent (%s), so the match is not certain and nothing is changed.', 'cinewright' ), $row['parent'] );
 		return $row;
 	}
 	$prepared             = cw_importer_prepare_content( $content );
@@ -549,18 +595,27 @@ function cw_importer_meta_empty( int $id, string $key ): bool {
 }
 
 /**
- * Applies the template and the allowed meta to a page.
+ * Applies the template and the allowed meta to a page. An existing page template that is replaced
+ * is kept, once, in _cw_import_prev_template.
  *
  * @param int                  $id    Post id.
  * @param array<string, mixed> $row   Plan row.
+ * @return string[] Notes for the result message.
  */
-function cw_importer_apply_meta( int $id, array $row ): void {
+function cw_importer_apply_meta( int $id, array $row ): array {
+	$notes = array();
 	if ( 'page' !== $row['post_type'] ) {
-		return;
+		return $notes;
 	}
 	if ( in_array( 'template', $row['changes'], true ) || 'create' === $row['action'] ) {
 		$tpl = (string) $row['template'];
 		if ( '' !== $tpl && ( 'default' === $tpl || cw_importer_template_available( $tpl ) ) ) {
+			$previous = (string) get_post_meta( $id, '_wp_page_template', true );
+			if ( '' !== $previous && $previous !== $tpl ) {
+				add_post_meta( $id, '_cw_import_prev_template', wp_slash( $previous ), true );
+				/* translators: 1: previous template, 2: new template. */
+				$notes[] = sprintf( __( 'The page template was changed from %1$s to %2$s; the old value is kept in the custom field _cw_import_prev_template.', 'cinewright' ), $previous, $tpl );
+			}
 			update_post_meta( $id, '_wp_page_template', $tpl );
 		}
 	}
@@ -572,6 +627,51 @@ function cw_importer_apply_meta( int $id, array $row ): void {
 			update_post_meta( $id, $key, wp_slash( $value ) );
 		}
 	}
+	return $notes;
+}
+
+/**
+ * Whether any _cw_import_backup* custom field of the post holds exactly this content.
+ *
+ * @param int    $id      Post id.
+ * @param string $content Content.
+ */
+function cw_importer_backup_exists( int $id, string $content ): bool {
+	foreach ( get_post_meta( $id ) as $key => $values ) {
+		if ( 0 === strpos( (string) $key, '_cw_import_backup' ) ) {
+			foreach ( (array) $values as $value ) {
+				if ( (string) maybe_unserialize( $value ) === $content ) {
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+/**
+ * Stores the previous content in a custom field without overwriting anything: _cw_import_backup
+ * when it is free, else a key for this run (_cw_import_backup_<UTC time>).
+ *
+ * @param int    $id      Post id.
+ * @param string $content Previous content.
+ * @return string The key that holds the content now, or '' when nothing could be stored.
+ */
+function cw_importer_store_backup( int $id, string $content ): string {
+	$suffix = (string) apply_filters( 'cw_importer_backup_suffix', gmdate( 'YmdHis' ), $id );
+	foreach ( array( '_cw_import_backup', '_cw_import_backup_' . preg_replace( '/[^A-Za-z0-9]/', '', $suffix ) ) as $key ) {
+		if ( metadata_exists( 'post', $id, $key ) ) {
+			if ( (string) get_metadata_raw( 'post', $id, $key, true ) === $content ) {
+				return $key;
+			}
+			continue;
+		}
+		add_post_meta( $id, $key, wp_slash( $content ), true );
+		if ( metadata_exists( 'post', $id, $key ) && (string) get_metadata_raw( 'post', $id, $key, true ) === $content ) {
+			return $key;
+		}
+	}
+	return '';
 }
 
 /**
@@ -620,28 +720,24 @@ function cw_importer_apply( array $row ): array {
 			return $result;
 		}
 		if ( $row['content_diff'] ) {
-			$old        = (string) $post->post_content;
-			$revisions  = post_type_supports( $post->post_type, 'revisions' ) && 0 !== wp_revisions_to_keep( $post );
-			$saved      = false;
-			if ( '' === trim( $old ) ) {
-				$saved = true; // nothing to keep
-			} elseif ( $revisions ) {
-				$saved = cw_importer_has_revision( $id, $old );
-				if ( ! $saved ) {
-					// Core stores the new content on update; store the content as it is now first.
-					wp_save_post_revision( $id );
-					$saved = cw_importer_has_revision( $id, $old );
+			$old       = (string) $post->post_content;
+			$has_old   = '' !== trim( $old );
+			$revisions = post_type_supports( $post->post_type, 'revisions' ) && 0 !== wp_revisions_to_keep( $post );
+			$where     = '';
+			// 1. A recoverable copy before anything is written: a revision, else a custom field.
+			if ( $has_old && $revisions ) {
+				if ( ! cw_importer_has_revision( $id, $old ) ) {
+					wp_save_post_revision( $id ); // core stores the new content on update; keep the current one first
+				}
+				if ( cw_importer_has_revision( $id, $old ) ) {
+					$where = 'revision';
 				}
 			}
-			$backup_note = '';
-			if ( ! $saved ) {
-				$stored = add_post_meta( $id, '_cw_import_backup', wp_slash( $old ), true );
-				if ( $stored ) {
-					$backup_note = $revisions
-						? __( 'A revision could not be confirmed, so the previous content was saved in the custom field _cw_import_backup.', 'cinewright' )
-						: __( 'Revisions are switched off, so the previous content was saved in the custom field _cw_import_backup.', 'cinewright' );
-				} else {
-					$backup_note = __( 'Revisions are switched off and the custom field _cw_import_backup already holds earlier content, which was left as it is. This run did not keep its previous content.', 'cinewright' );
+			if ( $has_old && '' === $where ) {
+				$where = cw_importer_store_backup( $id, $old );
+				if ( '' === $where ) {
+					$result['message'] = __( 'Skipped: the previous content could not be kept as a revision or in a custom field, so nothing was changed.', 'cinewright' );
+					return $result;
 				}
 			}
 			// Only the ID and the content: status, author, date, slug, parent and menu order are not touched.
@@ -661,13 +757,26 @@ function cw_importer_apply( array $row ): array {
 				$result['message'] = is_wp_error( $update ) ? $update->get_error_message() : __( 'The content could not be saved.', 'cinewright' );
 				return $result;
 			}
-			$notes[] = '' !== $backup_note ? $backup_note : __( 'Updated. The previous content is kept as a revision.', 'cinewright' );
 			$result['outcome'] = 'updated';
+			// 2. Check again: a revisions limit may have pruned the revision that held the old content.
+			if ( $has_old && ! cw_importer_has_revision( $id, $old ) && ! cw_importer_backup_exists( $id, $old ) ) {
+				$where = cw_importer_store_backup( $id, $old );
+			}
+			if ( ! $has_old ) {
+				$notes[] = __( 'Updated. The page had no content before.', 'cinewright' );
+			} elseif ( cw_importer_has_revision( $id, $old ) ) {
+				$notes[] = __( 'Updated. The previous content is kept as a revision.', 'cinewright' );
+			} elseif ( cw_importer_backup_exists( $id, $old ) ) {
+				/* translators: %s: custom field name. */
+				$notes[] = sprintf( __( 'Updated. Revisions are off or limited, so the previous content is saved in the custom field %s.', 'cinewright' ), '' !== $where && 'revision' !== $where ? $where : '_cw_import_backup' );
+			} else {
+				$notes[] = __( 'Updated, but the previous content could not be confirmed as saved anywhere. Check the page history.', 'cinewright' );
+			}
 		} else {
 			$notes[]           = __( 'The content already matches; only the template or meta was set.', 'cinewright' );
 			$result['outcome'] = 'updated';
 		}
-		cw_importer_apply_meta( $id, $row );
+		$notes = array_merge( $notes, cw_importer_apply_meta( $id, $row ) );
 	}
 
 	if ( $row['images']['unmapped'] ) {
@@ -779,7 +888,8 @@ function cw_importer_validate_testimonials( $data ) {
 	if ( ! is_array( $data ) || ! wp_is_numeric_array( $data ) || count( $data ) > 50 ) {
 		return $fail( __( 'The testimonials file is not a list.', 'cinewright' ) );
 	}
-	$keys = array( 'title', 'quote', 'attribution', 'vimeo_id', 'poster' );
+	$keys   = array( 'title', 'quote', 'attribution', 'vimeo_id', 'poster' );
+	$titles = array();
 	foreach ( $data as $i => $t ) {
 		if ( ! is_array( $t ) || array_diff( array_keys( $t ), $keys ) || array_diff( $keys, array_keys( $t ) ) ) {
 			/* translators: %d: item number. */
@@ -795,6 +905,11 @@ function cw_importer_validate_testimonials( $data ) {
 			/* translators: %d: item number. */
 			return $fail( sprintf( __( 'Testimonial %d has an empty or too long field.', 'cinewright' ), $i + 1 ) );
 		}
+		if ( isset( $titles[ $t['title'] ] ) ) {
+			/* translators: %d: item number. */
+			return $fail( sprintf( __( 'Testimonial %d has the same title as an earlier one.', 'cinewright' ), $i + 1 ) );
+		}
+		$titles[ $t['title'] ] = true;
 		if ( '' !== $t['vimeo_id'] && ! preg_match( '/^\d{5,12}$/', $t['vimeo_id'] ) ) {
 			/* translators: %d: item number. */
 			return $fail( sprintf( __( 'Testimonial %d: vimeo_id must be digits.', 'cinewright' ), $i + 1 ) );
@@ -1040,7 +1155,8 @@ function cw_importer_render_screen( $manifest = null, ?callable $reader = null )
 	echo '<h2>' . esc_html__( 'Pages and posts', 'cinewright' ) . '</h2>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	echo '<input type="hidden" name="action" value="cw_import" />';
-	wp_nonce_field( 'cw_import' );
+	echo '<input type="hidden" id="cw_import_nonce" name="_wpnonce" value="' . esc_attr( wp_create_nonce( 'cw_import' ) ) . '" />';
+	wp_referer_field();
 	echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Import', 'cinewright' ) . '</th><th>' . esc_html__( 'Page', 'cinewright' ) . '</th><th>' . esc_html__( 'Type', 'cinewright' ) . '</th><th>' . esc_html__( 'What would happen', 'cinewright' ) . '</th><th>' . esc_html__( 'Notes', 'cinewright' ) . '</th></tr></thead><tbody>';
 	foreach ( $plan as $row ) {
 		echo '<tr><td>';
@@ -1071,7 +1187,7 @@ function cw_importer_render_screen( $manifest = null, ?callable $reader = null )
 		echo esc_html( implode( ' ', $notes ) ) . '</td></tr>';
 	}
 	echo '</tbody></table><p>';
-	submit_button( __( 'Import selected', 'cinewright' ), 'primary', 'submit', false );
+	submit_button( __( 'Import selected', 'cinewright' ), 'primary', 'submit', false, array( 'id' => 'cw_import_submit' ) );
 	echo '</p></form>';
 
 	// Testimonials.
@@ -1084,12 +1200,13 @@ function cw_importer_render_screen( $manifest = null, ?callable $reader = null )
 	echo '<p>' . esc_html__( 'Creates the testimonials captured from the old home page as drafts. A testimonial whose title already exists is left alone. Publish them after you have checked them.', 'cinewright' ) . '</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	echo '<input type="hidden" name="action" value="cw_import_testimonials" />';
-	wp_nonce_field( 'cw_import_testimonials' );
+	echo '<input type="hidden" id="cw_import_testimonials_nonce" name="_wpnonce" value="' . esc_attr( wp_create_nonce( 'cw_import_testimonials' ) ) . '" />';
+	wp_referer_field( true );
 	echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Title', 'cinewright' ) . '</th><th>' . esc_html__( 'What would happen', 'cinewright' ) . '</th></tr></thead><tbody>';
 	foreach ( $tplan as $row ) {
 		echo '<tr><td>' . esc_html( $row['title'] ) . '</td><td>' . esc_html( 'create' === $row['action'] ? __( 'Create draft', 'cinewright' ) : __( 'Unchanged', 'cinewright' ) ) . '</td></tr>';
 	}
 	echo '</tbody></table><p>';
-	submit_button( __( 'Import testimonials', 'cinewright' ), 'secondary', 'submit', false );
+	submit_button( __( 'Import testimonials', 'cinewright' ), 'secondary', 'submit', false, array( 'id' => 'cw_import_testimonials_submit' ) );
 	echo '</p></form></div>';
 }

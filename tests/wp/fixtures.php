@@ -1229,3 +1229,313 @@ add_action( 'init', function () {
 	}
 	flush_rewrite_rules( false );
 }, 41 );
+
+// ---------------------------------------------------------------------------------------------
+// Importer (Task 14). /?cw_test_imp=1 with a POST field q = JSON. The importer needs an
+// administrator, an editor and a nonce, so the handler functions are driven from here: q.op is
+// reset | info | run; for run, q.kind is plan | import | screen | count | real_files |
+// testimonials_plan | testimonials_import. q.as = admin|editor|subscriber|none, q.nonce =
+// good|bad|none|other-action, q.manifest = array or "real", q.files = name => content (replaces the
+// theme's content files), q.seed = posts to create first, q.observe = posts to report afterwards.
+// ---------------------------------------------------------------------------------------------
+
+/** Acting user id for the importer tests. */
+function cw_test_imp_user( string $as ): int {
+	$map = array(
+		'editor'     => array( 'cw_imp_editor', 'editor' ),
+		'subscriber' => array( 'cw_sub', 'subscriber' ),
+	);
+	if ( 'none' === $as ) {
+		return 0;
+	}
+	if ( isset( $map[ $as ] ) ) {
+		$u = get_user_by( 'login', $map[ $as ][0] );
+		return $u ? (int) $u->ID : (int) wp_insert_user( array( 'user_login' => $map[ $as ][0], 'user_pass' => wp_generate_password(), 'role' => $map[ $as ][1] ) );
+	}
+	return (int) get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0];
+}
+
+/** Creates the posts listed in q.seed (slashed, as wp_insert_post expects). */
+function cw_test_imp_seed( array $seed ): void {
+	foreach ( $seed as $s ) {
+		$args = array(
+			'post_type'    => $s['type'] ?? 'page',
+			'post_status'  => $s['status'] ?? 'publish',
+			'post_name'    => $s['slug'],
+			'post_title'   => $s['title'] ?? $s['slug'],
+			'post_content' => $s['content'] ?? '',
+			'menu_order'   => (int) ( $s['menu_order'] ?? 0 ),
+		);
+		if ( ! empty( $s['trashed'] ) ) {
+			$args['post_status'] = 'publish';
+		}
+		if ( ! empty( $s['date'] ) ) {
+			$args['post_date']     = $s['date'];
+			$args['post_date_gmt'] = get_gmt_from_date( $s['date'] );
+		}
+		if ( ! empty( $s['as_child_of'] ) ) {
+			$parent = get_page_by_path( $s['as_child_of'] );
+			$args['post_parent'] = $parent ? $parent->ID : 0;
+		}
+		$id = wp_insert_post( wp_slash( $args ), true );
+		if ( is_wp_error( $id ) ) {
+			continue;
+		}
+		foreach ( (array) ( $s['meta'] ?? array() ) as $k => $v ) {
+			update_post_meta( $id, $k, wp_slash( $v ) );
+		}
+		if ( ! empty( $s['trashed'] ) ) {
+			wp_trash_post( $id );
+		}
+	}
+}
+
+/** One observed post: found, fields, all meta, and the contents of its revisions. */
+function cw_test_imp_observe( array $o ): array {
+	$posts = get_posts( array( 'name' => $o['slug'], 'post_type' => $o['type'] ?? 'page', 'post_status' => array( 'publish', 'draft', 'private', 'pending', 'future' ), 'posts_per_page' => 1, 'suppress_filters' => true ) );
+	if ( ! $posts ) {
+		return array( 'found' => false );
+	}
+	$p    = $posts[0];
+	$meta = array();
+	foreach ( get_post_meta( $p->ID ) as $k => $v ) {
+		$meta[ $k ] = $v[0];
+	}
+	return array(
+		'found'      => true,
+		'id'         => $p->ID,
+		'status'     => $p->post_status,
+		'content'    => $p->post_content,
+		'title'      => $p->post_title,
+		'name'       => $p->post_name,
+		'author'     => (int) $p->post_author,
+		'date'       => $p->post_date,
+		'parent'     => (int) $p->post_parent,
+		'menu_order' => (int) $p->menu_order,
+		'template'   => (string) get_post_meta( $p->ID, '_wp_page_template', true ),
+		'meta'       => $meta ? $meta : new stdClass(),
+		'revisions'  => array_map( function ( $r ) { return $r->post_content; }, array_values( wp_get_post_revisions( $p->ID ) ) ),
+	);
+}
+
+add_action( 'template_redirect', function () {
+	if ( ! isset( $_GET['cw_test_imp'] ) ) {
+		return;
+	}
+	global $wpdb;
+	nocache_headers();
+	header( 'Content-Type: application/json' );
+	$q   = json_decode( wp_unslash( $_POST['q'] ?? '{}' ), true );
+	$q   = is_array( $q ) ? $q : array();
+	$out = array();
+	$op  = $q['op'] ?? 'run';
+
+	if ( 'reset' === $op ) {
+		$names = array();
+		foreach ( (array) ( $q['slugs'] ?? array() ) as $slug ) {
+			$names[] = $slug;
+			$names[] = $slug . '__trashed';
+		}
+		$ids = array();
+		if ( $names ) {
+			$in  = implode( ',', array_fill( 0, count( $names ), '%s' ) );
+			$ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_name IN ($in) AND post_type NOT IN ('revision','attachment')", $names ) ); // phpcs:ignore
+		}
+		foreach ( (array) ( $q['titles'] ?? array() ) as $title ) {
+			$ids = array_merge( $ids, $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_title = %s AND post_type = 'cw_testimonial'", $title ) ) ); // phpcs:ignore
+		}
+		foreach ( array_unique( $ids ) as $id ) {
+			wp_delete_post( (int) $id, true );
+		}
+		echo wp_json_encode( array( 'result' => array( 'deleted' => count( array_unique( $ids ) ) ) ) );
+		exit;
+	}
+
+	if ( 'info' === $op ) {
+		$id   = cw_test_image();
+		$meta = wp_get_attachment_metadata( $id );
+		$rel  = (string) get_post_meta( $id, '_wp_attached_file', true );
+		$dir  = dirname( $rel );
+		echo wp_json_encode( array( 'result' => array(
+			'id'           => $id,
+			'relative'     => $rel,
+			'sizeRelative' => ( '.' === $dir ? '' : $dir . '/' ) . $meta['sizes']['medium']['file'],
+			'baseurl'      => wp_get_upload_dir()['baseurl'],
+		) ) );
+		exit;
+	}
+
+	if ( ! function_exists( 'cw_importer_request' ) ) {
+		echo wp_json_encode( array( 'result' => array( 'ok' => false, 'error' => 'importer not loaded' ), 'posts' => new stdClass(), 'testimonials' => new stdClass() ) );
+		exit;
+	}
+
+	$kind = $q['kind'] ?? 'plan';
+	$as   = $q['as'] ?? 'admin';
+	// Seeds are made by an administrator, whoever acts afterwards.
+	wp_set_current_user( cw_test_imp_user( 'admin' ) );
+	cw_test_imp_seed( (array) ( $q['seed'] ?? array() ) );
+	$uid = cw_test_imp_user( $as );
+	wp_set_current_user( $uid );
+
+	$manifest = ( isset( $q['manifest'] ) && 'real' !== $q['manifest'] ) ? $q['manifest'] : null;
+	$reader   = null;
+	if ( isset( $q['files'] ) ) {
+		$files  = (array) $q['files'];
+		$reader = function ( $file ) use ( $files ) {
+			return array_key_exists( $file, $files ) ? $files[ $file ] : new WP_Error( 'cw_missing', 'File not found.' );
+		};
+	}
+	$items   = array_key_exists( 'items', $q ) ? $q['items'] : null;
+	$action  = ( 'testimonials_import' === $kind || 'cw_import_testimonials' === ( $q['action'] ?? '' ) ) ? 'cw_import_testimonials' : 'cw_import';
+	$n       = $q['nonce'] ?? 'good';
+	$request = array( 'cw_entries' => (array) ( $q['selected'] ?? array() ) );
+	if ( 'good' === $n ) {
+		$request['_wpnonce'] = wp_create_nonce( $action );
+	} elseif ( 'other-action' === $n ) {
+		$request['_wpnonce'] = wp_create_nonce( 'cw_other' );
+	} elseif ( 'bad' === $n ) {
+		$request['_wpnonce'] = 'not-a-nonce';
+	}
+	if ( array_key_exists( 'revisions', $q ) ) {
+		$keep = false === $q['revisions'] ? 0 : (int) $q['revisions'];
+		add_filter( 'wp_revisions_to_keep', function () use ( $keep ) { return $keep; }, 99 );
+	}
+	if ( isset( $q['backup_suffix'] ) ) {
+		add_filter( 'cw_importer_backup_suffix', function () use ( $q ) { return (string) $q['backup_suffix']; } );
+	}
+	$strip = function ( $rows ) {
+		if ( is_wp_error( $rows ) ) {
+			return array( 'error' => 'manifest', 'message' => $rows->get_error_message() );
+		}
+		foreach ( $rows as &$row ) {
+			unset( $row['content'], $row['file'] );
+		}
+		return $rows;
+	};
+
+	switch ( $kind ) {
+		case 'count':
+			foreach ( array( 'page', 'post', 'cw_testimonial' ) as $t ) {
+				$out[ $t ] = (array) wp_count_posts( $t );
+			}
+			break;
+		case 'plan':
+			$out = $strip( cw_importer_plan( $manifest, $reader ) );
+			break;
+		case 'screen':
+			require_once ABSPATH . 'wp-admin/includes/template.php';
+			ob_start();
+			cw_importer_render_screen( $manifest, $reader );
+			$out = array( 'html' => ob_get_clean() );
+			break;
+		case 'import':
+			$out = cw_importer_request( $request, $manifest, $reader );
+			$out['user'] = $uid;
+			$out['trashed_untouched'] = true;
+			foreach ( (array) ( $q['seed'] ?? array() ) as $s ) {
+				if ( ! empty( $s['trashed'] ) ) {
+					$t = get_posts( array( 'name' => $s['slug'] . '__trashed', 'post_type' => $s['type'] ?? 'page', 'post_status' => 'trash', 'posts_per_page' => 1 ) );
+					$out['trashed_untouched'] = $out['trashed_untouched'] && $t && $t[0]->post_content === $s['content'];
+				}
+			}
+			break;
+		case 'real_files':
+			$m = cw_importer_load_manifest();
+			if ( is_wp_error( $m ) ) {
+				$out = array( 'manifest_error' => $m->get_error_message(), 'count' => 0, 'checked' => 0, 'problems' => new stdClass() );
+				break;
+			}
+			$problems = array();
+			$checked  = 0;
+			foreach ( $m as $e ) {
+				if ( empty( $e['file'] ) ) {
+					continue;
+				}
+				++$checked;
+				$c = cw_importer_read_file( $e['file'] );
+				if ( is_wp_error( $c ) ) {
+					$problems[ $e['slug'] ] = $c->get_error_message();
+					continue;
+				}
+				$why = cw_importer_check_content( $c );
+				if ( '' !== $why ) {
+					$problems[ $e['slug'] ] = $why;
+				}
+			}
+			$out = array( 'manifest_error' => null, 'count' => count( $m ), 'checked' => $checked, 'problems' => (object) $problems );
+			break;
+		case 'testimonials_plan':
+			$out = cw_importer_testimonials_plan( $items );
+			$out = is_wp_error( $out ) ? array( 'error' => 'data', 'message' => $out->get_error_message() ) : $out;
+			break;
+		case 'testimonials_import':
+			$out = cw_importer_testimonials_request( $request, $items );
+			break;
+		case 'admin_post':
+			// The real handler through do_action( 'admin_post_cw_import' ): the redirect and wp_die are
+			// captured and printed from the shutdown hook, because both end the request.
+			$act = $q['action'] ?? 'cw_import';
+			$_POST = wp_slash( array( 'action' => $act, 'cw_entries' => (array) ( $q['selected'] ?? array() ) ) + ( isset( $request['_wpnonce'] ) ? array( '_wpnonce' => $request['_wpnonce'] ) : array() ) );
+			$cap = array( 'redirect' => null, 'died' => null );
+			add_filter( 'wp_redirect', function ( $location ) use ( &$cap ) { $cap['redirect'] = $location; return false; } );
+			add_filter( 'wp_die_handler', function () use ( &$cap ) {
+				return function ( $message, $title = '', $args = array() ) use ( &$cap ) {
+					$cap['died'] = array( 'message' => is_string( $message ) ? wp_strip_all_tags( $message ) : '', 'status' => (int) ( is_array( $args ) ? ( $args['response'] ?? 500 ) : 500 ) );
+					exit;
+				};
+			} );
+			$observe = (array) ( $q['observe'] ?? array() );
+			register_shutdown_function( function () use ( &$cap, $uid, $observe ) {
+				$posts = array();
+				foreach ( $observe as $o ) {
+					$posts[ ( $o['type'] ?? 'page' ) . ':' . $o['slug'] ] = cw_test_imp_observe( $o );
+				}
+				$html = '';
+				if ( ! empty( $cap['redirect'] ) ) {
+					$_GET['cw_done'] = '1';
+					require_once ABSPATH . 'wp-admin/includes/template.php';
+					wp_set_current_user( $uid );
+					ob_start();
+					cw_importer_render_results();
+					$html = ob_get_clean();
+				}
+				while ( ob_get_level() ) {
+					ob_end_clean();
+				}
+				header_remove( 'Content-Type' );
+				echo wp_json_encode( array( 'result' => array( 'redirect' => $cap['redirect'], 'died' => $cap['died'], 'results_html' => $html ), 'posts' => $posts ? $posts : new stdClass(), 'testimonials' => new stdClass() ) );
+			} );
+			do_action( 'admin_post_' . $act );
+			exit;
+		case 'results_escape':
+			require_once ABSPATH . 'wp-admin/includes/template.php';
+			$_GET['cw_done'] = '1';
+			set_transient( 'cw_import_result_' . $uid, array( 'ok' => true, 'error' => '', 'message' => '', 'results' => array( array( 'slug' => 'x', 'title' => '<img src=x onerror=alert(1)>', 'outcome' => 'created', 'message' => '<script>alert(2)</script> & "quoted"', 'post_id' => 0, 'images' => array( 'mapped' => 0, 'unmapped' => array( 'https://example.com/a.jpg?x=<b>' ) ) ) ) ), 60 );
+			ob_start();
+			cw_importer_render_results();
+			$out = array( 'html' => ob_get_clean() );
+			break;
+	}
+
+	$posts = array();
+	foreach ( (array) ( $q['observe'] ?? array() ) as $o ) {
+		$posts[ ( $o['type'] ?? 'page' ) . ':' . $o['slug'] ] = cw_test_imp_observe( $o );
+	}
+	$testimonials = array();
+	foreach ( (array) ( $q['observe_testimonials'] ?? array() ) as $title ) {
+		$found = get_posts( array( 'post_type' => 'cw_testimonial', 'title' => $title, 'post_status' => array( 'publish', 'draft', 'pending', 'private', 'future' ), 'posts_per_page' => -1, 'orderby' => 'ID', 'order' => 'ASC', 'suppress_filters' => true ) );
+		$entry = array( 'count' => count( $found ) );
+		if ( $found ) {
+			$p     = $found[0];
+			$meta  = array();
+			foreach ( get_post_meta( $p->ID ) as $k => $v ) {
+				$meta[ $k ] = $v[0];
+			}
+			$entry += array( 'status' => $p->post_status, 'type' => $p->post_type, 'content' => $p->post_content, 'meta' => $meta ? $meta : new stdClass(), 'thumbnail' => (int) get_post_thumbnail_id( $p->ID ) );
+		}
+		$testimonials[ $title ] = $entry;
+	}
+	echo wp_json_encode( array( 'result' => $out, 'posts' => $posts ? $posts : new stdClass(), 'testimonials' => $testimonials ? $testimonials : new stdClass() ), JSON_PARTIAL_OUTPUT_ON_ERROR );
+	exit;
+}, 1 );
