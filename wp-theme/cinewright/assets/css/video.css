@@ -6,4 +6,4 @@
 .video-facade__title { display: block; max-width: 80%; padding: var(--spacing-lg); font-family: var(--heading-font-family); font-weight: 600; font-size: var(--heading-sm); line-height: 1.25; color: var(--color-leader); overflow-wrap: anywhere; }
 .video-facade__play { position: absolute; right: var(--spacing-md); bottom: var(--spacing-md); width: 56px; height: 56px; border-radius: var(--radius-round); background: var(--color-safelight); box-shadow: var(--shadow-lift); }
 .video-facade__play::after { content: ""; position: absolute; left: 22px; top: 17px; border-left: 18px solid var(--color-slate); border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
-
+iframe.video-facade, iframe.vimeo-facade { border: 0; }

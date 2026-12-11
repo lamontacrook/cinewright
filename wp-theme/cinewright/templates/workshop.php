@@ -34,7 +34,7 @@ while ( have_posts() ) :
 	?>
 	<section data-section="body" class="body">
 		<div class="wrap">
-			<div class="entry-content" data-reveal>
+			<div class="entry-content">
 				<?php the_content(); ?>
 			</div>
 		</div>

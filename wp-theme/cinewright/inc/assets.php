@@ -255,7 +255,7 @@ add_action( 'wp_enqueue_scripts', 'cw_enqueue_motion' );
  * The theme's only script: reveal on scroll, stat count-up and the video facade. Footer, deferred,
  * front end only, no dependencies (so no jQuery). Versioned by the file's modification time.
  * A future Content-Security-Policy needs `frame-src player.vimeo.com www.youtube-nocookie.com`
- * (the player appears only after a click) and `script-src 'self'` plus the inline `html.js` line in header.php.
+ * (the player appears only after a click) and `script-src 'self'` (the theme prints no other script).
  */
 function cw_enqueue_motion(): void {
 	if ( is_admin() || is_customize_preview() ) {

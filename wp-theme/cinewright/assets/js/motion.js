@@ -1,6 +1,5 @@
 /* Cinewright: reveal when seen, stat count-up, video facade. No libraries; the page works without it. */
 (function (d, w) {
-	var root = d.documentElement;
 	var hosts = {
 		vimeo: [/^\d+$/, 'https://player.vimeo.com/video/', '?autoplay=1&dnt=1'],
 		youtube: [/^[\w-]{11}$/, 'https://www.youtube-nocookie.com/embed/', '?autoplay=1']
@@ -19,7 +18,7 @@
 				f.allow = 'autoplay; fullscreen; picture-in-picture';
 				f.allowFullscreen = true;
 				f.className = a.className;
-				f.style.border = 0;
+				f.referrerPolicy = 'strict-origin-when-cross-origin';
 				e.preventDefault();
 				a.replaceWith(f);
 				f.focus();
@@ -32,7 +31,7 @@
 
 	// Stats: the final text stays for screen readers; sighted users see 0 up to the value.
 	function count(el) {
-		var t = el.textContent, m = /^(\D*)(\d[\d,]*)(.*)$/.exec(t.trim()), n, s, r, t0;
+		var t = el.textContent, m = /^(\D*)(\d[\d,]*)(\D*)$/.exec(t.trim()), n, s, r, t0;
 		if (!m) return;
 		n = +m[2].replace(/,/g, '');
 		s = d.createElement('span');
@@ -50,22 +49,22 @@
 		});
 	}
 
-	// One observer for both. Reduced motion: nothing runs and CSS shows everything.
+	// One observer for both. Content is visible by default: only elements that start off screen are marked
+	// is-pending (hidden by CSS) and they are shown on entry. Without the observer, or with reduced motion,
+	// nothing is ever hidden.
 	var els = d.querySelectorAll('[data-reveal],.stat__n'), io, first = true;
-	if (!els.length || w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-	if (!w.IntersectionObserver) {
-		[].forEach.call(els, function (el) { el.classList.add('is-visible'); });
-		return;
-	}
-	root.classList.add('motion');
+	if (!els.length || !w.IntersectionObserver || w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 	io = new w.IntersectionObserver(function (list) {
 		list.forEach(function (x) {
 			var el = x.target;
-			if (!x.isIntersecting) return;
+			if (!x.isIntersecting) {
+				if (first && !el.matches('.stat__n')) el.classList.add('is-pending');
+				return;
+			}
 			io.unobserve(el);
 			if (el.matches('.stat__n')) count(el);
-			else {
-				if (first) el.style.transition = 'none'; // already in view at load: no fade
+			else if (el.classList.contains('is-pending')) {
+				el.classList.remove('is-pending');
 				el.classList.add('is-visible');
 			}
 		});

@@ -32,7 +32,7 @@ test.describe('motion script: file and loading', () => {
   });
 
   for (const path of ['/', '/classic/', '/ws-full/', '/embeds/']) {
-    test(`${path}: one deferred footer script, no jQuery, no inline handlers, html.js set before the CSS`, async ({ request }) => {
+    test(`${path}: one deferred footer script, no jQuery, no inline handlers, no inline script that hides or marks anything`, async ({ request }) => {
       const html = await (await request.get(path)).text();
       const tags = [...html.matchAll(/<script\b[^>]*>/gi)].map((m) => m[0]);
       const external = tags.filter((t) => /\ssrc=/i.test(t));
@@ -44,11 +44,8 @@ test.describe('motion script: file and loading', () => {
       const at = html.indexOf('assets/js/motion.js');
       expect(at).toBeGreaterThan(html.indexOf('</main>'));
       expect(at).toBeLessThan(html.indexOf('</body>'));
-      // The one inline script runs before the inline CSS, so nothing flashes.
-      const inline = html.indexOf('classList.add("js")') > -1 ? html.indexOf('classList.add("js")') : html.indexOf("classList.add('js')");
-      expect(inline).toBeGreaterThan(-1);
-      expect(inline).toBeLessThan(html.indexOf('id="cw-css"'));
-      expect(html.slice(0, html.indexOf('</head>'))).toContain('classList.add');
+      // Content is visible by default: no html.js class script is needed any more.
+      expect(html).not.toMatch(/classList\.add\(["']js["']\)/);
       // No inline event handlers anywhere.
       expect(html).not.toMatch(/<[a-z][^>]*\son[a-z]+\s*=/i);
     });
@@ -59,8 +56,9 @@ test.describe('motion script: file and loading', () => {
     expect(feed).not.toContain('motion.js');
   });
 
-  test('html gets the js class and the page runs without console errors', async ({ page }) => {
-    for (const path of ['/', '/classic/', '/ws-full/', '/embeds/', '/no-such-page-here/']) {
+  test('the pages run without console errors', async ({ page }) => {
+    const paths = ['/', '/classic/', '/ws-full/', '/embeds/', '/contact/', '/cal-test/', '/tpl-post-a/', '/category/uncategorized/', '/?s=zebraquartz', '/no-such-page-here/'];
+    for (const path of paths) {
       const errors = [];
       const onConsole = (m) => { if (m.type() === 'error') errors.push(m.text()); };
       page.on('console', onConsole);
@@ -68,7 +66,6 @@ test.describe('motion script: file and loading', () => {
       await blockVideoHosts(page);
       await page.goto(path);
       await page.waitForLoadState('load');
-      await expect(page.locator('html.js')).toHaveCount(1);
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
       await page.waitForTimeout(300);
       // The 404 page's own status is logged by the browser; nothing else may be.
@@ -92,63 +89,134 @@ test.describe('motion script: reveal', () => {
   });
 
   for (const path of ['/', '/ws-full/']) {
-    test(`${path}: below-the-fold [data-reveal] stay hidden until scrolled into view, then gain is-visible`, async ({ page }) => {
+    test(`${path}: off-screen [data-reveal] get is-pending, then is-visible once scrolled into view; in-view ones are never touched`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 720 });
       await page.goto(path);
       await page.waitForLoadState('load');
       const total = await page.locator('[data-reveal]').count();
       expect(total, 'data-reveal elements on ' + path).toBeGreaterThan(0);
-      // Let the first observer batch run: elements in view are visible at once.
       await page.waitForTimeout(250);
-      const below = await page.evaluate(() => [...document.querySelectorAll('[data-reveal]')]
-        .map((e, i) => [i, e.getBoundingClientRect().top > innerHeight + 50]).filter((x) => x[1]).map((x) => x[0]));
-      const inView = await page.evaluate(() => [...document.querySelectorAll('[data-reveal]')]
-        .map((e, i) => [i, e.getBoundingClientRect().bottom > 0 && e.getBoundingClientRect().top < innerHeight - 20]).filter((x) => x[1]).map((x) => x[0]));
+      const kinds = await page.evaluate(() => [...document.querySelectorAll('[data-reveal]')].map((e, i) => {
+        const r = e.getBoundingClientRect();
+        return { i, below: r.top > innerHeight + 50, inView: r.bottom > 0 && r.top < innerHeight - 20 };
+      }));
+      const below = kinds.filter((k) => k.below).map((k) => k.i);
       expect(below.length, 'some content starts below the fold').toBeGreaterThan(0);
-      for (const i of inView) {
-        const el = page.locator('[data-reveal]').nth(i);
-        await expect(el).toHaveClass(/is-visible/);
-        expect(Number(await el.evaluate((e) => getComputedStyle(e).opacity))).toBeGreaterThan(0.99);
+      for (const k of kinds.filter((k) => k.inView)) {
+        const el = page.locator('[data-reveal]').nth(k.i);
+        expect(await el.evaluate((e) => e.className)).not.toMatch(/is-pending|is-visible/);
+        expect(Number(await el.evaluate((e) => getComputedStyle(e).opacity))).toBe(1);
       }
       const last = page.locator('[data-reveal]').nth(below[below.length - 1]);
-      await expect(last).not.toHaveClass(/is-visible/);
+      await expect(last).toHaveClass(/is-pending/);
       expect(Number(await last.evaluate((e) => getComputedStyle(e).opacity))).toBeLessThan(0.05);
       await last.scrollIntoViewIfNeeded();
       await expect(last).toHaveClass(/is-visible/);
-      await expect.poll(async () => Number(await last.evaluate((e) => getComputedStyle(e).opacity))).toBeGreaterThan(0.99);
+      await expect(last).not.toHaveClass(/is-pending/);
+      await expect.poll(async () => Number(await last.evaluate((e) => getComputedStyle(e).opacity))).toBe(1);
     });
   }
 
-  test('reveal rules only exist under html.js and prefers-reduced-motion: no-preference', async ({ request }) => {
+  test('nothing in view at load is ever below opacity 1: sampled from the first animation frames', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__min = 1; window.__n = 0;
+      const tick = () => {
+        const h = innerHeight;
+        for (const e of document.querySelectorAll('[data-reveal]')) {
+          const r = e.getBoundingClientRect();
+          if (r.bottom > 0 && r.top < h - 20) window.__min = Math.min(window.__min, Number(getComputedStyle(e).opacity));
+        }
+        if (++window.__n < 90) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/');
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => window.__n)).toBeGreaterThan(20);
+    expect(await page.evaluate(() => window.__min)).toBe(1);
+  });
+
+  test('motion.js blocked (JavaScript on): every [data-reveal] is at opacity 1 at first paint and after 1s', async ({ page }) => {
+    await page.route('**/motion.js*', (route) => route.abort());
+    await page.addInitScript(() => {
+      window.__min = 1;
+      const tick = () => {
+        for (const e of document.querySelectorAll('[data-reveal]')) window.__min = Math.min(window.__min, Number(getComputedStyle(e).opacity));
+        if (performance.now() < 1200) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const ops = () => page.locator('[data-reveal]').evaluateAll((els) => els.map((e) => [getComputedStyle(e).opacity, getComputedStyle(e).transform]));
+    let now = await ops();
+    expect(now.length).toBeGreaterThan(0);
+    for (const [o, t] of now) { expect(o).toBe('1'); expect(t).toBe('none'); }
+    await page.waitForTimeout(1000);
+    now = await ops();
+    for (const [o, t] of now) { expect(o).toBe('1'); expect(t).toBe('none'); }
+    expect(await page.evaluate(() => window.__min)).toBe(1);
+    expect(await page.locator('.is-pending, .is-visible').count()).toBe(0);
+  });
+
+  test('without IntersectionObserver everything is visible and nothing logs an error', async ({ page }) => {
+    const errors = [];
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.addInitScript(() => { window.IntersectionObserver = undefined; });
+    await page.goto('/');
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(300);
+    expect(await page.locator('.is-pending, .is-visible').count()).toBe(0);
+    const ops = await page.locator('[data-reveal]').evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
+    expect(ops.length).toBeGreaterThan(0);
+    expect(new Set(ops)).toEqual(new Set(['1']));
+    expect(await page.locator('.stat__n').allInnerTexts()).toEqual(STATS);
+    expect(errors).toEqual([]);
+  });
+
+  test('print: pending elements are shown', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/');
+    await page.waitForTimeout(300);
+    expect(await page.locator('.is-pending').count(), 'some elements are pending on screen').toBeGreaterThan(0);
+    await page.emulateMedia({ media: 'print' });
+    const ops = await page.locator('[data-reveal]').evaluateAll((els) => els.map((e) => [getComputedStyle(e).opacity, getComputedStyle(e).transform]));
+    for (const [o, t] of ops) { expect(o).toBe('1'); expect(t).toBe('none'); }
+  });
+
+  test('reveal rules only exist for .is-pending and .is-visible, inside prefers-reduced-motion: no-preference (plus the print override)', async ({ request }) => {
     for (const path of ['/', '/ws-full/']) {
       let css = await inlineCss(request, path);
-      expect(css).toContain('data-reveal');
-      // Strip every no-preference block (balanced braces); nothing about reveals may remain outside.
-      const key = /@media\s*\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)\s*\{/g;
-      let m;
-      while ((m = key.exec(css))) {
-        let depth = 1, i = key.lastIndex;
-        while (depth && i < css.length) { depth += css[i] === '{' ? 1 : css[i] === '}' ? -1 : 0; i++; }
-        const block = css.slice(m.index, i);
-        if (block.includes('data-reveal')) {
-          for (const sel of block.match(/[^{}]*\[data-reveal\][^{]*\{/g) ?? []) expect(sel, sel).toMatch(/\.js\b/);
+      expect(css).toContain('is-pending');
+      expect(css).not.toContain('data-reveal');
+      expect(css).not.toMatch(/\.js\b[^{]*\{/);
+      expect(css).not.toContain('cw-show');
+      // Remove every no-preference block (balanced braces); nothing about reveals may remain outside, except print.
+      const strip = (re) => {
+        let m;
+        while ((m = re.exec(css))) {
+          let depth = 1, i = re.lastIndex;
+          while (depth && i < css.length) { depth += css[i] === '{' ? 1 : css[i] === '}' ? -1 : 0; i++; }
+          css = css.slice(0, m.index) + css.slice(i);
+          re.lastIndex = m.index;
         }
-        css = css.slice(0, m.index) + css.slice(i);
-        key.lastIndex = m.index;
-      }
-      expect(css, path).not.toContain('data-reveal');
+      };
+      strip(/@media\s*\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)\s*\{/g);
+      strip(/@media\s+print\s*\{/g);
+      expect(css, path).not.toMatch(/is-pending|is-visible/);
     }
   });
 
-  test('reduced motion: no classes added, everything visible at once, stats show captured values', async ({ browser }) => {
+  test('reduced motion: nothing is marked, everything visible at once, stats show captured values', async ({ browser }) => {
     const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL: ORIGIN, viewport: { width: 1280, height: 720 } });
     const page = await ctx.newPage();
     await page.goto('/');
     await page.waitForLoadState('load');
     await page.waitForTimeout(250);
     expect(await page.locator('[data-reveal]').count()).toBeGreaterThan(0);
-    expect(await page.locator('.is-visible').count()).toBe(0);
-    expect(await page.evaluate(() => document.documentElement.className.split(/\s+/).filter(Boolean))).toEqual(['js']);
+    expect(await page.locator('.is-visible, .is-pending').count()).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.className)).toBe('');
     const ops = await page.locator('[data-reveal]').evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
     expect(new Set(ops)).toEqual(new Set(['1']));
     expect(await page.locator('.stat__n').allInnerTexts()).toEqual(STATS);
@@ -156,7 +224,7 @@ test.describe('motion script: reveal', () => {
     await page.waitForTimeout(300);
     expect(await page.locator('.stat__n').allInnerTexts()).toEqual(STATS);
     expect(await page.locator('.stat__n *').count()).toBe(0);
-    expect(await page.locator('.is-visible').count()).toBe(0);
+    expect(await page.locator('.is-visible, .is-pending').count()).toBe(0);
     await ctx.close();
   });
 
@@ -171,12 +239,11 @@ test.describe('motion script: reveal', () => {
     await ctx.close();
   });
 
-  test('JavaScript off: stats show the captured values, all [data-reveal] content is visible, no js class', async ({ browser }) => {
+  test('JavaScript off: stats show the captured values, all [data-reveal] content is visible', async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL: ORIGIN, viewport: { width: 1280, height: 720 } });
     const page = await ctx.newPage();
     for (const path of ['/', '/ws-full/']) {
       await page.goto(path);
-      expect(await page.locator('html.js').count()).toBe(0);
       const els = await page.locator('[data-reveal]').evaluateAll((list) => list.map((e) => [getComputedStyle(e).opacity, getComputedStyle(e).visibility, getComputedStyle(e).transform]));
       expect(els.length).toBeGreaterThan(0);
       for (const [o, v, t] of els) { expect(o).toBe('1'); expect(v).toBe('visible'); expect(t).toBe('none'); }
@@ -259,6 +326,30 @@ test.describe('motion script: stats count-up', () => {
     expect(cls.reduce((a, c) => a + c.v, 0), JSON.stringify(cls)).toBe(0);
   });
 
+  test('decimal and dotted values are not animated; whole numbers still are', async ({ page }) => {
+    await page.route(/\/$/, async (route) => {
+      if (route.request().resourceType() !== 'document') return route.continue();
+      const res = await route.fetch();
+      let body = await res.text();
+      body = body.replace('<span class="stat__n">30+</span>', '<span class="stat__n">1.5k</span>').replace('<span class="stat__n">200+</span>', '<span class="stat__n">1.200</span>');
+      await route.fulfill({ response: res, body });
+    });
+    await page.goto('/');
+    await page.waitForLoadState('load');
+    expect(await page.locator('.stat__n').allInnerTexts()).toEqual(['1.5k', '1.200', '6']);
+    await page.evaluate(() => {
+      window.__muts = [0, 0, 0];
+      document.querySelectorAll('.stat__n').forEach((n, i) => new MutationObserver((l) => { window.__muts[i] += l.length; }).observe(n, { childList: true, subtree: true, characterData: true }));
+    });
+    await page.locator('.stats').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(2200);
+    const muts = await page.evaluate(() => window.__muts);
+    expect(muts[0], 'decimal').toBe(0);
+    expect(muts[1], 'dotted thousands').toBe(0);
+    expect(muts[2], 'whole number animates').toBeGreaterThan(0);
+    expect(await page.locator('.stat__n').allInnerTexts()).toEqual(['1.5k', '1.200', '6']);
+  });
+
   test('a page without stats or facades runs the script without errors', async ({ page }) => {
     const errors = [];
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -299,6 +390,9 @@ test.describe('motion script: video facade', () => {
     await expect(frame).toHaveAttribute('allow', 'autoplay; fullscreen; picture-in-picture');
     expect(await frame.evaluate((f) => f.hasAttribute('allowfullscreen'))).toBe(true);
     expect(await frame.evaluate((f) => f.hasAttribute('loading'))).toBe(false);
+    await expect(frame).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    expect(await frame.evaluate((f) => f.hasAttribute('style'))).toBe(false);
+    expect(await frame.evaluate((f) => getComputedStyle(f).borderTopWidth)).toBe('0px');
     expect(await page.locator(`a[data-vimeo="76979871"]`).count()).toBe(0);
     expect(await parent.evaluate((p) => p.querySelectorAll('iframe').length)).toBe(1);
     expect(await page.evaluate(() => document.activeElement && document.activeElement.tagName)).toBe('IFRAME');

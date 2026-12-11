@@ -37,11 +37,10 @@
   .page-head--split .page-head__poster { grid-column: 2; grid-row: 1 / span 6; }
 }
 
-/* Reveal on scroll (assets/js/motion.js). Hidden only when the script can run (html.js) and motion is welcome.
-   If the script never starts (no html.motion), everything shows after 3s. */
+/* Reveal on scroll (assets/js/motion.js). Content is visible by default; the script marks only elements that start
+   off screen as is-pending, then swaps in is-visible when they arrive. Never hidden when printing. */
 @media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal] { opacity: 0; transform: translateY(1rem); transition: opacity 700ms var(--ease-expo), transform 700ms var(--ease-expo); animation: cw-show 0s 3s forwards; }
-  .js.motion [data-reveal] { animation: none; }
-  .js [data-reveal].is-visible { opacity: 1; transform: none; }
-  @keyframes cw-show { to { opacity: 1; transform: none; } }
+  .is-pending { opacity: 0; transform: translateY(1rem); }
+  .is-visible { transition: opacity 700ms var(--ease-expo), transform 700ms var(--ease-expo); }
 }
+@media print { .is-pending { opacity: 1 !important; transform: none !important; } }
