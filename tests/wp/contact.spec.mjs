@@ -575,8 +575,13 @@ test.describe('fix round 1: caps, proxy-safe limits, bounds', () => {
     const last = await bad();
     expect(last).not.toContain('cw_form=');
     expect(last).toContain('error=expired');
+    expect(last).toContain('cw_cap=expired');
     await page.goto(last);
-    expect(await page.locator('.notice').count()).toBe(0);
+    // Task 15: a generic error notice, not a silent plain form. The form is still there, and empty.
+    expect(await page.locator('.notice[role="alert"]').count()).toBe(1);
+    expect(await page.locator('.notice[role="alert"] .notice__title').innerText()).toBe('This form has expired. Send your message again.');
+    expect(await page.locator('.notice li').count()).toBe(0);
+    expect(await page.locator('form.contact-form').count()).toBe(1);
     expect(await page.inputValue('#cw-message')).toBe('');
     // Another client is not affected.
     await ctl(request, 'client-other-visitor');

@@ -35,5 +35,13 @@ if ( have_posts() ) :
 	<?php
 	get_template_part( 'template-parts/pagination' );
 else :
-	get_template_part( 'template-parts/empty-state', null, array( 'search' => $cw_search ) );
+	get_template_part(
+		'template-parts/empty-state',
+		null,
+		array(
+			'search'  => $cw_search,
+			'heading' => $cw_search ? __( 'Nothing matched your search.', 'cinewright' ) : '',
+			'text'    => $cw_search ? __( 'Try a different word.', 'cinewright' ) : '',
+		)
+	);
 endif;

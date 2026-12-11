@@ -69,10 +69,11 @@ test.describe('content conversion (no WordPress)', () => {
     expect(by['registration-doc-school'].issues).toContain('keeps Forminator payment form; import by hand');
     expect(read('registration-doc-school.html')).toContain('[forminator_form id="1990"]');
     expect(by.newsletter.issues.join(' ')).toMatch(/\[newsletter\]/);
-    for (const s of ['contact', 'newsletter']) {
-      expect(by[s].template, s).toBe('');
-      expect(by[s].issues, s).toContain('template assigned by the theme');
-    }
+    // Task 15: the contact page gets the contact template from the manifest; the newsletter page keeps the plain one.
+    expect(by.contact.template).toBe('templates/contact.php');
+    expect(by.contact.issues).not.toContain('template assigned by the theme');
+    expect(by.newsletter.template).toBe('');
+    expect(by.newsletter.issues).toContain('template assigned by the theme');
     expect(by.calendar.template).toBe('templates/calendar.php');
     expect(by.calendar.status).toBe('needs-review');
     expect(by.calendar.issues).toContain('calendar template lists workshops; captured entries are past and need entering as workshop details');
@@ -80,7 +81,7 @@ test.describe('content conversion (no WordPress)', () => {
     expect(by['dancing-in-the-streets'].post_type).toBe('post');
     expect(by.spain.template).toBe('templates/workshop.php');
     expect(by['artist-way'].template).toBe('templates/workshop.php');
-    expect(by.contact.template).toBe('');
+    expect(by.contact.template).toBe('templates/contact.php');
     // Past status only where the inventory says so; never any other meta.
     for (const p of inventory) {
       const m = by[p.slug];

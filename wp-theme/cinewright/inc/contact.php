@@ -233,7 +233,7 @@ function cw_contact_take( $key ): ?array {
  */
 function cw_contact_is_result_request(): bool {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- presence check only.
-	return is_page_template( CW_CONTACT_TEMPLATE ) && ( isset( $_GET['sent'] ) || isset( $_GET['error'] ) || isset( $_GET['cw_form'] ) );
+	return is_page_template( CW_CONTACT_TEMPLATE ) && ( isset( $_GET['sent'] ) || isset( $_GET['error'] ) || isset( $_GET['cw_form'] ) || isset( $_GET['cw_cap'] ) );
 }
 
 /**
@@ -277,6 +277,13 @@ function cw_contact_state(): array {
 				$state['errors'][ $field ] = (string) $code;
 			}
 		}
+	}
+	// Over the failure limits nothing was stored and the redirect carries cw_cap=<code>: show the generic error, never a silent plain form.
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only result view; only a fixed list of codes is used.
+	if ( 'error' !== $state['view'] && isset( $_GET['cw_cap'] ) ) {
+		$code          = is_string( $_GET['cw_cap'] ) ? sanitize_key( wp_unslash( $_GET['cw_cap'] ) ) : '';
+		$state['view'] = 'error';
+		$state['code'] = in_array( $code, array( 'expired', 'rate', 'mail' ), true ) ? $code : 'invalid';
 	}
 	return $state;
 }
@@ -371,7 +378,13 @@ function cw_contact_redirect( string $back, array $query ): void {
 function cw_contact_fail( string $back, string $code, array $values, array $errors = array() ): void {
 	// Over the failure limits nothing is stored; the redirect carries the code only.
 	if ( ! cw_contact_fail_allow() ) {
-		cw_contact_redirect( $back, array( 'error' => $code ) );
+		cw_contact_redirect(
+			$back,
+			array(
+				'error'  => $code,
+				'cw_cap' => $code,
+			)
+		);
 	}
 	$key = cw_contact_store(
 		array(

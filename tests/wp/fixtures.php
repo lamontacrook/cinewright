@@ -4,6 +4,10 @@
  * Creates any missing fixture page; safe to run on every request.
  */
 add_action( 'init', function () {
+	// While the real-content set is on (Task 15) the fixture pages that share a slug are parked; do not recreate them.
+	if ( 'on' === get_option( 'cw_test_real', 'off' ) ) {
+		return;
+	}
 	$slugs = array(
 		// The front page carries a block so the "no block library on the front page" rule is tested.
 		'home'                      => array( 'Home', array( 'post_content' => "<!-- wp:paragraph -->\n<p>Home content.</p>\n<!-- /wp:paragraph -->" ) ),
@@ -1648,3 +1652,130 @@ add_action( 'init', function () {
 	echo wp_json_encode( $out ); // phpcs:ignore
 	exit;
 }, 60 );
+
+// ---------------------------------------------------------------------------------------------
+// Task 15: the real Cinewright content, for the accessibility gate and the static snapshot only.
+// /?cw_test_real=on creates the manifest's pages (and the testimonials) with the theme's importer, loads the
+// needs-review files straight as page content (test only: the importer refuses them until reviewed), assigns each
+// page the manifest template and publishes everything. /?cw_test_real=off removes all of it again.
+// Gate: nothing happens unless the request asks, so every other spec sees only its own fixtures. Fixture pages whose
+// slug the real set also uses (contact, newsletter, ...) are renamed "cwfx-<slug>" while the set is on and restored
+// when it is switched off. Everything created is marked with the post meta _cw_test_real.
+// ---------------------------------------------------------------------------------------------
+function cw_test_real( bool $on ): array {
+	global $wpdb;
+	$state = (string) get_option( 'cw_test_real', 'off' );
+	if ( ( $on && 'on' === $state ) || ( ! $on && 'off' === $state ) ) {
+		return array( 'ok' => true, 'state' => $state, 'changed' => false );
+	}
+	if ( ! function_exists( 'cw_importer_request' ) ) {
+		return array( 'ok' => false, 'error' => 'importer not loaded' );
+	}
+	$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+	wp_set_current_user( $admins ? (int) $admins[0] : 1 );
+
+	if ( ! $on ) {
+		$real = $wpdb->get_col( "SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_cw_test_real'" ); // phpcs:ignore
+		foreach ( $real as $id ) {
+			wp_delete_post( (int) $id, true );
+		}
+		$parked = $wpdb->get_results( "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_cw_test_parked'" ); // phpcs:ignore
+		foreach ( $parked as $row ) {
+			$wpdb->update( $wpdb->posts, array( 'post_name' => $row->meta_value ), array( 'ID' => (int) $row->post_id ) );
+			delete_post_meta( (int) $row->post_id, '_cw_test_parked' );
+			clean_post_cache( (int) $row->post_id );
+		}
+		update_option( 'cw_test_real', 'off', false );
+		return array( 'ok' => true, 'state' => 'off', 'changed' => true, 'removed' => count( $real ), 'restored' => count( $parked ) );
+	}
+
+	$manifest = cw_importer_load_manifest();
+	if ( is_wp_error( $manifest ) ) {
+		return array( 'ok' => false, 'error' => $manifest->get_error_message() );
+	}
+	// 1. Park the fixture pages that share a slug with the real set.
+	foreach ( $manifest as $e ) {
+		if ( 'skip' === $e['status'] ) {
+			continue;
+		}
+		foreach ( array( 'page', 'post' ) as $type ) {
+			$p = get_page_by_path( $e['slug'], OBJECT, $type );
+			if ( $p ) {
+				$wpdb->update( $wpdb->posts, array( 'post_name' => 'cwfx-' . $e['slug'] ), array( 'ID' => (int) $p->ID ) );
+				update_post_meta( $p->ID, '_cw_test_parked', $e['slug'] );
+				clean_post_cache( $p->ID );
+			}
+		}
+	}
+	$before = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts}" ); // phpcs:ignore
+	// 2. The importer creates the ready entries and the testimonials (as drafts).
+	$ready  = array();
+	foreach ( $manifest as $e ) {
+		if ( 'ready' === $e['status'] ) {
+			$ready[] = $e['slug'];
+		}
+	}
+	$imp  = cw_importer_request( array( '_wpnonce' => wp_create_nonce( 'cw_import' ), 'cw_entries' => $ready ) );
+	$tes  = cw_importer_testimonials_request( array( '_wpnonce' => wp_create_nonce( 'cw_import_testimonials' ) ) );
+	// 3. Needs-review entries: the file as page content, bypassing the importer's refusal.
+	foreach ( $manifest as $e ) {
+		if ( 'needs-review' !== $e['status'] ) {
+			continue;
+		}
+		$raw = cw_importer_read_file( (string) $e['file'] );
+		if ( is_wp_error( $raw ) ) {
+			continue;
+		}
+		$prepared = cw_importer_prepare_content( trim( (string) $raw ) );
+		$id       = wp_insert_post(
+			wp_slash(
+				array(
+					'post_type'    => $e['post_type'],
+					'post_status'  => 'publish',
+					'post_name'    => $e['slug'],
+					'post_title'   => $e['title'],
+					'post_content' => $prepared['content'],
+				)
+			),
+			true
+		);
+		if ( is_wp_error( $id ) || ! $id ) {
+			continue;
+		}
+		if ( '' !== $e['template'] && 'default' !== $e['template'] ) {
+			update_post_meta( $id, '_wp_page_template', $e['template'] );
+		}
+		foreach ( (array) $e['meta'] as $k => $v ) {
+			update_post_meta( $id, $k, $v );
+		}
+	}
+	// 4. Publish the importer's drafts and mark everything new.
+	$after = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts}" ); // phpcs:ignore
+	foreach ( array_diff( $after, $before ) as $id ) {
+		$id = (int) $id;
+		$p  = get_post( $id );
+		if ( $p && 'draft' === $p->post_status && in_array( $p->post_type, array( 'page', 'post', 'cw_testimonial' ), true ) ) {
+			wp_update_post( array( 'ID' => $id, 'post_status' => 'publish' ) );
+		}
+		update_post_meta( $id, '_cw_test_real', '1' );
+	}
+	update_option( 'cw_test_real', 'on', false );
+	$count = function ( array $r ): array {
+		$c = array();
+		foreach ( (array) ( $r['results'] ?? array() ) as $x ) {
+			$c[ $x['outcome'] ] = ( $c[ $x['outcome'] ] ?? 0 ) + 1;
+		}
+		return $c;
+	};
+	return array( 'ok' => true, 'state' => 'on', 'changed' => true, 'imported' => $count( $imp ), 'testimonials' => $count( $tes ), 'import_error' => $imp['error'] ?? '' );
+}
+
+add_action( 'init', function () {
+	if ( ! isset( $_GET['cw_test_real'] ) ) {
+		return;
+	}
+	nocache_headers();
+	header( 'Content-Type: application/json' );
+	echo wp_json_encode( cw_test_real( 'on' === sanitize_key( wp_unslash( $_GET['cw_test_real'] ) ) ) ); // phpcs:ignore
+	exit;
+}, 80 );

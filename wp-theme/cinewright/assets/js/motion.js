@@ -5,7 +5,7 @@
 		youtube: [/^[\w-]{11}$/, 'https://www.youtube-nocookie.com/embed/', '?autoplay=1']
 	};
 
-	// Facade link to player: click, Enter (a click) or Space. Modified clicks and unchecked ids keep the link.
+	// Facade link to player: click, Enter or Space. Modified clicks and unchecked ids keep the link.
 	function play(e) {
 		var a = e.target.closest('a[data-vimeo],a[data-youtube]'), k, id, f;
 		if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || (e.type == 'keydown' && e.key != ' ')) return;
@@ -29,7 +29,13 @@
 	d.addEventListener('click', play);
 	d.addEventListener('keydown', play);
 
-	// Stats: the final text stays for screen readers; sighted users see 0 up to the value.
+	// Escape closes the menu, focus back on its toggle.
+	d.addEventListener('keydown', function (e) {
+		var m = d.querySelector('.nav-menu[open]');
+		if (e.key == 'Escape' && m) { m.open = false; m.firstElementChild.focus(); }
+	});
+
+	// Stats: the final text stays for screen readers; others see 0 count up.
 	function count(el) {
 		var t = el.textContent, m = /^(\D*)(\d[\d,]*)(\D*)$/.exec(t.trim()), n, s, r, t0;
 		if (!m) return;
@@ -49,9 +55,8 @@
 		});
 	}
 
-	// One observer for both. Content is visible by default: only elements that start off screen are marked
-	// is-pending (hidden by CSS) and they are shown on entry. Without the observer, or with reduced motion,
-	// nothing is ever hidden.
+	// One observer for both. Content shows by default: only elements that start off screen get is-pending
+	// (hidden by CSS) until they enter. Without the observer, or with reduced motion, nothing is hidden.
 	var els = d.querySelectorAll('[data-reveal],.stat__n'), io, first = true;
 	if (!els.length || !w.IntersectionObserver || w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 	io = new w.IntersectionObserver(function (list) {

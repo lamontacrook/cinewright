@@ -253,6 +253,8 @@ test.describe('search', () => {
     expect(await page.locator('h1').count()).toBe(1);
     const empty = page.locator('section[data-section="empty-state"]');
     expect(await empty.locator('h2').count()).toBe(1);
+    expect(await empty.locator('h2').innerText()).toBe('Nothing matched your search.');
+    expect(await empty.innerText()).not.toContain('Nothing posted here yet.');
     expect(await empty.locator('form[role="search"]').count()).toBe(1);
     expect(await page.locator('main form[role="search"]').count()).toBe(1);
     expect(await page.locator('article.post-card').count()).toBe(0);

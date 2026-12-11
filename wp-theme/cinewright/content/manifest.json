@@ -176,14 +176,13 @@
 		"slug": "contact",
 		"title": "Contact",
 		"post_type": "page",
-		"template": "",
+		"template": "templates/contact.php",
 		"file": "contact.html",
 		"meta": {},
 		"status": "needs-review",
 		"issues": [
 			"form: Elementor form \"New Form\" (not importable; the theme has its own forms)",
-			"slider: Slide Anything testimonial slider converted to static quotes (shortcode id not recoverable from the capture)",
-			"template assigned by the theme"
+			"slider: Slide Anything testimonial slider converted to static quotes (shortcode id not recoverable from the capture)"
 		]
 	},
 	{

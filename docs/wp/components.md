@@ -122,6 +122,8 @@ Template wording not in the capture. "In a prototype" means the string appears i
 | "Previous", "Next" (links to neighbouring posts) | `single.php` | yes (`category-buenos-aires`) |
 | "Post navigation" (nav label) | `single.php` | no |
 | "Search" (label of the search field and its button) | `searchform.php` | no |
+| "Nothing matched your search.", "Try a different word." (search with no results; replaces the "Nothing posted here yet." default there) | `template-parts/post-list.php` | no |
+| "Send me an inquiry" form error notice for a client over the failure limit: the generic "Your message was not sent." family (`invalid`, `expired`, `rate`, `mail` messages) | `inc/contact.php` | no |
 | "Page not found", "That page does not exist or has moved.", "Go to the home page", "See the calendar" (the 404 links home and to the calendar) | `404.php` | no |
 | "Newsletter sign-up is not set up yet. Choose a provider, then replace this shortcode." (shown only to people who can edit pages) | `inc/content.php` | no (the shape file leaves the sign-up unsourced) |
 | "Protected: " (title prefix of a locked page) | WordPress core, via `the_title` | no |

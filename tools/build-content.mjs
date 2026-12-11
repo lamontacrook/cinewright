@@ -62,7 +62,10 @@ function templateFor( e ) {
 	if ( e.archetype === 'production' ) {
 		return 'templates/production.php';
 	}
-	if ( [ 'contact', 'newsletter' ].includes( e.archetype ) ) {
+	if ( e.archetype === 'contact' ) {
+		return 'templates/contact.php';
+	}
+	if ( e.archetype === 'newsletter' ) {
 		return '';
 	}
 	return 'default';
@@ -251,7 +254,17 @@ function convert( $, run ) {
 		const link = run.url( href || '' );
 		const a = { sizeSlug: 'large', linkDestination: link ? 'custom' : 'none' };
 		if ( link ) {
-			img = `<a href="${ escAttr( link ) }">${ img }</a>`;
+			// A linked image with no captured alt text has no name. For a link to a video the captured wording
+			// "Watch the video" names it; for any other link the owner has to supply the text (listed in the issues).
+			let label = '';
+			if ( ! alt ) {
+				if ( /^https?:\/\/(www\.)?(youtu\.be|youtube\.com|vimeo\.com)\//i.test( link ) ) {
+					label = ' aria-label="Watch the video"';
+				} else {
+					run.notes.push( `linked image with no alt text: ${ link }` );
+				}
+			}
+			img = `<a href="${ escAttr( link ) }"${ label }>${ img }</a>`;
 		}
 		const cap = caption && ! empty( caption ) ? `<figcaption class="wp-element-caption">${ caption }</figcaption>` : '';
 		return [ block( 'image', a, `<figure class="wp-block-image size-large">${ img }${ cap }</figure>` ) ];
@@ -839,6 +852,25 @@ function testimonials() {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Heading levels: the theme prints the page title as the h1, so a page's first heading is an h2 and no level may
+// skip one. The captured pages use heading tags for looks (an h6 straight after an h2, an h3 before any h2). The
+// outline is kept (a deeper heading stays under the heading before it) and only the number changes; the words do not.
+// ---------------------------------------------------------------------------------------------
+
+function normaliseHeadings( markup ) {
+	const stack = []; // { orig, level }
+	return markup.replace( /<!-- wp:heading(?: \{[^}]*\})? -->\n<h([1-6])([^>]*)>([\s\S]*?)<\/h\1>/g, ( all, tag, attrs, inner ) => {
+		const orig = Number( tag );
+		while ( stack.length && stack[ stack.length - 1 ].orig >= orig ) {
+			stack.pop();
+		}
+		const level = stack.length ? stack[ stack.length - 1 ].level + 1 : 2;
+		stack.push( { orig, level } );
+		return `<!-- wp:heading${ level === 2 ? '' : ` {"level":${ level }}` } -->\n<h${ level }${ attrs }>${ inner }</h${ level }>`;
+	} );
+}
+
+// ---------------------------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------------------------
 
@@ -906,7 +938,7 @@ for ( const e of inventory ) {
 	}
 	const issues = [ ...run.review ];
 	const tpl = templateFor( e );
-	if ( [ 'contact', 'newsletter' ].includes( e.archetype ) ) {
+	if ( e.archetype === 'newsletter' ) {
 		issues.push( 'template assigned by the theme' );
 	}
 	if ( e.archetype === 'calendar' ) {
@@ -922,7 +954,7 @@ for ( const e of inventory ) {
 		meta._cw_status = 'past';
 	}
 	const file = `${ e.slug }.html`;
-	files.set( file, blocks.join( '\n\n' ) + '\n' );
+	files.set( file, normaliseHeadings( blocks.join( '\n\n' ) ) + '\n' );
 	manifest.push( {
 		slug: e.slug,
 		title,
