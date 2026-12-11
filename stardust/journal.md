@@ -124,3 +124,13 @@ Captured the two navigation-linked pages missing from the sitemap with the bundl
 The nine prototypes in `stardust/prototypes/*-proposed.html` (spain, what-is-a-cinewright-2, backwindow, category-buenos-aires, dancing-in-the-streets, calendar, contact, newsletter, registration-doc-school; commit 63b22ce) were never recorded. They are now `prototyped` in `state.json` through `state.mjs advance`. They were written in parallel and use different class names for the same parts, so `docs/wp/components.md` supersedes their class names; where a prototype differs, that file wins for the theme.
 
 ---
+
+## 2026-12-11 — WordPress theme reached package stage (WordPress theme plan, task 18)
+
+The `cinewright` theme is built and packaged: `npm run package` writes `dist/cinewright.zip` (about 0.4 MB, one top-level `cinewright/` folder, version 1.0.0, with `readme.txt` and a 1200x900 `screenshot.png`). A clean Playground install from the zip, through the Upload Theme screen, showed no PHP errors on `/`, a 404 and Appearance > Cinewright setup. That install found one defect, fixed in the same commit: WordPress 7.2 passes a value to the menu callback, which the setup screen read as the manifest ("The manifest is not a list of entries"); the menu now calls a wrapper with no arguments.
+
+Local Lighthouse (mobile, 42 pages): 32 at 100 in all four categories, 10 at 100 in three with one named SEO exception each; see `docs/wp/lighthouse-results.md`. These are local results on stand-in photos, not a result for the live site.
+
+Nothing is deployed. The owner does the cut-over from `docs/wp/staging-runbook.md`. No prototype or `design/` change; the homepage prototype is still not approved.
+
+---

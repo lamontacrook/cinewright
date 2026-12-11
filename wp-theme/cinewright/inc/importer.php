@@ -40,8 +40,16 @@ function cw_importer_menu(): void {
 		__( 'Cinewright setup', 'cinewright' ),
 		'manage_options',
 		'cw-setup',
-		'cw_importer_render_screen'
+		'cw_importer_menu_screen'
 	);
+}
+
+/**
+ * Menu callback for Appearance > Cinewright setup. It takes no arguments on purpose: some WordPress
+ * versions pass the callback a value, which cw_importer_render_screen() would read as the manifest.
+ */
+function cw_importer_menu_screen(): void {
+	cw_importer_render_screen();
 }
 
 /**

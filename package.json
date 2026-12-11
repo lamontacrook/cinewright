@@ -13,7 +13,8 @@
     "build:content": "node tools/build-content.mjs",
     "snapshot": "node tools/snapshot.mjs",
     "test:snapshot": "playwright test -c playwright.snapshot.config.mjs",
-    "lh": "node tools/lh.mjs"
+    "lh": "node tools/lh.mjs",
+    "review": "node tools/review.mjs"
   },
   "keywords": [],
   "author": "",

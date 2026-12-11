@@ -728,3 +728,13 @@ test('content directory holds only the manifest, testimonials and one file per e
   const expected = new Set(['manifest.json', 'testimonials.json', ...manifest.filter((m) => m.file).map((m) => m.file)]);
   expect(new Set(readdirSync(CONTENT))).toEqual(expected);
 });
+
+// Found on a clean install: WordPress 7.2 hands a value to the menu callback, and cw_importer_render_screen() read it as
+// the manifest ("The manifest is not a list of entries"). The menu must call a wrapper that takes no arguments.
+test('the setup menu page calls a wrapper that takes no arguments', () => {
+  const src = readFileSync(resolve(ROOT, 'wp-theme/cinewright/inc/importer.php'), 'utf8');
+  const call = /add_theme_page\(([\s\S]*?)\n\t\);/.exec(src);
+  expect(call, 'add_theme_page call').not.toBeNull();
+  expect(call[1]).toMatch(/'cw_importer_menu_screen'\s*$/);
+  expect(src).toMatch(/function cw_importer_menu_screen\(\): void \{\s*cw_importer_render_screen\(\);\s*\}/);
+});
