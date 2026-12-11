@@ -20,7 +20,7 @@ $cw_photos = cw_home_images( 'cw_panel_image', 3, 'cw_panel_images' );
 			$cw_url   = esc_url( cw_home_text( "cw_panel_{$cw_n}_url" ) );
 			$cw_photo = $cw_photos[ $cw_n ] ?? 0;
 			?>
-			<article class="panel panel--<?php echo (int) $cw_n; ?>">
+			<article class="panel panel--<?php echo (int) $cw_n; ?>" data-reveal>
 				<div class="panel__frame">
 					<?php
 					echo cw_img( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

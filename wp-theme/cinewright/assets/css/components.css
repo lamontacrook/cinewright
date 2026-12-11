@@ -36,3 +36,12 @@
   .page-head--split .page-head__in > :not(.page-head__poster) + :not(.page-head__poster) { margin-top: var(--spacing-md); }
   .page-head--split .page-head__poster { grid-column: 2; grid-row: 1 / span 6; }
 }
+
+/* Reveal on scroll (assets/js/motion.js). Hidden only when the script can run (html.js) and motion is welcome.
+   If the script never starts (no html.motion), everything shows after 3s. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] { opacity: 0; transform: translateY(1rem); transition: opacity 700ms var(--ease-expo), transform 700ms var(--ease-expo); animation: cw-show 0s 3s forwards; }
+  .js.motion [data-reveal] { animation: none; }
+  .js [data-reveal].is-visible { opacity: 1; transform: none; }
+  @keyframes cw-show { to { opacity: 1; transform: none; } }
+}

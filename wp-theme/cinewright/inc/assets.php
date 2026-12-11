@@ -249,6 +249,62 @@ function cw_needs_block_styles(): bool {
 	return $post && has_blocks( $post );
 }
 
+add_action( 'wp_enqueue_scripts', 'cw_enqueue_motion' );
+
+/**
+ * The theme's only script: reveal on scroll, stat count-up and the video facade. Footer, deferred,
+ * front end only, no dependencies (so no jQuery). Versioned by the file's modification time.
+ * A future Content-Security-Policy needs `frame-src player.vimeo.com www.youtube-nocookie.com`
+ * (the player appears only after a click) and `script-src 'self'` plus the inline `html.js` line in header.php.
+ */
+function cw_enqueue_motion(): void {
+	if ( is_admin() || is_customize_preview() ) {
+		return;
+	}
+	$file = get_template_directory() . '/assets/js/motion.js';
+	if ( ! is_readable( $file ) ) {
+		return;
+	}
+	wp_enqueue_script(
+		'cw-motion',
+		get_theme_file_uri( 'assets/js/motion.js' ),
+		array(),
+		(string) filemtime( $file ),
+		array(
+			'strategy'  => 'defer',
+			'in_footer' => true,
+		)
+	);
+}
+
+add_filter( 'wp_resource_hints', 'cw_own_host_hints', 10, 2 );
+
+/**
+ * Core adds a dns-prefetch (or preconnect) for a script host that differs from $_SERVER['HTTP_HOST']. That string
+ * includes a port, so the theme's own script would hint its own host on a non-default port.
+ * Drops hints for the site's own host (host only, port ignored).
+ *
+ * @param array  $urls          URLs to print.
+ * @param string $relation_type Relation type.
+ * @return array
+ */
+function cw_own_host_hints( $urls, $relation_type ) {
+	if ( ! in_array( $relation_type, array( 'dns-prefetch', 'preconnect' ), true ) ) {
+		return $urls;
+	}
+	$own = wp_parse_url( home_url(), PHP_URL_HOST );
+	return array_values(
+		array_filter(
+			(array) $urls,
+			static function ( $url ) use ( $own ) {
+				$url  = is_array( $url ) ? (string) ( $url['href'] ?? '' ) : (string) $url; // Core passes bare hosts for dns-prefetch.
+				$host = wp_parse_url( false === strpos( $url, '//' ) ? '//' . $url : $url, PHP_URL_HOST );
+				return $host !== $own;
+			}
+		)
+	);
+}
+
 add_action( 'init', 'cw_clean_head' );
 
 /**

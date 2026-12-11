@@ -25,10 +25,10 @@ if ( ! $cw_quotes && ! $cw_videos ) {
 ?>
 <section data-section="student-testimonials" class="proof" aria-labelledby="proof-title">
 	<div class="wrap">
-		<h2 id="proof-title" class="h-section"><?php echo esc_html( cw_home_text( 'cw_proof_title' ) ); ?></h2>
+		<h2 id="proof-title" class="h-section" data-reveal><?php echo esc_html( cw_home_text( 'cw_proof_title' ) ); ?></h2>
 		<div class="proof__grid">
 			<?php if ( $cw_quotes ) : ?>
-				<div class="quotes">
+				<div class="quotes" data-reveal>
 					<?php foreach ( $cw_quotes as $cw_i => $cw_item ) : ?>
 						<figure class="quote<?php echo ( 0 === $cw_i && mb_strlen( wp_strip_all_tags( $cw_item['quote'] ) ) <= 320 ) ? ' quote--lead' : ''; ?>">
 							<blockquote><?php echo $cw_item['quote']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses() with cw_quote_tags() in cw_get_testimonials(). ?></blockquote>
@@ -40,7 +40,7 @@ if ( ! $cw_quotes && ! $cw_videos ) {
 				</div>
 			<?php endif; ?>
 			<?php if ( $cw_videos ) : ?>
-				<ul class="reel">
+				<ul class="reel" data-reveal>
 					<?php foreach ( $cw_videos as $cw_item ) : ?>
 						<li><?php echo cw_vimeo_facade( 'https://vimeo.com/' . $cw_item['vimeo_id'], $cw_item['poster_id'], $cw_item['label'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></li>
 					<?php endforeach; ?>

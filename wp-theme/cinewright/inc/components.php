@@ -183,7 +183,7 @@ function cw_closing( array $args = array() ): void {
 	$id   = wp_unique_id( 'closing-title-' );
 	?>
 <section data-section="closing-cta" class="closing" aria-labelledby="<?php echo esc_attr( $id ); ?>">
-	<div class="wrap closing__in">
+	<div class="wrap closing__in" data-reveal>
 		<h2 id="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $heading ); ?></h2>
 		<?php if ( '' !== $lede ) : ?>
 			<p class="closing__lede"><?php echo esc_html( $lede ); ?></p>

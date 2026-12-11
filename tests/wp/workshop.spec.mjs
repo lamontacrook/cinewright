@@ -215,7 +215,7 @@ test.describe('no third-party embeds on the front end', () => {
     const urls = [];
     page.on('request', (r) => urls.push(r.url()));
     await page.goto('/embeds-other/', { waitUntil: 'networkidle' });
-    expect(await page.locator('iframe, script[src], blockquote').count()).toBe(0);
+    expect(await page.locator('iframe, script[src]:not(#cw-motion-js), blockquote').count()).toBe(0);
     for (const u of urls) if (!/^(data|blob):/.test(u)) expect(new URL(u).origin, u).toBe(ORIGIN);
     for (const href of ['https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', 'https://vimeo.com/showcase/1234567', 'https://www.youtube.com/playlist?list=PLabcdefghijk']) {
       expect(await page.locator(`main a[href="${href}"]`).count(), href).toBeGreaterThan(0);
