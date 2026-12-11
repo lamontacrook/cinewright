@@ -26,6 +26,7 @@
 .entry-content blockquote p { font-family: var(--heading-font-family); font-weight: 600; font-size: clamp(1.125rem, 1rem + 0.8vw, 1.5rem); line-height: 1.45; color: var(--color-leader); }
 .entry-content blockquote cite, .entry-content .wp-block-quote__citation { display: block; font-style: normal; font-family: var(--heading-font-family); font-weight: 600; font-size: var(--body-sm); letter-spacing: 0.4px; color: var(--color-proof); }
 .entry-content figure.wp-block-image img, .entry-content figure.wp-block-media-text__media img { width: 100%; height: auto; border-radius: var(--radius); box-shadow: var(--shadow-frame); }
+.entry-content figure.wp-block-video video { width: 100%; aspect-ratio: auto 16 / 9; } /* reserves the frame before the file's size is known */
 .entry-content figcaption { margin-top: var(--spacing-sm); font-size: var(--body-sm); color: var(--color-proof); }
 .entry-content figure.wp-block-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-sm); margin-inline: 0; }
 .entry-content figure.wp-block-gallery > figure { display: block !important; width: auto !important; margin: 0 !important; } /* core sets these with an id selector */

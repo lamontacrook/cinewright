@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { request as pwRequest } from 'playwright';
 import { auditPages, setReal } from '../tests/wp/audit-pages.mjs';
+import { buildStandIns } from './standins.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'dist', 'snapshot');
@@ -65,6 +66,20 @@ async function main() {
   let ctx;
   try {
     ctx = await pwRequest.newContext({ baseURL: ORIGIN, timeout: 120_000 });
+    // Real files for the Media Library first (the importer maps image blocks to attachments by URL), then the real content.
+    const standIns = buildStandIns();
+    await ctx.get('/?cw_test_real=off');
+    let n = 0;
+    for (const img of [...standIns.images, ...(standIns.video ? [standIns.video] : [])]) {
+      const q = new URLSearchParams({ cw_test_sideload: '1', name: img.rel });
+      if (img.role) q.set('role', img.role);
+      if (img.plain) q.set('plain', '1');
+      const res = await ctx.post(`/?${q}`, { data: fs.readFileSync(img.file), headers: { 'content-type': 'application/octet-stream' }, timeout: 180_000 });
+      const json = await res.json();
+      if (!json.ok) throw new Error(`sideload ${img.rel}: ${JSON.stringify(json)}`);
+      n++;
+    }
+    console.log(`snapshot: ${n} stand-in files sideloaded (photos cut from captured screenshots, logo video from the captured logo)`);
     await setReal(ctx, true);
     await ctx.get('/?cw_test_contact=reset');
 
@@ -104,7 +119,8 @@ async function main() {
       html = html.replace(/<(link|a|script|img|source|video|audio|iframe)\b[^>]*>/gi, (tag, name) => {
         name = name.toLowerCase();
         if (name === 'link') {
-          const relAttr = (ATTR(tag, 'rel') || [])[2] || '';
+          const relM = ATTR(tag, 'rel') || [];
+          const relAttr = relM[2] ?? relM[3] ?? '';
           if (!/\b(stylesheet|preload|modulepreload|icon|apple-touch-icon)\b/i.test(relAttr)) return tag;
           return mapAttr(tag, 'href', (v) => toAsset(v) || v);
         }

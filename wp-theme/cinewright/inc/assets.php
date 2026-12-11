@@ -305,6 +305,20 @@ function cw_own_host_hints( $urls, $relation_type ) {
 	);
 }
 
+add_action( 'wp_head', 'cw_favicon', 2 );
+
+/**
+ * The captured Cinewright favicon (stardust/current/assets/favicon.jpg, 32 px) when no Site Icon is set,
+ * so browsers do not request /favicon.ico and get a 404 (a Lighthouse best-practices console error).
+ * A Site Icon from Appearance > Customize replaces it: core prints that one.
+ */
+function cw_favicon(): void {
+	if ( has_site_icon() || is_customize_preview() ) {
+		return;
+	}
+	printf( '<link rel="icon" href="%s" type="image/png" sizes="32x32">' . "\n", esc_url( get_theme_file_uri( 'assets/img/favicon.png' ) ) );
+}
+
 add_action( 'init', 'cw_clean_head' );
 
 /**

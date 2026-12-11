@@ -1685,6 +1685,16 @@ function cw_test_real( bool $on ): array {
 			delete_post_meta( (int) $row->post_id, '_cw_test_parked' );
 			clean_post_cache( (int) $row->post_id );
 		}
+		// Task 16: stand-in uploads (files that are not attachments) and the home photo theme mods.
+		foreach ( (array) get_option( 'cw_test_real_files', array() ) as $rel ) {
+			wp_delete_file( wp_get_upload_dir()['basedir'] . '/' . $rel );
+		}
+		delete_option( 'cw_test_real_files' );
+		foreach ( array( 'hero', 'panel' ) as $slot ) {
+			for ( $i = 1; $i <= 4; $i++ ) {
+				remove_theme_mod( "cw_{$slot}_image_{$i}" );
+			}
+		}
 		update_option( 'cw_test_real', 'off', false );
 		return array( 'ok' => true, 'state' => 'off', 'changed' => true, 'removed' => count( $real ), 'restored' => count( $parked ) );
 	}
@@ -1777,5 +1787,62 @@ add_action( 'init', function () {
 	nocache_headers();
 	header( 'Content-Type: application/json' );
 	echo wp_json_encode( cw_test_real( 'on' === sanitize_key( wp_unslash( $_GET['cw_test_real'] ) ) ) ); // phpcs:ignore
+	exit;
+}, 80 );
+
+// ---------------------------------------------------------------------------------------------
+// Task 16: real image files for the Lighthouse snapshot (tools/snapshot.mjs, tools/standins.mjs).
+// POST /?cw_test_sideload=1&name=2018/12/photo.jpg[&role=hero_1] with the file bytes as the body. Images become Media
+// Library attachments (WordPress makes its sizes, the theme's WebP filter applies); other files are only written.
+// role hero_N / panel_N sets that front-page photo slot. Everything is marked _cw_test_real and removed by
+// /?cw_test_real=off, so no other spec sees it. Used only by the snapshot.
+// ---------------------------------------------------------------------------------------------
+add_action( 'init', function () {
+	if ( ! isset( $_GET['cw_test_sideload'] ) ) {
+		return;
+	}
+	nocache_headers();
+	header( 'Content-Type: application/json' );
+	$rel = ltrim( (string) wp_unslash( $_GET['name'] ?? '' ), '/' ); // phpcs:ignore
+	if ( ! preg_match( '#^\d{4}/\d{2}/[A-Za-z0-9._ -]+\.[a-z0-9]+$#', $rel ) || false !== strpos( $rel, '..' ) ) {
+		echo wp_json_encode( array( 'ok' => false, 'error' => 'bad name' ) );
+		exit;
+	}
+	$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+	wp_set_current_user( $admins ? (int) $admins[0] : 1 );
+	$up   = wp_get_upload_dir();
+	$file = $up['basedir'] . '/' . $rel;
+	wp_mkdir_p( dirname( $file ) );
+	file_put_contents( $file, (string) file_get_contents( 'php://input' ) ); // phpcs:ignore
+	$type = wp_check_filetype( basename( $file ) );
+	if ( ! empty( $_GET['plain'] ) || 0 !== strpos( (string) $type['type'], 'image/' ) ) { // phpcs:ignore
+		$files   = (array) get_option( 'cw_test_real_files', array() );
+		$files[] = $rel;
+		update_option( 'cw_test_real_files', array_values( array_unique( $files ) ), false );
+		echo wp_json_encode( array( 'ok' => true, 'file' => $rel ) );
+		exit;
+	}
+	$id = wp_insert_attachment(
+		array(
+			'post_mime_type' => $type['type'],
+			'post_title'     => preg_replace( '/\.[^.]+$/', '', basename( $rel ) ),
+			'post_status'    => 'inherit',
+			'guid'           => $up['baseurl'] . '/' . $rel,
+		),
+		$file
+	);
+	if ( is_wp_error( $id ) || ! $id ) {
+		echo wp_json_encode( array( 'ok' => false, 'error' => 'attachment failed' ) );
+		exit;
+	}
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $file ) );
+	update_post_meta( $id, '_cw_test_real', '1' );
+	$role = sanitize_key( wp_unslash( $_GET['role'] ?? '' ) ); // phpcs:ignore
+	if ( preg_match( '/^(hero|panel)_([1-4])$/', $role, $m ) ) {
+		set_theme_mod( "cw_{$m[1]}_image_{$m[2]}", (int) $id );
+	}
+	$meta = wp_get_attachment_metadata( $id );
+	echo wp_json_encode( array( 'ok' => true, 'id' => (int) $id, 'sizes' => array_keys( (array) ( $meta['sizes'] ?? array() ) ), 'webp' => wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ) ) );
 	exit;
 }, 80 );
