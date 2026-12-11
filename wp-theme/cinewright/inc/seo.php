@@ -19,8 +19,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Plain text from markup: tags and shortcode-like tokens removed, entities decoded, white space
- * collapsed to single spaces.
+ * Plain text from markup: tags removed, entities decoded, white space collapsed. For titles and
+ * names, which are never searched for shortcodes: "[Sold out] Spain" stays as it is.
+ *
+ * @param mixed $value Markup or text.
+ */
+function cw_seo_plain( $value ): string {
+	$value = is_scalar( $value ) ? (string) $value : '';
+	$value = wp_strip_all_tags( $value );
+	$value = html_entity_decode( $value, ENT_QUOTES, 'UTF-8' );
+	return trim( (string) preg_replace( '/\s+/u', ' ', $value ) );
+}
+
+/**
+ * Plain text from body-derived markup (content, excerpts, summaries): shortcodes and shortcode-like
+ * tokens removed as well, then as cw_seo_plain().
  *
  * @param mixed $value Markup or text.
  */
@@ -271,17 +284,17 @@ function cw_seo_image(): array {
  * pages, the document title elsewhere.
  */
 function cw_seo_og_title(): string {
-	$name = cw_seo_text( get_bloginfo( 'name' ) );
+	$name = cw_seo_plain( get_bloginfo( 'name' ) );
 	if ( is_front_page() && '' !== $name ) {
 		return $name;
 	}
 	if ( is_singular() ) {
-		$title = cw_seo_text( get_post_field( 'post_title', (int) get_queried_object_id() ) );
+		$title = cw_seo_plain( get_post_field( 'post_title', (int) get_queried_object_id() ) );
 		if ( '' !== $title ) {
 			return $title;
 		}
 	}
-	return cw_seo_text( wp_get_document_title() );
+	return cw_seo_plain( wp_get_document_title() );
 }
 
 /**
@@ -314,7 +327,7 @@ function cw_print_seo_head(): void {
 		'og:locale'    => cw_seo_og_locale(),
 		'og:type'      => is_singular() ? 'article' : 'website',
 		'og:title'     => cw_seo_og_title(),
-		'og:site_name' => cw_seo_text( get_bloginfo( 'name' ) ),
+		'og:site_name' => cw_seo_plain( get_bloginfo( 'name' ) ),
 	);
 	if ( is_front_page() ) {
 		$og['og:type'] = 'website';

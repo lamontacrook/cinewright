@@ -71,9 +71,15 @@ function cw_llms_maybe_serve( $wp ): void {
 	if ( ! $matched ) {
 		return;
 	}
+	// A site that discourages search engines (a staging site) does not publish the file: WordPress answers 404.
+	if ( (int) get_option( 'blog_public' ) < 1 ) {
+		$wp->query_vars = array( 'error' => '404' ); // The rewrite rule alone would show the home page.
+		return;
+	}
 	$body = (string) apply_filters( 'cw_llms_txt', cw_llms_body() );
 	status_header( 200 );
 	header( 'Content-Type: text/plain; charset=utf-8' );
+	header( 'X-Content-Type-Options: nosniff' );
 	if ( 'head' !== $method ) {
 		echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text, not HTML.
 	}
@@ -86,12 +92,22 @@ add_action( 'parse_request', 'cw_llms_maybe_serve' );
  * that a workshop whose date has passed moves to the past list.
  */
 function cw_llms_body(): string {
+	$key    = md5( home_url() . '|' . (string) get_option( 'permalink_structure' ) );
 	$cached = get_transient( CW_LLMS_TRANSIENT );
-	if ( is_string( $cached ) && '' !== $cached ) {
-		return $cached;
+	// The body holds absolute URLs: a body built for another home URL or permalink structure (a copy
+	// moved from staging to production) is rebuilt.
+	if ( is_array( $cached ) && isset( $cached['key'], $cached['body'] ) && $cached['key'] === $key && is_string( $cached['body'] ) && '' !== $cached['body'] ) {
+		return $cached['body'];
 	}
 	$body = cw_llms_build();
-	set_transient( CW_LLMS_TRANSIENT, $body, 6 * HOUR_IN_SECONDS );
+	set_transient(
+		CW_LLMS_TRANSIENT,
+		array(
+			'key'  => $key,
+			'body' => $body,
+		),
+		6 * HOUR_IN_SECONDS
+	);
 	return $body;
 }
 
@@ -108,7 +124,7 @@ foreach ( array( 'save_post', 'deleted_post', 'trashed_post', 'untrashed_post', 
 foreach ( array( 'update_option_theme_mods_', 'add_option_theme_mods_' ) as $cw_hook ) {
 	add_action( $cw_hook . get_option( 'stylesheet' ), 'cw_llms_clear' );
 }
-foreach ( array( 'blogname', 'blogdescription', 'page_on_front', 'show_on_front', 'page_for_posts' ) as $cw_hook ) {
+foreach ( array( 'blogname', 'blogdescription', 'home', 'siteurl', 'permalink_structure', 'page_on_front', 'show_on_front', 'page_for_posts' ) as $cw_hook ) {
 	add_action( 'update_option_' . $cw_hook, 'cw_llms_clear' );
 }
 foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) as $cw_hook ) {
@@ -132,7 +148,7 @@ unset( $cw_hook );
  * @param mixed $value Text or markup.
  */
 function cw_llms_line( $value ): string {
-	return cw_seo_text( $value );
+	return cw_seo_plain( $value );
 }
 
 /**
@@ -143,7 +159,7 @@ function cw_llms_line( $value ): string {
  * @param string $description Plain description, or ''.
  */
 function cw_llms_link( string $title, string $url, string $description ): string {
-	$title = str_replace( array( '[', ']' ), array( '\[', '\]' ), $title );
+	$title = str_replace( array( '\\', '[', ']' ), array( '\\\\', '\[', '\]' ), $title );
 	$url   = str_replace( array( ' ', '(', ')' ), array( '%20', '%28', '%29' ), $url );
 	return '- [' . $title . '](' . $url . ')' . ( '' !== $description ? ': ' . $description : '' );
 }
@@ -202,8 +218,8 @@ function cw_llms_sms_number(): string {
  */
 function cw_llms_build(): string {
 	$org  = cw_org();
-	$name = cw_seo_text( get_bloginfo( 'name' ) );
-	$name = '' !== $name ? $name : cw_seo_text( $org['name'] );
+	$name = cw_seo_plain( get_bloginfo( 'name' ) );
+	$name = '' !== $name ? $name : cw_seo_plain( $org['name'] );
 	$home = trailingslashit( home_url() );
 
 	$front_id = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
@@ -214,7 +230,7 @@ function cw_llms_build(): string {
 	}
 
 	$out     = array( '# ' . $name, '' );
-	$summary = cw_seo_text( cw_home_text( 'cw_hero_standfirst' ) );
+	$summary = cw_seo_plain( cw_home_text( 'cw_hero_standfirst' ) );
 	if ( '' !== $summary ) {
 		$out[] = '> ' . $summary;
 		$out[] = '';
@@ -362,7 +378,17 @@ function cw_robots_txt( $output, $public ): string {
 		if ( preg_match( '/^\s*User-agent\s*:\s*' . preg_quote( $bot, '/' ) . '\s*$/im', $text ) ) {
 			continue;
 		}
-		$text .= "\n\nUser-agent: " . $bot . "\nAllow: /";
+		// A crawler with its own group ignores the `*` group, so the group repeats core's admin rules.
+		$text .= "\n\nUser-agent: " . $bot . "\nAllow: /\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php";
+	}
+	// With an SEO plugin its own sitemap line is the one: core's wp-sitemap.xml line goes.
+	if ( cw_seo_plugin_active() ) {
+		$maps = array_filter(
+			$maps,
+			static function ( $line ) {
+				return ! preg_match( '#wp-sitemap\.xml|[?&]sitemap=index#i', $line );
+			}
+		);
 	}
 	$maps = array_values( array_unique( $maps ) );
 	if ( ! $maps && ! cw_seo_plugin_active() && function_exists( 'wp_sitemaps_get_server' ) && wp_sitemaps_get_server()->sitemaps_enabled() ) {

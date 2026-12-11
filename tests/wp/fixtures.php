@@ -1069,18 +1069,24 @@ add_filter( 'pre_option_blog_public', function ( $value ) {
 add_filter( 'wp_sitemaps_enabled', function ( $enabled ) {
 	return isset( $_GET['cw_test_sitemaps'] ) && 'off' === $_GET['cw_test_sitemaps'] ? false : $enabled;
 } );
-// ?cw_test_robots=yoast replaces core's sitemap line with one like an SEO plugin prints;
+// ?cw_test_robots=yoast adds a sitemap line like an SEO plugin prints (core's line stays, as on a real site);
 // ?cw_test_robots=dup repeats core's sitemap line.
 add_filter( 'robots_txt', function ( $output ) {
 	$mode = isset( $_GET['cw_test_robots'] ) ? $_GET['cw_test_robots'] : '';
 	if ( 'yoast' === $mode ) {
-		$output = preg_replace( '/^Sitemap:.*\R?/mi', '', $output );
 		$output = rtrim( $output ) . "\n\nSitemap: " . home_url( '/sitemap_index.xml' ) . "\n";
 	} elseif ( 'dup' === $mode ) {
 		$output = rtrim( $output ) . "\nSitemap: " . home_url( '/wp-sitemap.xml' ) . "\n";
 	}
 	return $output;
 }, 1 );
+// ?cw_test_home_url=<url> pretends the site address is another one; ?cw_test_permalink=plain turns pretty permalinks off.
+add_filter( 'pre_option_home', function ( $value ) {
+	return isset( $_GET['cw_test_home_url'] ) ? esc_url_raw( wp_unslash( $_GET['cw_test_home_url'] ) ) : $value;
+} );
+add_filter( 'pre_option_permalink_structure', function ( $value ) {
+	return isset( $_GET['cw_test_permalink'] ) && 'plain' === $_GET['cw_test_permalink'] ? '' : $value;
+} );
 // ?cw_test_llms_filter=1 appends a marker line to the llms.txt body.
 add_filter( 'cw_llms_txt', function ( $body ) {
 	return isset( $_GET['cw_test_llms_filter'] ) ? $body . "\n# filtered\n" : $body;
@@ -1100,6 +1106,7 @@ function cw_test_seo_defs(): array {
 		'seo-slots' => array( 'SEO slots page', array( 'post_content' => "<p>PLACEHOLDER</p>\n<p><span data-placeholder=\"true\">Placeholder date</span></p>" ), array() ),
 		'seo-mixed'       => array( 'SEO mixed page', array( 'post_content' => "<p>PLACEHOLDER dates go here.</p>\n<p>Real sentence after.</p>" ), array() ),
 		'seo-quotes'      => array( 'Say "hi" &amp; \'bye\'', array( 'post_excerpt' => 'A "quoted" excerpt with \'single\' marks &amp; an ampersand.', 'post_content' => '<p>Body.</p>' ), array( '_thumbnail_id' => $img ) ),
+		'seo-bracket'     => array( '[Sold out] Spain', array( 'post_content' => '<p>A workshop page whose title starts with a bracketed word, with enough text to describe it.</p>' ), array() ),
 		'seo-draft'       => array( 'SEO draft page', array( 'post_status' => 'draft', 'post_content' => '<p>Draft text.</p>' ), array() ),
 		'seo-private'     => array( 'SEO private page', array( 'post_status' => 'private', 'post_content' => '<p>Private text.</p>' ), array() ),
 		'seo-noindex'     => array( 'SEO noindex page', array( 'post_content' => '<p>Noindex text.</p>' ), array( '_yoast_wpseo_meta-robots-noindex' => '1' ) ),
@@ -1149,6 +1156,9 @@ add_action( 'wp_loaded', function () {
 		} else {
 			set_theme_mod( sanitize_key( $get( 'key' ) ), sanitize_text_field( $get( 'value' ) ) );
 		}
+		$out['ok'] = true;
+	} elseif ( 'blogname' === $op ) {
+		update_option( 'blogname', sanitize_text_field( $get( 'value' ) ) );
 		$out['ok'] = true;
 	} elseif ( 'delete' === $op ) {
 		$p = get_page_by_path( sanitize_key( $get( 'slug' ) ), OBJECT, array( 'page', 'post' ) );

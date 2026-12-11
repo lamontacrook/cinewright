@@ -54,7 +54,8 @@ test.afterAll(async ({ request }) => {
 
 // ---------------------------------------------------------------------------------------------
 test.describe('theme-only mode: tags appear once each', () => {
-  const PAGES = ['/', '/ws-full/', '/ws-early/', '/ws-past/', '/contact/', '/seo-text/', '/seo-excerpt/', '/seo-empty/', '/seo-quotes/', '/category/buenos-aires/'];
+  const LONG_SOURCE = ['/', '/seo-text/', '/seo-bracket/'];
+  const PAGES = ['/', '/ws-full/', '/ws-early/', '/ws-past/', '/contact/', '/seo-text/', '/seo-bracket/', '/seo-excerpt/', '/seo-empty/', '/seo-quotes/', '/category/buenos-aires/'];
   for (const path of PAGES) {
     test(`${path}: one title, one canonical, at most one description, one of each Open Graph tag`, async ({ request }) => {
       const p = await load(request, path);
@@ -64,8 +65,11 @@ test.describe('theme-only mode: tags appear once each', () => {
       expect(p.canonicals, 'canonical').toHaveLength(1);
       expect(p.canonicals[0].startsWith(BASE + '/')).toBe(true);
       expect(values(p.list, 'description').length, 'description').toBeLessThanOrEqual(1);
+      // A description is never made up: a page with no usable text has no tag (see 'a page with no text' below).
+      // Where the source text is at least 50 characters (the home standfirst, a long body), the description is 50 to 160.
       for (const d of values(p.list, 'description')) {
         expect(d.length).toBeGreaterThan(0);
+        if (LONG_SOURCE.includes(path)) expect(d.length).toBeGreaterThanOrEqual(50);
         expect(d.length).toBeLessThanOrEqual(160);
         expect(d.toLowerCase()).not.toContain('placeholder');
       }
@@ -93,6 +97,12 @@ test.describe('theme-only mode: tags appear once each', () => {
     // The WordPress default tagline is not a real tagline.
     expect((await load(request, '/?cw_test_tagline=Just%20another%20WordPress%20site')).titles[0]).toBe('Cinewright');
     expect((await load(request, '/no-such-page-xyz/')).titles[0]).toBe('Page not found – Cinewright');
+  });
+
+  test('a bracketed title survives (not read as a shortcode)', async ({ request }) => {
+    const p = await load(request, '/seo-bracket/');
+    expect(p.one('og:title')).toEqual(['[Sold out] Spain']);
+    expect(p.titles).toEqual(['[Sold out] Spain – Cinewright']);
   });
 
   test('canonical: home, trailing slash, no query string, paged archives', async ({ request }) => {
@@ -297,6 +307,7 @@ test.describe('/llms.txt', () => {
     expect(res.status()).toBe(200);
     expect(res.headers()['content-type']).toBe('text/plain; charset=utf-8');
     expect(res.headers()['x-robots-tag']).toBeUndefined();
+    expect(res.headers()['x-content-type-options']).toBe('nosniff');
     expect(body).not.toContain('<html');
     expect(body).not.toContain('<!DOCTYPE');
     for (const w of NOTICE_WORDS) expect(body).not.toContain(w);
@@ -304,6 +315,35 @@ test.describe('/llms.txt', () => {
     expect((await request.get('/llms.txt?x=1')).status()).toBe(200);
     // Another path is not answered.
     expect((await request.get('/llms.txt.bak')).headers()['content-type'] ?? '').not.toContain('text/plain');
+  });
+
+  test('a site that discourages search engines does not publish it (404)', async ({ request }) => {
+    const res = await request.get('/llms.txt?cw_test_public=0');
+    expect(res.status()).toBe(404);
+    expect(res.headers()['content-type'] ?? '').not.toContain('text/plain');
+    expect((await request.get('/llms.txt')).status()).toBe(200);
+  });
+
+  test('the cached body follows the site address and the permalink structure', async ({ request }) => {
+    await fetchBody(request);
+    // Another home URL: rebuilt with that address, not served from the cache.
+    const moved = await fetchBody(request, '/llms.txt?cw_test_home_url=http://production.test');
+    expect(moved.body).toContain('(http://production.test/ws-early/)');
+    expect(moved.body).not.toContain(`(${BASE}/`);
+    // Back on the real address: rebuilt again.
+    const back = await fetchBody(request);
+    expect(back.body).toContain(`(${BASE}/ws-early/)`);
+    expect(back.body).not.toContain('production.test');
+    // Plain permalinks: query-string URLs, then pretty again.
+    const plain = await fetchBody(request, '/llms.txt?cw_test_permalink=plain');
+    expect(plain.body).toMatch(/\(http[^)]*\?page_id=\d+\)/);
+    expect(plain.body).not.toContain(`(${BASE}/ws-early/)`);
+    expect((await fetchBody(request)).body).toContain(`(${BASE}/ws-early/)`);
+  });
+
+  test('a bracketed title is escaped as link text and kept whole', async ({ request }) => {
+    const { body } = await fetchBody(request);
+    expect(body).toContain(`- [\\[Sold out\\] Spain](${BASE}/seo-bracket/): A workshop page whose title`);
   });
 
   test('starts with the site name and a one-paragraph summary from the captured home copy', async ({ request }) => {
@@ -440,6 +480,14 @@ test.describe('/llms.txt', () => {
       expect(body.split('\n')[2]).toBe('> A new summary for the home page.');
       expect(await cached()).toBe(true);
 
+      await geo(request, 'blogname', { value: 'Renamed site' });
+      expect(await cached(), 'cleared by a new site name').toBe(false);
+      ({ body } = await fetchBody(request));
+      expect(body.split('\n')[0]).toBe('# Renamed site');
+      await geo(request, 'blogname', { value: 'Cinewright' });
+      expect(await cached()).toBe(false);
+      await fetchBody(request);
+
       await geo(request, 'delete', { slug: 'seo-post' });
       expect(await cached(), 'cleared by deleted_post').toBe(false);
       ({ body } = await fetchBody(request));
@@ -447,6 +495,7 @@ test.describe('/llms.txt', () => {
     } finally {
       await geo(request, 'meta', { slug: 'ws-early', key: '_cw_place', value: 'Test place A' });
       await geo(request, 'theme_mod', { key: 'cw_hero_standfirst', value: '' });
+      await geo(request, 'blogname', { value: 'Cinewright' });
       await clean(request);
       await seed(request);
     }
@@ -498,24 +547,31 @@ test.describe('/robots.txt', () => {
     expect(body).toContain('Allow: /wp-admin/admin-ajax.php');
     for (const bot of BOTS) {
       expect(body.match(new RegExp(`^User-agent: ${bot}$`, 'gm')), bot).toHaveLength(1);
-      expect(body, bot).toMatch(new RegExp(`^User-agent: ${bot}\\nAllow: /$`, 'm'));
+      // A crawler with its own group ignores the * group, so the group repeats core's admin rules.
+      expect(body, bot).toMatch(new RegExp(`^User-agent: ${bot}\\nAllow: /\\nDisallow: /wp-admin/\\nAllow: /wp-admin/admin-ajax.php$`, 'm'));
     }
     // Each bot is its own group, so nothing is disallowed by a neighbour.
     expect(body.match(/^User-agent:/gm)).toHaveLength(BOTS.length + 1);
+    expect(body.match(/^Disallow: \/wp-admin\/$/gm)).toHaveLength(BOTS.length + 1);
     expect(body).not.toMatch(/Disallow: \/$/m);
   });
 
-  test('exactly one Sitemap line, pointing at wp-sitemap.xml', async ({ request }) => {
+  test('theme-only mode: exactly one Sitemap line, core\'s wp-sitemap.xml', async ({ request }) => {
     const { body } = await robots(request);
     expect(sitemapLines(body)).toEqual([`Sitemap: ${BASE}/wp-sitemap.xml`]);
     // A repeated line is collapsed.
     expect(sitemapLines((await robots(request, '?cw_test_robots=dup')).body)).toEqual([`Sitemap: ${BASE}/wp-sitemap.xml`]);
   });
 
-  test('an SEO plugin\'s sitemap is the only one; with core sitemaps off none is added', async ({ request }) => {
+  test('an SEO plugin\'s sitemap line is the only one: core\'s is removed; none is added; with core sitemaps off none is added', async ({ request }) => {
+    // The fixture adds a plugin-style line and leaves core's line in place, as on a real site.
+    const raw = await robots(request, '?cw_test_robots=yoast');
+    expect(sitemapLines(raw.body)).toHaveLength(2); // theme-only: core's and the added one are both kept
     const yoast = await robots(request, '?cw_test_robots=yoast&cw_test_seo=1');
     expect(sitemapLines(yoast.body)).toEqual([`Sitemap: ${BASE}/sitemap_index.xml`]);
     expect(yoast.body).toContain('User-agent: GPTBot');
+    // Plugin active, no plugin line: core's is gone and the theme adds nothing.
+    expect(sitemapLines((await robots(request, '?cw_test_seo=1')).body)).toEqual([]);
     const off = await robots(request, '?cw_test_sitemaps=off');
     expect(sitemapLines(off.body)).toEqual([]);
     expect(off.body).toContain('User-agent: GPTBot');
