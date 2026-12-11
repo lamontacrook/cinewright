@@ -14,8 +14,19 @@ The theme is the file `cinewright.zip`. It is built from this repository with `n
 ## What the new theme can and cannot do today
 
 - It was tested on a local copy of the site. Of the 42 pages measured locally (the real pages plus test pages such as a 404, search results and a locked page), **32 scored 100 in all four Lighthouse categories** (Performance, Accessibility, Best practices, SEO) and **10 scored 100 in three** and missed only one named SEO check. The full table and the reasons are in [`docs/wp/lighthouse-results.md`](lighthouse-results.md). The ten are: pages hidden from search on purpose (the 404 page, search results, the contact "sent" and "error" views), a password-locked page, and two pages whose captured link wording reads "here" and "LEARN MORE".
+- **Every local Lighthouse and AI-search check was measured with no SEO plugin active.** In that mode the theme writes the page titles, search descriptions and social tags itself. With Yoast or another SEO plugin active the theme leaves those tags to the plugin. Read "Two modes for search descriptions, titles and social tags" below before step 7.
+- **The pages that need review were measured with their converted content loaded by the test setup**, not through the importer screen. You can bring the same content in yourself by ticking those pages in step 4.
 - **That is a local result, not a result for the live site.** The local test used stand-in photos and no real hosting. Do not tell anyone the live site scores 100. The real scores come from step 10.
 - Workshop dates, places and prices were never captured, so the theme does not invent them. They show as dashed placeholders until you fill them in (step 5).
+
+## Two modes for search descriptions, titles and social tags
+
+The theme works in one of two modes. Which one you are in depends on whether an SEO plugin (Yoast SEO, Rank Math, All in One SEO or SEOPress) is active.
+
+- **No SEO plugin active.** The theme writes the page title, the search description, the canonical address and the social sharing tags (Open Graph and Twitter) itself. A page's description comes from its excerpt, then the workshop's one-sentence summary, then the page's own opening words, then the site tagline. **This is the mode every local Lighthouse and AI-search check measured.**
+- **Yoast SEO (or another SEO plugin) active.** The theme stands those tags down and the plugin prints its own. You then write descriptions and titles in the plugin's own boxes. The tagline (step 6), the workshop summary and the excerpt do **not** become the search description in this mode. The theme still prints the event and video structured data, `/llms.txt` and the crawler rules in `robots.txt`.
+
+**Our suggestion:** deactivate Yoast on the staging copy for the first check, because that is the mode we measured. Whether to keep Yoast on the live site is your choice. If you keep it, expect to write the descriptions in Yoast, and run steps 10 and 11 again with Yoast on to see the real result.
 
 ## The twelve steps
 
@@ -41,13 +52,15 @@ The theme is the file `cinewright.zip`. It is built from this repository with `n
 ### 4. Bring in the page content
 
 1. Go to **Appearance > Cinewright setup**.
-2. Read the table. It shows what would happen to each page before anything is written.
-   - **5 pages are marked ready.** Tick them and click **Import selected**. These are the four workshop pages `4-week-film-school-on-line`, `artist-way`, `crafting-documentary-story`, `mexico-maine-media-1`, and the post `dancing-in-the-streets`. The importer only changes the pages you tick. A page that does not exist yet is created as a draft, never published.
-   - **When a page already exists, it is updated.** The old content is kept as a revision, so you can undo: open the page, open the **Revisions** panel and restore the earlier one. (If your site has revisions turned off, the old content is saved in a custom field called `_cw_import_backup` instead.) There is no one-click undo button.
-   - **21 pages are marked needs review.** The importer does not touch them. The setup screen lists each one with the reason (for example "Elementor form" or "slider converted to static quotes"). You do these by hand: open the page, check the text, and pick the right template in the page settings. Workshop pages use the template **Workshop**. The **Contact** page needs the template **Contact** picked by hand: that is what shows the new contact form.
-   - **15 pages are skipped** on purpose (for example old Elementor header and footer templates, tag and category pages, and a private test page). They are listed on the same setup screen with the reason. The full list is also in `wp-theme/cinewright/content/manifest.json` (status `skip`).
+2. Read the table. It shows what would happen to each page before anything is written. **You choose which pages to bring in by ticking them.** Nothing is changed for a page you leave unticked.
+   - **5 pages are marked ready, and they are ticked for you.** They are the workshop pages `4-week-film-school-on-line`, `artist-way`, `crafting-documentary-story`, `mexico-maine-media-1`, and the post `dancing-in-the-streets`.
+   - **21 pages are marked needs review, and none is ticked.** The converted text for each one is in the theme. Beside each page the screen lists, in plain words, what to look at (for example "an image carousel was converted to a static gallery", "a button without a link was dropped", or "an Elementor form cannot be carried over"). Read them, tick the pages you want, and click **Import selected**. 19 of the 21 can be brought in this way. The importer puts each one on the template that the screen lists (for example **Workshop** for workshop pages, and **Contact** for the contact page, which shows the new contact form).
+   - **2 pages cannot be brought in by the importer: `registration-doc-school` and `newsletter`.** Their text keeps a plugin shortcode (the Forminator registration form, and the newsletter sign-up). The importer refuses shortcodes on purpose, and the screen shows the reason on each row. These two are hand work: open the page in the editor and put the form in yourself (for registration, add the Forminator form to the page; for the newsletter, see step 8.6). Check what each page shows once Elementor is off (step 7).
+   - **15 pages are listed as not carried over.** They are on purpose (for example old Elementor header and footer templates, tag and category pages, and a private test page). Each row says why. The full list is also in `wp-theme/cinewright/content/manifest.json` (status `skip`).
+   - **A page that does not exist yet is created as a draft**, never published. **A page that already exists is updated in place and keeps its status**: a published page stays published. Its old content is kept as a revision, so you can undo: open the page, open the **Revisions** panel and restore the earlier one. (If your site has revisions turned off, the old content is saved in a custom field called `_cw_import_backup` instead.) There is no one-click undo button.
+   - After you import a page that needed review, open it and deal with the issues listed for it before you publish. Running the import again changes nothing that is already in place.
 3. Scroll down to **Testimonials** and click **Import testimonials**. They are created as **drafts**. Open each under **Testimonials**, check it, and publish the ones you want. A testimonial with the same title as an existing one is left alone.
-4. **Expect:** a green result list. Pages built with Elementor say that Elementor must be deactivated for the new content to show.
+4. **Expect:** a result list. Each page says created, updated or unchanged, and each page that needed review repeats its issues. Pages built with Elementor say that Elementor must be deactivated for the new content to show.
 
 ### 5. Fill in the Customizer and the workshop details
 
@@ -57,14 +70,14 @@ The theme is the file `cinewright.zip`. It is built from this repository with `n
 - **Call to action**: the first and second button (label and link). The first button's default is the captured "Text Me" link; a text-message link does nothing on most desktop browsers, so decide where it should go (a form, an email or a booking link). In the same section, set **Contact form recipient**: the address that gets the messages from the contact form. If you leave it empty, the site admin email is used.
 - **Organisation**: the name, the person who leads the workshops, the social links, and a **founding year**. **Leave the founding year empty and leave "This person founded the organisation" unticked unless it is true.** The theme only states a founder or a founding year if you tick and fill these in.
 
-**Each workshop page** (Pages > open the workshop > scroll to the **Workshop details** box): dates, place, price (digits only, with a currency code such as USD), group size, and the status (upcoming or past). The page template must be **Workshop**.
+**Each workshop page** (Pages > open the workshop > scroll to the **Workshop details** box): dates, place, price (digits only), **currency** (pick one from the list when you enter a price; with no currency chosen the price shows as entered and is left out of the structured data), group size, and the status (upcoming or past). The page template must be **Workshop**.
 
 - An empty field shows a dashed placeholder on the page and is **left out of the structured data** that search engines and AI tools read. This is on purpose: it is better to show nothing than something wrong.
-- **Video testimonials:** the theme only tells search engines about a video if it has an upload date (stored as `_cw_video_date`). **There is no screen for this date yet.** WordPress hides fields starting with an underscore from the Custom Fields panel, and testimonials do not offer that panel. Until a developer adds a field, video testimonials show on the page but are not described to search engines. This is listed in the "What we still need" section at the end.
+- **Video testimonials:** open each one under **Testimonials** and fill in the **Video date** box. The theme only tells search engines about a video if it has a date, and the date must be the real upload or recording date of that video. If you do not know it, leave the box empty: the video still shows on the page but is not described to search engines.
 
 ### 6. Reading settings, tagline, menus and permalinks
 
-1. **Settings > General**: fill in the **Tagline**. Pages with no text of their own use the tagline as their search description. (WordPress's stock "Just another WordPress site" is ignored.)
+1. **Settings > General**: fill in the **Tagline**. With no SEO plugin active, pages with no text of their own use the tagline as their search description. (WordPress's stock "Just another WordPress site" is ignored.) With Yoast or another SEO plugin active the tagline is not used that way: write the descriptions in the plugin instead (see "Two modes" above).
 2. **Settings > Reading**: choose **A static page** and pick your Home page as the **Homepage**.
 3. **Appearance > Menus**: build or pick a menu and assign it to **Primary navigation**. Assign another to **Footer navigation**. If you assign nothing, the theme shows a built-in fallback menu.
 4. **Settings > Permalinks**: click **Save Changes** once, without changing anything. This makes sure `/llms.txt` and the other addresses work. **Expect:** "Permalink structure updated."
@@ -85,7 +98,7 @@ The theme is the file `cinewright.zip`. It is built from this repository with `n
 Leave these active:
 
 - **Forminator**: the registration page keeps its Forminator form. Its look may need adjusting on staging, and it is expected to score under 100 in Lighthouse because the plugin brings its own scripts. Measure it in step 10 and note the score.
-- **Yoast SEO**: the live site already has it. When an SEO plugin is active, the theme **stands down its own title, description, canonical and social tags** and keeps only the event and video structured data. You do not need to do anything.
+- **Yoast SEO**: the live site already has it, and the choice is yours. With Yoast active the theme **stands down its own title, description, canonical and social tags**, Yoast prints them, and you write the descriptions in Yoast's boxes. The theme keeps printing the event and video structured data. **We suggest deactivating Yoast on staging for the first check**, because that is the mode all local checks measured (see "Two modes" above). Decide about the live site after you have seen both.
 
 The other plugins (OceanWP's companion plugin, Slide Anything) are not used by the new theme. Leave them alone until sign-off and ask a developer before removing them.
 
@@ -100,14 +113,24 @@ Also check the web folder of the site in the Bluehost **File Manager** for a rea
 5. **If every visitor seems to share one address** (this can happen behind Bluehost's proxy or Cloudflare), the form's abuse limit counts everyone as one person and will lock real people out. Tell a developer: "The contact form needs the filter `cw_contact_client_id` to return the visitor's real address." Do not try to fix it yourself.
 6. **Newsletter:** the Newsletter page needs a sign-up form from your email provider (a form or a shortcode). Until then, visitors see nothing in that spot and only logged-in editors see the note "Newsletter sign-up is not set up yet."
 
+### Before the checks (steps 9 to 11): the "Discourage search engines" setting
+
+Look at **Settings > Reading** and find **Discourage search engines from indexing this site**. Staging tools often tick it. If it is ticked:
+
+- `/llms.txt` shows "not found". The theme does not publish that file on a site that asks search engines to stay away.
+- `/robots.txt` has no AI-crawler rules.
+- PageSpeed's SEO score fails, because the page tells search engines not to index it.
+
+**That is expected on staging, not a fault.** Untick it only on the live site. To test these three things on staging, untick it for the check and tick it again afterwards.
+
 ### 9. Check that the site works
 
-1. Open every address listed in `docs/wp/inventory.json` (41 pages and posts) on the staging site. Each should load, with no blank page and no error. Pages in the needs-review list may still need your hand edits (step 4).
+1. Open every address listed in `docs/wp/inventory.json` (41 pages and posts) on the staging site. Each should load, with no blank page and no error. Pages from the needs-review list that you imported may still need your edits, and the two hand-work pages (registration and newsletter) need their forms (step 4).
 2. Send one contact form message (see step 8) and check that it arrives.
-3. Open these three and check that each shows text, not an error page:
+3. Open these three and check that each shows text, not an error page (read "Discourage search engines" above first: on a site that discourages search engines `/llms.txt` is "not found" and `/robots.txt` has no crawler rules):
    - `/llms.txt`
    - `/robots.txt`
-   - `/wp-sitemap.xml`
+   - `/wp-sitemap.xml` (with Yoast active, Yoast's own sitemap address is the one in `/robots.txt`)
 4. **Images:**
    - The local scores used stand-in photos. On staging, **convert large PNG photos to JPEG or WebP** before uploading (one 408 KB PNG as the main photo measured 4.3 seconds to load locally).
    - Upload **original-size photos** wherever the live site only has 400x210 thumbnails, or they will look soft when enlarged.
@@ -117,7 +140,7 @@ Also check the web folder of the site in the Bluehost **File Manager** for a rea
 
 1. Go to <https://pagespeed.web.dev/>.
 2. Test three staging addresses: the **home page**, **one workshop page**, and the **registration page**. (If the staging address is private or behind a password, PageSpeed cannot reach it; ask a developer or run it once the address is public.)
-3. Write down the four scores (Performance, Accessibility, Best practices, SEO) for each.
+3. Write down the four scores (Performance, Accessibility, Best practices, SEO) for each. If "Discourage search engines" is ticked, SEO will be low (see above), and with Yoast active the description and title come from Yoast.
 4. **Expect** Performance, Accessibility and Best practices to be at or near 100 for the home and workshop pages. If Performance is under 100 and the report flags **"Reduce initial server response time"**, that is a **hosting** matter, not the theme: note the exact response time it reports and pass it on. Local tests could not measure it.
 5. The registration page is expected to score lower because of the Forminator plugin. Record its numbers as the measured baseline.
 
@@ -130,7 +153,7 @@ Also check the web folder of the site in the Bluehost **File Manager** for a rea
 ### 12. Sign off, then go live (or roll back)
 
 - **Only push staging to the live site after you have signed off** steps 1 to 11.
-- **To roll back at any point:** on the site, reactivate the old theme `oceanwp-child` (**Appearance > Themes**) and reactivate the Elementor plugins (**Plugins**). If something is worse than that, restore the backup from step 1 in the Bluehost portal.
+- **To roll back at any point:** on the site, reactivate the old theme `oceanwp-child` (**Appearance > Themes**) and reactivate the Elementor plugins (**Plugins**). The pages you imported keep their new content and their new page template, so a full rollback, with every page as it was, means **restoring the backup from step 1** in the Bluehost portal.
 
 ## What we still need from you
 
@@ -143,5 +166,7 @@ These do not stop you running the steps above, but the site is incomplete withou
 5. Original-size workshop photos.
 6. A postal address for events, if you want Google's event rich results.
 7. Whether the founder and founding year may be stated (the Customizer checkbox and field in step 5).
-8. A developer, once, to add a field for the video upload date and to check the contact form's visitor address behind Bluehost.
+8. The real upload or recording date of each video testimonial, for its **Video date** box (step 5). Leave it empty if you do not know it.
 9. The festival countdown's target event. Without it the countdown is left out.
+10. Whether the live site keeps Yoast SEO (you write descriptions in Yoast) or lets the theme write titles, descriptions and social tags (see "Two modes" above).
+11. A developer, once, to check the contact form's visitor address behind Bluehost (step 8.5), if the form's limit seems to lock people out.

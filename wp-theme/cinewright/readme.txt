@@ -11,7 +11,7 @@ A standalone WordPress theme for Cinewright documentary travel workshops.
 
 Cinewright is a classic theme built for one site: https://cinewright.com/. It is not a child theme and it does not need a page builder. It has a cinematic front page, a workshop page template with dates, place, price and group size, a contact page template with a built-in form, and testimonials with a facade for Vimeo videos (no video loads until a visitor clicks).
 
-The theme prints its own structured data (JSON-LD), a /llms.txt file and crawler rules for robots.txt. When an SEO plugin such as Yoast SEO or Rank Math is active, the theme stands down its own title, description, canonical and Open Graph tags and keeps only the event and video structured data.
+The theme prints its own structured data (JSON-LD), a /llms.txt file and crawler rules for robots.txt. It works in one of two modes. With no SEO plugin active, the theme writes the page title, search description, canonical address and Open Graph tags itself (this is the mode all local Lighthouse and AI-search checks measured). With an SEO plugin such as Yoast SEO or Rank Math active, the theme stands those tags down, the plugin prints them, and you write descriptions in the plugin. In both modes the theme still prints the event and video structured data, /llms.txt and the crawler rules. A site that discourages search engines (Settings > Reading) gets no /llms.txt and no crawler rules; that is expected on a staging copy.
 
 Workshop dates, places, prices and group sizes are never filled in by the theme. Empty fields show a dashed placeholder and are left out of the structured data until you enter real values.
 
@@ -29,12 +29,12 @@ Deactivate Elementor and its add-ons before you check the imported pages: pages 
 
 Appearance > Cinewright setup lists the pages shipped with the theme and what would happen to each one before anything is written.
 
-* Pages marked ready can be imported. Only the pages you tick are changed. Pages that do not exist yet are created as drafts, never published.
+* Pages marked ready are ticked for you. Only the pages you tick are changed. Pages that do not exist yet are created as drafts, never published. A page that exists keeps its status.
 * When a page is updated, its previous content is kept as a revision (or in a custom field when revisions are off), so you can restore it from the page history.
-* Pages marked needs review are not imported. The screen lists what needs a person to look at each one.
-* Pages marked skipped are not imported.
+* Pages marked needs review are listed with their issues in plain words and are not ticked. You can tick the ones you want. A page whose text keeps a plugin shortcode (the registration form and the newsletter page) is refused, with the reason shown, and is left for you to do by hand.
+* Pages marked skipped are listed as not carried over, with the reason.
 * Testimonials from the old front page can be created as drafts. Publish them after you have checked them.
-* Workshop dates, places, prices and group sizes are never written by the importer.
+* Workshop dates, places, prices, currencies and group sizes are never written by the importer.
 * Elementor data is never deleted and no plugin is deactivated.
 
 == Fonts ==

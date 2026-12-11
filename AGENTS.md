@@ -57,7 +57,7 @@ Screenshots, `stardust/validation/` and `stardust/.work/` are git-ignored run re
   Playwright suite and the accessibility and detector gate pass; Lighthouse mobile on 42 snapshot
   pages: 32 at 100 in all four categories, 10 at 100 in Performance, Accessibility and Best practices
   with one named SEO exception each (pages hidden from search on purpose, a locked page, and two
-  pages whose captured link wording is "here" and "LEARN MORE"). Details and the desktop caveat are in
+  pages whose captured link wording is "here" and "LEARN MORE"). Mobile and desktop results are in
   `docs/wp/lighthouse-results.md`. The live site has not been measured; do not claim 100 for it.
 - Nothing is deployed. Next: the owner follows `docs/wp/staging-runbook.md` on a Bluehost staging copy.
 
@@ -128,13 +128,20 @@ Playwright must be import-resolvable from the repo root (`npm i` restores it; us
 ## Open owner decisions
 
 1. Dates, places and prices for the five workshops.
-2. The primary "Chat with Us" call to action is an `sms:` link, which does nothing on most
-   desktop browsers. It needs a form, email or booking link.
+2. The primary "Text Me" call to action (captured as "Chat with Us") is an `sms:` link, which does
+   nothing on most desktop browsers. The theme also links to the Contact page. It needs a form,
+   email or booking link.
 3. Past offers on `india-up-close` (2018) and `documentary-launching-pad` (2021): archive or mark.
    "Max 8 students" and the Zoom class line come from the 2021 page and may be out of date.
 4. The body font is system-only, so it renders differently across machines.
 5. Workshop thumbnails exist only at 400x210, so enlarged cards look soft without originals.
 6. The target event for the festival countdown is unknown.
+7. Search descriptions, titles and social tags have two modes. With no SEO plugin active the theme
+   writes them, and this is the mode every local Lighthouse and GEO check measured. With Yoast or
+   another SEO plugin active the theme stands those tags down and the owner writes descriptions in
+   that plugin; the theme still prints event and video structured data, `/llms.txt` and the crawler
+   rules. The runbook recommends deactivating Yoast on staging for the first check. Which mode the
+   live site uses is the owner's choice.
 
 ## Hosting
 

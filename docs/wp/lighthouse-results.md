@@ -1,6 +1,6 @@
 # Lighthouse results
 
-Run on 2026-12-11 against `dist/snapshot` (42 pages from `dist/snapshot/pages.json`) with `npm run lh`.
+Run on 2026-12-11 (final run, after the final review fixes) against `dist/snapshot` (42 pages from `dist/snapshot/pages.json`) with `npm run lh`.
 Every cell is the median of 3 runs (the median run LHCI picks by performance).
 Tools: Lighthouse 13.8.0, `@lhci/cli` 0.17.0, Google Chrome (headless, `HeadlessChrome/158.0.0.0`, the system install, no `CHROME_PATH`), Node 24.18.0, macOS 26.6.2.
 Mobile is Lighthouse's default (simulated slow 4G, 4x CPU throttle); desktop adds `--preset=desktop` (`node tools/lh.mjs --desktop`).
@@ -8,14 +8,14 @@ Assertions (`lighthouserc.json`): the four category scores must be 1 (median run
 
 ## Summary
 
-Mobile, after fix round 1 (final recorded run, 2026-12-11, `npm run lh`, exit code 0):
+Mobile and desktop, final run after the final review fixes (`npm run lh` and `npm run lh -- --desktop`, both exit code 0). The gate now also asserts the `canonical` and `robots-txt` SEO audits one by one on the pages that have exceptions.
 
-- **32 of 42 pages are 100 in all four categories.**
+- **32 of 42 pages are 100 in all four categories, on mobile and on desktop.**
 - **10 of 42 pages are 100 in Performance, Accessibility and Best practices and miss only a named SEO audit**, each listed as a documented exception with its reason below (the other SEO audits on those pages are still asserted at 1.0, one by one).
-- Performance, Accessibility and Best practices are 100 on all 42 pages. LCP worst 1.58 s, CLS worst 0.004, TBT worst 32 ms (limits 2 s, 0.02, 50 ms).
+- Performance, Accessibility and Best practices are 100 on all 42 pages, on both presets. Mobile: LCP worst 1.58 s, CLS worst 0.004, TBT worst 15 ms (limits 2 s, 0.02, 50 ms). Desktop: LCP worst 0.40 s, CLS worst 0.002, TBT worst 0 ms.
 - `npm run lh` exits 0 when the only misses are those listed exceptions and exits 1 on anything else. The exception list (page, audits, reason) lives in `tools/lh.mjs` and is printed at the end of every run.
 
-Desktop: the table further down is the run made before fix round 1 (27 of 42 pages at 100 in all four categories; Performance, Accessibility and Best practices at 100 on all 42). It was not rerun in the fix round; the fixes only add descriptions and change fixture URLs, so the desktop SEO column is expected to match the mobile one now. Rerun with `node tools/lh.mjs --desktop` to refresh it.
+**What was measured.** The pages ran with no SEO plugin active, so the theme wrote the titles, descriptions and social tags (see "Two modes" in `docs/wp/staging-runbook.md`). The 21 pages marked needs review in the manifest were measured with their converted content loaded by the test fixture (`/?cw_test_real=on` in `tests/wp/fixtures.php`), not through the importer screen. The importer now lets you tick those pages and import them: 19 of the 21 can be imported by choice, and the registration and newsletter pages are refused because they keep a plugin shortcode.
 
 ## Mobile
 
@@ -26,15 +26,15 @@ Desktop: the table further down is the run made before fix round 1 (27 of 42 pag
 | argentina | 100 | 100 | 100 | 100 | 1.05 s | 0.000 | 0 ms |
 | artist-way | 100 | 100 | 100 | 100 | 0.90 s | 0.000 | 0 ms |
 | backwindow | 100 | 100 | 100 | 100 | 1.05 s | 0.000 | 0 ms |
-| blog-index | 100 | 100 | 100 | 100 | 0.60 s | 0.000 | 0 ms |
+| blog-index | 100 | 100 | 100 | 100 | 0.60 s | 0.000 | 3 ms |
 | buenos-aires | 100 | 100 | 100 | 100 | 1.05 s | 0.000 | 0 ms |
 | calendar | 100 | 100 | 100 | 100 | 0.90 s | 0.000 | 0 ms |
-| calendar-fixture | 100 | 100 | 100 | 100 | 0.63 s | 0.000 | 0 ms |
+| calendar-fixture | 100 | 100 | 100 | 100 | 0.62 s | 0.000 | 0 ms |
 | category-archive | 100 | 100 | 100 | 100 | 0.60 s | 0.000 | 0 ms |
 | ciff | 100 | 100 | 100 | 100 | 0.90 s | 0.000 | 0 ms |
 | cinewright | 100 | 100 | 100 | 100 | 1.20 s | 0.000 | 0 ms |
-| contact | 100 | 100 | 100 | 100 | 0.90 s | 0.004 | 0 ms |
-| contact-error | 100 | 100 | 100 | 66 | 0.90 s | 0.004 | 0 ms |
+| contact | 100 | 100 | 100 | 100 | 0.90 s | 0.000 | 0 ms |
+| contact-error | 100 | 100 | 100 | 66 | 0.90 s | 0.000 | 0 ms |
 | contact-fixture | 100 | 100 | 100 | 100 | 0.75 s | 0.000 | 0 ms |
 | contact-fixture-error | 100 | 100 | 100 | 66 | 0.75 s | 0.000 | 0 ms |
 | contact-fixture-sent | 100 | 100 | 100 | 66 | 0.75 s | 0.000 | 0 ms |
@@ -43,48 +43,48 @@ Desktop: the table further down is the run made before fix round 1 (27 of 42 pag
 | dancing-in-the-streets | 100 | 100 | 100 | 100 | 0.75 s | 0.000 | 0 ms |
 | documentary-launching-pad | 100 | 100 | 100 | 100 | 1.05 s | 0.000 | 0 ms |
 | embrace | 100 | 100 | 100 | 100 | 1.43 s | 0.000 | 0 ms |
-| index | 100 | 100 | 100 | 100 | 1.35 s | 0.000 | 0 ms |
+| index | 100 | 100 | 100 | 100 | 1.37 s | 0.000 | 0 ms |
 | india-up-close | 100 | 100 | 100 | 100 | 1.05 s | 0.000 | 0 ms |
 | kayaking | 100 | 100 | 100 | 92 | 1.05 s | 0.000 | 0 ms |
-| locked-page | 100 | 100 | 100 | 92 | 0.60 s | 0.000 | 0 ms |
+| locked-page | 100 | 100 | 100 | 92 | 0.60 s | 0.000 | 15 ms |
 | mexico-maine-media-1 | 100 | 100 | 100 | 100 | 1.05 s | 0.000 | 0 ms |
-| newsletter | 100 | 100 | 100 | 100 | 0.60 s | 0.000 | 32 ms |
+| newsletter | 100 | 100 | 100 | 100 | 0.60 s | 0.000 | 9 ms |
 | production-splash-page | 100 | 100 | 100 | 100 | 1.58 s | 0.000 | 0 ms |
 | productions | 100 | 100 | 100 | 100 | 0.90 s | 0.000 | 0 ms |
 | rearwindowseries | 100 | 100 | 100 | 100 | 1.05 s | 0.000 | 0 ms |
 | registration-doc-school | 100 | 100 | 100 | 100 | 0.90 s | 0.000 | 0 ms |
 | sea-kayaking-mmw | 100 | 100 | 100 | 100 | 0.75 s | 0.000 | 0 ms |
-| search-empty | 100 | 100 | 100 | 54 | 0.60 s | 0.000 | 5 ms |
-| search-results | 100 | 100 | 100 | 54 | 0.60 s | 0.000 | 8 ms |
-| single-post | 100 | 100 | 100 | 100 | 0.60 s | 0.000 | 5 ms |
+| search-empty | 100 | 100 | 100 | 54 | 0.60 s | 0.000 | 11 ms |
+| search-results | 100 | 100 | 100 | 54 | 0.60 s | 0.000 | 0 ms |
+| single-post | 100 | 100 | 100 | 100 | 0.60 s | 0.000 | 0 ms |
 | spain | 100 | 100 | 100 | 100 | 1.05 s | 0.000 | 0 ms |
 | what-is-a-cinewright-2 | 100 | 100 | 100 | 100 | 0.90 s | 0.001 | 0 ms |
-| who-we-are-4 | 100 | 100 | 100 | 100 | 0.90 s | 0.001 | 0 ms |
+| who-we-are-4 | 100 | 100 | 100 | 100 | 0.90 s | 0.000 | 0 ms |
 | why-a-workshop | 100 | 100 | 100 | 100 | 0.90 s | 0.001 | 0 ms |
-| workshop-empty | 100 | 100 | 100 | 100 | 0.60 s | 0.000 | 4 ms |
+| workshop-empty | 100 | 100 | 100 | 100 | 0.60 s | 0.000 | 0 ms |
 | workshop-full | 100 | 100 | 100 | 100 | 0.98 s | 0.000 | 0 ms |
 
-## Desktop (run before fix round 1)
+## Desktop
 
 | Page (snapshot slug) | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |
 |---|---|---|---|---|---|---|---|
 | 4-week-film-school-on-line | 100 | 100 | 100 | 92 | 0.24 s | 0.000 | 0 ms |
-| 404 | 100 | 100 | 100 | 54 | 0.17 s | 0.000 | 0 ms |
+| 404 | 100 | 100 | 100 | 54 | 0.16 s | 0.000 | 0 ms |
 | argentina | 100 | 100 | 100 | 100 | 0.28 s | 0.000 | 0 ms |
 | artist-way | 100 | 100 | 100 | 100 | 0.24 s | 0.000 | 0 ms |
 | backwindow | 100 | 100 | 100 | 100 | 0.28 s | 0.000 | 0 ms |
 | blog-index | 100 | 100 | 100 | 100 | 0.17 s | 0.000 | 0 ms |
 | buenos-aires | 100 | 100 | 100 | 100 | 0.28 s | 0.000 | 0 ms |
 | calendar | 100 | 100 | 100 | 100 | 0.24 s | 0.000 | 0 ms |
-| calendar-fixture | 100 | 100 | 100 | 92 | 0.17 s | 0.000 | 0 ms |
-| category-archive | 100 | 100 | 100 | 100 | 0.17 s | 0.000 | 0 ms |
+| calendar-fixture | 100 | 100 | 100 | 100 | 0.17 s | 0.000 | 0 ms |
+| category-archive | 100 | 100 | 100 | 100 | 0.16 s | 0.000 | 0 ms |
 | ciff | 100 | 100 | 100 | 100 | 0.24 s | 0.000 | 0 ms |
-| cinewright | 100 | 100 | 100 | 92 | 0.28 s | 0.000 | 0 ms |
+| cinewright | 100 | 100 | 100 | 100 | 0.28 s | 0.000 | 0 ms |
 | contact | 100 | 100 | 100 | 100 | 0.25 s | 0.000 | 0 ms |
 | contact-error | 100 | 100 | 100 | 66 | 0.25 s | 0.000 | 0 ms |
-| contact-fixture | 100 | 100 | 100 | 92 | 0.17 s | 0.001 | 0 ms |
-| contact-fixture-error | 100 | 100 | 100 | 58 | 0.16 s | 0.001 | 0 ms |
-| contact-fixture-sent | 100 | 100 | 100 | 58 | 0.16 s | 0.000 | 0 ms |
+| contact-fixture | 100 | 100 | 100 | 100 | 0.25 s | 0.000 | 0 ms |
+| contact-fixture-error | 100 | 100 | 100 | 66 | 0.25 s | 0.000 | 0 ms |
+| contact-fixture-sent | 100 | 100 | 100 | 66 | 0.20 s | 0.000 | 0 ms |
 | contact-sent | 100 | 100 | 100 | 66 | 0.24 s | 0.000 | 0 ms |
 | crafting-documentary-story | 100 | 100 | 100 | 100 | 0.24 s | 0.000 | 0 ms |
 | dancing-in-the-streets | 100 | 100 | 100 | 100 | 0.20 s | 0.000 | 0 ms |
@@ -95,7 +95,7 @@ Desktop: the table further down is the run made before fix round 1 (27 of 42 pag
 | kayaking | 100 | 100 | 100 | 92 | 0.28 s | 0.000 | 0 ms |
 | locked-page | 100 | 100 | 100 | 92 | 0.17 s | 0.000 | 0 ms |
 | mexico-maine-media-1 | 100 | 100 | 100 | 100 | 0.28 s | 0.000 | 0 ms |
-| newsletter | 100 | 100 | 100 | 92 | 0.16 s | 0.000 | 0 ms |
+| newsletter | 100 | 100 | 100 | 100 | 0.16 s | 0.000 | 0 ms |
 | production-splash-page | 100 | 100 | 100 | 100 | 0.30 s | 0.000 | 0 ms |
 | productions | 100 | 100 | 100 | 100 | 0.24 s | 0.000 | 0 ms |
 | rearwindowseries | 100 | 100 | 100 | 100 | 0.28 s | 0.000 | 0 ms |
@@ -105,13 +105,13 @@ Desktop: the table further down is the run made before fix round 1 (27 of 42 pag
 | search-results | 100 | 100 | 100 | 54 | 0.17 s | 0.000 | 0 ms |
 | single-post | 100 | 100 | 100 | 100 | 0.17 s | 0.001 | 0 ms |
 | spain | 100 | 100 | 100 | 100 | 0.28 s | 0.000 | 0 ms |
-| what-is-a-cinewright-2 | 100 | 100 | 100 | 100 | 0.24 s | 0.002 | 0 ms |
-| who-we-are-4 | 100 | 100 | 100 | 100 | 0.24 s | 0.002 | 0 ms |
+| what-is-a-cinewright-2 | 100 | 100 | 100 | 100 | 0.24 s | 0.000 | 0 ms |
+| who-we-are-4 | 100 | 100 | 100 | 100 | 0.24 s | 0.000 | 0 ms |
 | why-a-workshop | 100 | 100 | 100 | 100 | 0.24 s | 0.002 | 0 ms |
-| workshop-empty | 100 | 100 | 100 | 92 | 0.16 s | 0.000 | 0 ms |
+| workshop-empty | 100 | 100 | 100 | 100 | 0.16 s | 0.000 | 0 ms |
 | workshop-full | 100 | 100 | 100 | 100 | 0.26 s | 0.000 | 0 ms |
 
-## Documented exceptions (mobile, 10 pages)
+## Documented exceptions (mobile and desktop, 10 pages)
 
 | Page | SEO audits not asserted | Why | Owner action that clears it |
 |---|---|---|---|
@@ -128,7 +128,7 @@ Cleared in fix round 1 and now asserted at 1.0 with no exception: `contact-fixtu
 ## What these numbers do and do not cover
 
 - **Static snapshot.** The pages are served by Lighthouse CI's own static file server from `dist/snapshot`. Server response time, compression, cache headers, PHP and database time are not measured. They are checked on Bluehost staging (design decision D11).
-- **Snapshot content.** `npm run snapshot` renders the real converted content (the 26 manifest pages and the testimonials) plus 14 extra view pages and the contact states, in WordPress Playground. Nothing is stripped or added to improve a score; only URLs are made relative. The home page also lists the testimonials the fixtures plugin creates, because the snapshot runs on the test site.
+- **Snapshot content.** `npm run snapshot` renders the real converted content (the 26 manifest pages and the testimonials; 21 of those pages are loaded by the test fixture, not by the importer screen) plus 14 extra view pages and the contact states, in WordPress Playground. Nothing is stripped or added to improve a score; only URLs are made relative. The home page also lists the testimonials the fixtures plugin creates, because the snapshot runs on the test site.
 - **Images are stand-ins.** Playground has no Media Library, and no original photograph is captured on disk (only full-page screenshots and the logo). `tools/standins.mjs` builds test-only images with ffmpeg from the captured screenshots in `stardust/current/assets/screenshots/` (read only): photographic regions of `buenos-aires.png` for JPEGs, the white-on-black title lettering of the same screenshot for PNG and GIF files, with the same file names and plausible intrinsic sizes as the live uploads. They are sideloaded into the Playground Media Library (`/?cw_test_sideload`, `tests/wp/fixtures.php`), so WordPress makes its own sizes and the theme's own `srcset`, `sizes`, WebP and `fetchpriority` output is what is measured. The home hero (3 photos) and the three panel photos are set the way the owner would set them in the Customizer. The logo video is a three second 16:9 still of the captured `logo.png`.
   - None of the 53 original uploads (listed below), their 32 named sizes, or the 6 home photos is a real file from the live Media Library. File weight is therefore a guess. In particular PNG stand-ins are flat lettering and are small; a real 1024x680 PNG of 400 KB as the LCP image measured about 4.3 s LCP on mobile in an earlier run of this work (the page failed), so large PNGs on the live site will need to be converted to WebP or JPEG. Check the real weights on staging.
   - Three images are hot-linked from `www.mainemedia.edu` in the captured content. They are not downloaded; they load live during the run, so the pages that carry them depend on that site being reachable.
