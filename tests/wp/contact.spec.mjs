@@ -19,7 +19,7 @@ async function hidden(page) {
   await page.goto(PATH);
   return page.evaluate(() => Object.fromEntries([...new FormData(document.querySelector('form.contact-form'))]));
 }
-const valid = { cw_name: 'Ada Lovelace', cw_email: 'ada@example.com', cw_message: 'I would like to join a workshop.', cw_workshop: '', cw_website: '' };
+const valid = { cw_name: 'Ada Lovelace', cw_email: 'ada@example.com', cw_message: 'I would like to join a workshop.', cw_workshop: '', cw_hp_check: '' };
 async function send(request, page, over = {}) {
   const data = { ...(await hidden(page)), ...valid, ...over };
   for (const k of Object.keys(data)) if (data[k] === null) delete data[k];
@@ -45,13 +45,13 @@ test.describe('contact page markup', () => {
       name: el.name, id: el.id, ac: el.getAttribute('autocomplete'), hasLabel: !!(el.id && document.querySelector(`label[for="${el.id}"]`)),
       h: Math.round(el.getBoundingClientRect().height), hidden: !!el.closest('[aria-hidden="true"]'),
     })));
-    expect(ctrls.map((c) => c.name)).toEqual(['cw_name', 'cw_email', 'cw_workshop', 'cw_message', 'cw_website']);
+    expect(ctrls.map((c) => c.name)).toEqual(['cw_name', 'cw_email', 'cw_workshop', 'cw_message', 'cw_hp_check']);
     for (const c of ctrls) {
       expect(c.hasLabel, c.name).toBe(true);
       expect(c.ac, c.name).toBeTruthy();
       if (!c.hidden) expect(c.h, c.name).toBeGreaterThanOrEqual(44);
     }
-    expect(Object.fromEntries(ctrls.map((c) => [c.name, c.ac]))).toMatchObject({ cw_name: 'name', cw_email: 'email', cw_message: 'off', cw_website: 'off' });
+    expect(Object.fromEntries(ctrls.map((c) => [c.name, c.ac]))).toMatchObject({ cw_name: 'name', cw_email: 'email', cw_message: 'off', cw_hp_check: 'off' });
     // Captured labels, and required marked in text as well as with the attribute.
     expect(await page.locator('label[for="cw-name"]').innerText()).toBe('Name (required)');
     expect(await page.locator('label[for="cw-email"]').innerText()).toBe('Email (required)');
@@ -71,9 +71,9 @@ test.describe('contact page markup', () => {
 
   test('the honeypot is out of reach of assistive technology and the keyboard, and not display:none', async ({ page }) => {
     await page.goto(PATH);
-    const hp = page.locator('[aria-hidden="true"]:has(input[name="cw_website"])');
+    const hp = page.locator('[aria-hidden="true"]:has(input[name="cw_hp_check"])');
     expect(await hp.count()).toBe(1);
-    const input = page.locator('input[name="cw_website"]');
+    const input = page.locator('input[name="cw_hp_check"]');
     expect(await input.getAttribute('tabindex')).toBe('-1');
     expect(await input.getAttribute('autocomplete')).toBe('off');
     expect(await input.getAttribute('type')).toBe('text');
@@ -87,7 +87,7 @@ test.describe('contact page markup', () => {
     // Tabbing through the form never lands in it.
     await page.locator('#cw-message').focus();
     await page.keyboard.press('Tab');
-    expect(await page.evaluate(() => document.activeElement.name)).not.toBe('cw_website');
+    expect(await page.evaluate(() => document.activeElement.name)).not.toBe('cw_hp_check');
   });
 
   test('the workshop select lists the upcoming workshops only, and is absent when there are none', async ({ page }) => {
@@ -130,7 +130,7 @@ test.describe('contact page markup', () => {
     expect(plain).not.toContain('.workshop-card');
     expect(plain).not.toContain('.video-facade');
     const { location } = await (async () => {
-      const r = await request.post(POST, { form: { action: 'cw_contact', cw_website: 'x' }, maxRedirects: 0 });
+      const r = await request.post(POST, { form: { action: 'cw_contact', cw_hp_check: 'x' }, maxRedirects: 0 });
       return { location: r.headers().location };
     })();
     sizes.sent = styleBytes(await (await request.get(location)).text());
@@ -160,6 +160,8 @@ test.describe('a valid message', () => {
     const status = page.locator('.notice[role="status"]');
     expect(await status.count()).toBe(1);
     expect(await status.getAttribute('aria-live')).toBe('polite');
+    expect(await status.getAttribute('tabindex')).toBe('-1');
+    expect(await status.getAttribute('id')).toBe('contact-form');
     expect(await status.innerText()).toContain('Message sent.');
     expect(await page.locator('.notice[role="alert"]').count()).toBe(0);
     expect(await page.locator('form.contact-form').count()).toBe(0);
@@ -177,8 +179,8 @@ test.describe('a valid message', () => {
     expect(m.message).toContain('Name: Ada Lovelace');
     expect(m.message).toContain('Email: ada@example.com');
     expect(m.message).toContain('Workshop: Workshop early');
-    expect(m.message).toContain('Second line & bold.');
-    expect(m.message).not.toContain('<b>');
+    expect(m.message).toContain('Second line & <b>bold</b>.');
+    expect(headers).toContain('Content-Type: text/plain; charset=UTF-8');
     expect(m.message).toContain(`/contact-form/`);
     expect(m.message).toMatch(/Page: http:\/\/[^\s]+\/contact-form\//);
   });
@@ -246,6 +248,9 @@ test.describe('invalid input', () => {
     const url = new URL(page.url());
     expect(url.searchParams.get('error')).toBeTruthy();
     expect(url.hash).toBe('#contact-form');
+    expect(await page.locator('#contact-form').getAttribute('tabindex')).toBe('-1');
+    expect(await page.locator('#contact-form').getAttribute('role')).toBe('alert');
+    expect(await page.locator('[id="contact-form"]').count()).toBe(1);
     // The visitor's text is never in the URL.
     expect(decodeURIComponent(page.url())).not.toContain('Hopper');
     expect(decodeURIComponent(page.url())).not.toContain('Keep this text');
@@ -359,7 +364,7 @@ test.describe('invalid input', () => {
 
 test.describe('abuse and failure', () => {
   test('a filled honeypot looks like success and sends nothing', async ({ request, page }) => {
-    const { res, location } = await send(request, page, { cw_website: 'https://spam.example' });
+    const { res, location } = await send(request, page, { cw_hp_check: 'https://spam.example' });
     expect(res.status()).toBe(302);
     expect(location).toMatch(/[?&]sent=1/);
     expect(location).not.toContain('cw_form=');
@@ -488,7 +493,7 @@ test.describe('abuse and failure', () => {
       { cw_page: '99999999', _wp_http_referer: '' },
     ];
     for (const c of cases) {
-      for (const over of [{ cw_website: 'x' }, { cw_email: 'bad' }, {}]) {
+      for (const over of [{ cw_hp_check: 'x' }, { cw_email: 'bad' }, {}]) {
         const { location } = await send(request, page, { ...c, ...over });
         expect(new URL(location, site).origin, JSON.stringify([c, over])).toBe(site);
         expect(location).not.toContain('evil.example');
@@ -516,12 +521,14 @@ test.describe('result views and caching', () => {
     expect(sent.headers()['cache-control']).toMatch(/no-cache|no-store|max-age=0/i);
     for (const html of [plainHtml, sentHtml]) {
       const canon = html.match(/<link rel=['"]canonical['"] href=['"]([^'"]+)['"]/);
-      if (canon) expect(canon[1]).not.toContain('?');
+      expect(canon, 'canonical present').not.toBeNull();
+      expect(canon[1]).not.toContain('?');
     }
     const { location } = await send(request, page, { cw_email: 'bad' });
     const errRes = await request.get(location);
     expect(await errRes.text()).toMatch(/<meta name=['"]robots['"][^>]*noindex/i);
-    expect(errRes.headers()['cache-control']).toMatch(/no-cache|no-store|max-age=0/i);
+    expect(errRes.headers()['cache-control']).toMatch(/no-store/i);
+    expect(errRes.headers()['cache-control']).toMatch(/private/i);
     // A sent view with a hostile query value stays harmless.
     const odd = await request.get(`${PATH}?sent=%3Cimg%20src=x%20onerror=zzz%3E`);
     expect(await odd.text()).not.toContain('onerror=zzz');
@@ -544,5 +551,109 @@ test.describe('result views and caching', () => {
     expect(after).toBe(before);
     const rest = await request.get('/wp-json/wp/v2/comments');
     expect(JSON.stringify(await rest.json())).not.toContain('Stored nowhere');
+  });
+});
+
+test.describe('fix round 1: caps, proxy-safe limits, bounds', () => {
+  test.setTimeout(240_000);
+
+  test('a 2 MB message with a bad nonce stores at most 5,000 characters; other fields are capped too', async ({ request, page }) => {
+    const { location } = await send(request, page, {
+      cw_contact_nonce: 'bad', cw_message: 'M'.repeat(2 * 1024 * 1024), cw_name: 'N'.repeat(5000), cw_email: 'e'.repeat(2000), cw_workshop: 'W'.repeat(2000),
+    });
+    expect(location).toContain('error=expired');
+    await page.goto(location);
+    expect((await page.inputValue('#cw-message')).length).toBe(5000);
+    expect((await page.inputValue('#cw-name')).length).toBe(100);
+    expect((await page.inputValue('#cw-email')).length).toBe(254);
+  });
+
+  test('the 21st failure of one client stores nothing and carries the code only', async ({ request, page }) => {
+    const data = await hidden(page);
+    const bad = async () => (await request.post(POST, { form: { ...data, ...valid, cw_contact_nonce: 'bad', cw_message: 'Keep me' }, maxRedirects: 0 })).headers().location;
+    for (let i = 1; i <= 20; i++) expect(await bad(), `failure ${i}`).toContain('cw_form=');
+    const last = await bad();
+    expect(last).not.toContain('cw_form=');
+    expect(last).toContain('error=expired');
+    await page.goto(last);
+    expect(await page.locator('.notice').count()).toBe(0);
+    expect(await page.inputValue('#cw-message')).toBe('');
+    // Another client is not affected.
+    await ctl(request, 'client-other-visitor');
+    expect(await bad()).toContain('cw_form=');
+  });
+
+  test('a site-wide ceiling of 200 stored failure states an hour', async ({ request, page }) => {
+    const data = await hidden(page);
+    let stored = 0;
+    for (let i = 0; i < 205; i++) {
+      await ctl(request, `client-fail-${i}`);
+      const loc = (await request.post(POST, { form: { ...data, ...valid, cw_contact_nonce: 'bad' }, maxRedirects: 0 })).headers().location;
+      if (loc.includes('cw_form=')) stored++;
+    }
+    expect(stored).toBe(200);
+  });
+
+  test('the rate counters hold a hash, never the address; the client id filter is honoured; 60 sends an hour site-wide', async ({ request, page }) => {
+    await ctl(request, 'client-203.0.113.77');
+    await send(request, page);
+    const dump = await ctl(request, 'rate-dump');
+    expect(dump.key).toMatch(/^cw_rl_s[a-f0-9]{22}$/);
+    expect(JSON.stringify(dump.key) + JSON.stringify(dump.value)).not.toContain('203.0.113.77');
+    expect(JSON.stringify(dump)).not.toMatch(/203\.0\.113\.77.*"raw"/);
+    expect(dump.value.n).toBe(1);
+    // A different client id has its own counter; the site ceiling is 60.
+    const data = await hidden(page);
+    let ok = 0;
+    for (let i = 0; i < 62; i++) {
+      await ctl(request, `client-visitor-${i}`);
+      const loc = (await request.post(POST, { form: { ...data, ...valid }, maxRedirects: 0 })).headers().location;
+      if (/[?&]sent=1/.test(loc)) ok++;
+      else expect(loc).toContain('error=rate');
+    }
+    expect(ok).toBe(59); // one send was already counted above
+  });
+
+  test('a workshop title with an ampersand matches, and the mail carries the decoded title', async ({ request, page }) => {
+    await ctl(request, 'ws-title');
+    await page.goto(PATH);
+    const options = await page.locator('#cw-workshop option').allInnerTexts();
+    expect(options).toContain('Fish & Chips');
+    const value = await page.locator('#cw-workshop option', { hasText: 'Fish & Chips' }).getAttribute('value');
+    expect(value).toBe('Fish & Chips');
+    for (const v of ['Fish & Chips', 'Fish &amp; Chips']) {
+      await ctl(request, 'reset-mail');
+      const r = await send(request, page, { cw_workshop: v });
+      expect(r.location, v).toMatch(/[?&]sent=1/);
+      const log = await mails(request);
+      expect(log, v).toHaveLength(1);
+      expect(log[0].message, v).toContain('Workshop: Fish & Chips');
+      expect(log[0].message, v).not.toContain('&amp;');
+    }
+    await ctl(request, 'reset');
+  });
+
+  test('a time stamp older than 48 hours is expired with the text kept', async ({ request, page }) => {
+    const { ts } = await ctl(request, 'ts-old');
+    const r = await send(request, page, { cw_ts: ts, cw_message: 'Old page text' });
+    expect(r.location).toContain('error=expired');
+    await page.goto(r.location);
+    expect(await page.inputValue('#cw-message')).toBe('Old page text');
+    expect(await mails(request)).toHaveLength(0);
+  });
+
+  test('only POST is handled: a GET goes home and sends nothing', async ({ request }) => {
+    const res = await request.get(`${POST}?action=cw_contact&cw_name=x&cw_email=a@b.co&cw_message=m`, { maxRedirects: 0 });
+    expect(res.status()).toBe(302);
+    expect(res.headers().location).not.toContain('sent=1');
+    expect(res.headers().location).not.toContain('cw_form=');
+    expect(await mails(request)).toHaveLength(0);
+  });
+
+  test('the message is plain text: a literal < and control characters handled, invalid UTF-8 removed', async ({ request, page }) => {
+    const r = await send(request, page, { cw_message: 'a < b and <i>x</i>\u0000\u0007 end' });
+    expect(r.location).toMatch(/[?&]sent=1/);
+    const m = (await mails(request))[0];
+    expect(m.message).toContain('a < b and <i>x</i> end');
   });
 });

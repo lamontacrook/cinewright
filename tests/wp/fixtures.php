@@ -1575,6 +1575,12 @@ add_filter( 'cw_contact_min_seconds', function ( $seconds ) {
 	return 'default' === $mode ? $seconds : (int) $mode;
 } );
 
+// The client id the theme hashes: a test value when a test sets one.
+add_filter( 'cw_contact_client_id', function ( $id ) {
+	$test = get_option( 'cw_test_client', '' );
+	return '' !== $test ? $test : $id;
+} );
+
 // /?cw_test_contact=reset|fail|log|minsec0|minsec2|minsec-default|to-<email>|control. Prints JSON.
 add_action( 'init', function () {
 	if ( ! isset( $_GET['cw_test_contact'] ) ) {
@@ -1587,15 +1593,39 @@ add_action( 'init', function () {
 		update_option( 'cw_test_mail_mode', 'ok', false );
 		update_option( 'cw_test_minsec', '0', false );
 		remove_theme_mod( 'cw_contact_to' );
-		if ( function_exists( 'cw_contact_rate_key' ) ) {
-			delete_transient( cw_contact_rate_key() );
+		delete_option( 'cw_test_client' );
+		if ( function_exists( 'cw_contact_counter_key' ) ) {
+			foreach ( array( 'send', 'fail' ) as $scope ) {
+				delete_transient( cw_contact_counter_key( $scope ) );
+				delete_transient( cw_contact_counter_key( $scope, true ) );
+			}
 		}
+		$early = get_page_by_path( 'ws-early' );
+		if ( $early && 'Workshop early' !== $early->post_title ) {
+			wp_update_post( array( 'ID' => $early->ID, 'post_title' => 'Workshop early' ) );
+		}
+	} elseif ( 'reset-mail' === $op ) {
+		update_option( 'cw_test_mail_log', array(), false );
 	} elseif ( 'fail' === $op ) {
 		update_option( 'cw_test_mail_mode', 'fail', false );
 	} elseif ( 'minsec2' === $op ) {
 		update_option( 'cw_test_minsec', '2', false );
 	} elseif ( 'minsec-default' === $op ) {
 		update_option( 'cw_test_minsec', 'default', false );
+	} elseif ( 0 === strpos( $op, 'client-' ) ) {
+		update_option( 'cw_test_client', substr( $op, 7 ), false );
+	} elseif ( 'ws-title' === $op ) {
+		// Stored with an entity, as the editor saves an ampersand.
+		$early = get_page_by_path( 'ws-early' );
+		wp_update_post( array( 'ID' => $early->ID, 'post_title' => 'Fish &amp; Chips' ) );
+	} elseif ( 'ts-old' === $op ) {
+		$t          = time() - 49 * HOUR_IN_SECONDS;
+		$out['ts']  = $t . '.' . wp_hash( 'cw_contact_ts|' . $t );
+	} elseif ( 'rate-dump' === $op ) {
+		$out['key']   = cw_contact_counter_key( 'send' );
+		$out['value'] = get_transient( $out['key'] );
+		$out['fail']  = get_transient( cw_contact_counter_key( 'fail' ) );
+		$out['raw']   = isset( $_SERVER['REMOTE_ADDR'] ) ? $_SERVER['REMOTE_ADDR'] : '';
 	} elseif ( 0 === strpos( $op, 'to-' ) ) {
 		set_theme_mod( 'cw_contact_to', substr( $op, 3 ) );
 	} elseif ( 'control' === $op ) {

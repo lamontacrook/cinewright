@@ -66,19 +66,37 @@ function cw_contact_ts_age( string $value ): ?int {
 }
 
 /**
- * Transient name for the sender's rate limit: a hash of the connecting address, never the address.
- * Forwarded headers are not trusted.
+ * Transient name for a counter: scope `send` or `fail`, per client (hash of the client id) or site-wide.
+ * The client id is REMOTE_ADDR unless the `cw_contact_client_id` filter says otherwise (behind a proxy that
+ * does not restore the visitor address, return the right one there). Forwarded headers are never trusted
+ * by default, and the raw address is never stored: only a hash goes into the key.
+ *
+ * @param string $scope `send` or `fail`.
+ * @param bool   $site  True for the site-wide counter.
  */
-function cw_contact_rate_key(): string {
+function cw_contact_counter_key( string $scope = 'send', bool $site = false ): string {
+	if ( $site ) {
+		return 'cw_rs_' . $scope;
+	}
 	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-	return 'cw_rl_' . substr( wp_hash( 'cw_contact_ip|' . $ip ), 0, 24 );
+	$id = (string) apply_filters( 'cw_contact_client_id', $ip );
+	return 'cw_rl_' . substr( $scope, 0, 1 ) . substr( wp_hash( 'cw_contact_ip|' . $id ), 0, 22 );
 }
 
 /**
- * Counts one send for this visitor; false when they have already used five in the past hour.
+ * Transient name for the sender's send counter (kept for tests and tools).
  */
-function cw_contact_rate_allow(): bool {
-	$key  = cw_contact_rate_key();
+function cw_contact_rate_key(): string {
+	return cw_contact_counter_key( 'send' );
+}
+
+/**
+ * Counts one event against an hourly limit in a transient; false when the limit is already used.
+ *
+ * @param string $key   Transient name.
+ * @param int    $limit Events per hour.
+ */
+function cw_contact_count( string $key, int $limit ): bool {
 	$data = get_transient( $key );
 	$now  = time();
 	if ( ! is_array( $data ) || ! isset( $data['n'], $data['t'] ) || $now - (int) $data['t'] >= HOUR_IN_SECONDS ) {
@@ -87,12 +105,26 @@ function cw_contact_rate_allow(): bool {
 			't' => $now,
 		);
 	}
-	if ( (int) $data['n'] >= 5 ) {
+	if ( (int) $data['n'] >= $limit ) {
 		return false;
 	}
 	++$data['n'];
 	set_transient( $key, $data, max( 1, HOUR_IN_SECONDS - ( $now - (int) $data['t'] ) ) );
 	return true;
+}
+
+/**
+ * Counts one send: at most 5 an hour per client and 60 an hour for the whole site.
+ */
+function cw_contact_rate_allow(): bool {
+	return cw_contact_count( cw_contact_counter_key( 'send' ), 5 ) && cw_contact_count( cw_contact_counter_key( 'send', true ), 60 );
+}
+
+/**
+ * Whether one more failure state may be stored: at most 20 an hour per client and 200 an hour for the whole site.
+ */
+function cw_contact_fail_allow(): bool {
+	return cw_contact_count( cw_contact_counter_key( 'fail' ), 20 ) && cw_contact_count( cw_contact_counter_key( 'fail', true ), 200 );
 }
 
 /**
@@ -103,7 +135,7 @@ function cw_contact_rate_allow(): bool {
 function cw_contact_workshop_titles(): array {
 	$titles = array();
 	foreach ( cw_get_workshops( 'upcoming' ) as $post ) {
-		$title = sanitize_text_field( $post->post_title );
+		$title = wp_specialchars_decode( sanitize_text_field( $post->post_title ), ENT_QUOTES );
 		if ( '' !== $title ) {
 			$titles[] = $title;
 		}
@@ -147,14 +179,34 @@ function cw_contact_customize_register( WP_Customize_Manager $wp_customize ): vo
 }
 
 /**
- * Keeps the visitor's text and errors for the next page view, under a random key.
+ * Keeps the visitor's text and errors for the next page view, under a random key. Only the four values
+ * and the error codes are kept, each cut to its limit (name 100, email 254, workshop 200, message 5,000
+ * characters), so an anonymous request can store at most about 6 KB.
  *
  * @param array<string,mixed> $data Values, errors and the code.
  * @return string The key (16 hex characters).
  */
 function cw_contact_store( array $data ): string {
+	$limits = array(
+		'name'     => 100,
+		'email'    => 254,
+		'workshop' => 200,
+		'message'  => 5000,
+	);
+	$clean  = array(
+		'code'   => isset( $data['code'] ) && is_string( $data['code'] ) ? substr( $data['code'], 0, 32 ) : '',
+		'values' => array(),
+		'errors' => array(),
+	);
+	foreach ( $limits as $field => $max ) {
+		$value                     = isset( $data['values'][ $field ] ) && is_string( $data['values'][ $field ] ) ? $data['values'][ $field ] : '';
+		$clean['values'][ $field ] = mb_substr( $value, 0, $max );
+		if ( isset( $data['errors'][ $field ] ) && is_string( $data['errors'][ $field ] ) ) {
+			$clean['errors'][ $field ] = substr( $data['errors'][ $field ], 0, 32 );
+		}
+	}
 	$key = bin2hex( random_bytes( 8 ) );
-	set_transient( 'cw_form_' . $key, $data, 10 * MINUTE_IN_SECONDS );
+	set_transient( 'cw_form_' . $key, $clean, 10 * MINUTE_IN_SECONDS );
 	return $key;
 }
 
@@ -237,6 +289,10 @@ add_action( 'template_redirect', 'cw_contact_boot', 5 );
 function cw_contact_boot(): void {
 	if ( cw_contact_is_result_request() ) {
 		nocache_headers();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- presence check only.
+		if ( isset( $_GET['cw_form'] ) ) {
+			header( 'Cache-Control: no-store, private' );
+		}
 		cw_contact_state();
 	}
 }
@@ -313,6 +369,10 @@ function cw_contact_redirect( string $back, array $query ): void {
  * @param array<string,string> $errors Field => code.
  */
 function cw_contact_fail( string $back, string $code, array $values, array $errors = array() ): void {
+	// Over the failure limits nothing is stored; the redirect carries the code only.
+	if ( ! cw_contact_fail_allow() ) {
+		cw_contact_redirect( $back, array( 'error' => $code ) );
+	}
 	$key = cw_contact_store(
 		array(
 			'code'   => $code,
@@ -340,6 +400,18 @@ function cw_contact_header_name( string $name ): string {
 	return trim( (string) preg_replace( '/\s+/u', ' ', $name ) );
 }
 
+/**
+ * A plain-text message: invalid UTF-8 and control characters removed (new lines and tabs kept), line breaks
+ * as `\n`, trimmed. Nothing else changes, so `<` stays literal. It is only ever printed escaped or mailed as text.
+ *
+ * @param string $text Unslashed text.
+ */
+function cw_contact_clean_message( string $text ): string {
+	$text = (string) wp_check_invalid_utf8( $text, true );
+	$text = str_replace( array( "\r\n", "\r" ), "\n", $text );
+	return trim( (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $text ) );
+}
+
 add_action( 'admin_post_nopriv_cw_contact', 'cw_contact_handle' );
 add_action( 'admin_post_cw_contact', 'cw_contact_handle' );
 
@@ -347,6 +419,10 @@ add_action( 'admin_post_cw_contact', 'cw_contact_handle' );
  * Handles the form: honeypot, signed time, nonce, validation, rate limit, mail.
  */
 function cw_contact_handle(): void {
+	if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] ) {
+		wp_safe_redirect( home_url( '/' ), 302, 'Cinewright' );
+		exit;
+	}
 	// phpcs:disable WordPress.Security.NonceVerification.Missing -- the honeypot and signed time come first by design; the nonce is verified below.
 	$in   = wp_unslash( $_POST );
 	$in   = is_array( $in ) ? $in : array();
@@ -357,7 +433,7 @@ function cw_contact_handle(): void {
 	// phpcs:enable
 
 	// Bots: look like success, send nothing.
-	if ( '' !== $get( 'cw_website' ) ) {
+	if ( '' !== $get( 'cw_hp_check' ) ) {
 		cw_contact_redirect( $back, array( 'sent' => '1' ) );
 	}
 	$age = cw_contact_ts_age( $get( 'cw_ts' ) );
@@ -368,8 +444,8 @@ function cw_contact_handle(): void {
 	$name      = sanitize_text_field( $get( 'cw_name' ) );
 	$email_in  = sanitize_text_field( $get( 'cw_email' ) );
 	$email     = is_email( $email_in ) ? sanitize_email( $email_in ) : '';
-	$workshop  = sanitize_text_field( $get( 'cw_workshop' ) );
-	$message   = sanitize_textarea_field( $get( 'cw_message' ) );
+	$workshop  = wp_specialchars_decode( sanitize_text_field( $get( 'cw_workshop' ) ), ENT_QUOTES );
+	$message   = cw_contact_clean_message( $get( 'cw_message' ) );
 	$values    = array(
 		'name'     => $name,
 		'email'    => '' !== $email ? $email : $email_in,
@@ -377,8 +453,8 @@ function cw_contact_handle(): void {
 		'message'  => $message,
 	);
 
-	// A page cached longer than the nonce lives: keep the text and ask to send again.
-	if ( ! wp_verify_nonce( $get( 'cw_contact_nonce' ), 'cw_contact' ) ) {
+	// A page cached longer than the nonce lives (or a time stamp over 48 hours old): keep the text and ask to send again.
+	if ( $age > 2 * DAY_IN_SECONDS || ! wp_verify_nonce( $get( 'cw_contact_nonce' ), 'cw_contact' ) ) {
 		cw_contact_fail( $back, 'expired', $values );
 	}
 
@@ -409,7 +485,7 @@ function cw_contact_handle(): void {
 	}
 
 	$header_name = cw_contact_header_name( $name );
-	$headers     = array( 'Reply-To: ' . ( '' !== $header_name ? $header_name . ' <' . $email . '>' : $email ) );
+	$headers     = array( 'Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . ( '' !== $header_name ? $header_name . ' <' . $email . '>' : $email ) );
 	/* translators: %s: the sender's name. */
 	$subject = sprintf( __( 'Website inquiry from %s', 'cinewright' ), $name );
 	$lines   = array(

@@ -14,16 +14,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 get_header();
 
-/**
- * Prints one form field's error paragraph and returns the id to point aria-describedby at.
- *
- * @param string               $field  Field key.
- * @param array<string,string> $errors Field => code.
- */
-$cw_error_id = static function ( string $field, array $errors ): string {
-	return isset( $errors[ $field ] ) ? 'cw-' . $field . '-error' : '';
-};
-
 while ( have_posts() ) :
 	the_post();
 	$cw_locked = post_password_required();
@@ -64,16 +54,16 @@ while ( have_posts() ) :
 	?>
 	<section data-section="inquiry-form" class="body" aria-labelledby="form-title">
 		<div class="wrap">
-			<div id="contact-form" class="contact">
+			<div class="contact"<?php echo 'form' === $cw_state['view'] ? ' id="contact-form"' : ''; ?>>
 				<h2 class="form-title" id="form-title"><?php esc_html_e( 'Send me an inquiry', 'cinewright' ); ?></h2>
 				<?php if ( 'sent' === $cw_state['view'] ) : ?>
-					<div class="notice" role="status" aria-live="polite">
+					<div class="notice" id="contact-form" tabindex="-1" role="status" aria-live="polite">
 						<p class="notice__title"><?php esc_html_e( 'Message sent.', 'cinewright' ); ?></p>
 						<p><?php esc_html_e( 'Thank you for your interest.', 'cinewright' ); ?></p>
 					</div>
 				<?php else : ?>
 					<?php if ( 'error' === $cw_state['view'] ) : ?>
-						<div class="notice notice--error" role="alert">
+						<div class="notice notice--error" id="contact-form" tabindex="-1" role="alert">
 							<p class="notice__title"><?php echo esc_html( $cw_messages[ $cw_state['code'] ] ); ?></p>
 							<?php if ( $cw_errors ) : ?>
 								<ul>
@@ -129,8 +119,8 @@ while ( have_posts() ) :
 								<?php endif; ?>
 							</div>
 							<div class="hp" aria-hidden="true">
-								<label for="cw-website"><?php esc_html_e( 'Leave this field empty', 'cinewright' ); ?></label>
-								<input type="text" id="cw-website" name="cw_website" tabindex="-1" autocomplete="off">
+								<label for="cw-hp-check"><?php esc_html_e( 'Leave this field empty', 'cinewright' ); ?></label>
+								<input type="text" id="cw-hp-check" name="cw_hp_check" tabindex="-1" autocomplete="off">
 							</div>
 							<button type="submit"><?php esc_html_e( 'Send', 'cinewright' ); ?></button>
 						</form>
