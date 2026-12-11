@@ -17,8 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_action( 'init', 'cw_register_video_date_meta' );
 
 /**
- * Registers `_cw_video_date` on testimonials: the day the video was put online (Y-m-d). There is no
- * meta box for it yet; the importer or a later task fills it in. Without it no VideoObject is printed,
+ * Registers `_cw_video_date` on testimonials: the day the video was put online (Y-m-d). The owner
+ * sets it in the "Video date" box on the testimonial edit screen. Without it no VideoObject is printed,
  * because schema.org requires an upload date and the real one is not known.
  */
 function cw_register_video_date_meta(): void {
@@ -310,9 +310,8 @@ function cw_schema_event( WP_Post $post ): array {
 	}
 	$url    = (string) get_permalink( $post );
 	$offers = null;
-	// A price needs a currency the owner actually chose: the stored row must exist and be allow-listed.
-	$stored = get_post_meta( $post->ID, '_cw_currency', true );
-	if ( null !== $facts['price'] && '' !== $facts['price'] && metadata_exists( 'post', $post->ID, '_cw_currency' ) && is_string( $stored ) && in_array( $stored, cw_currencies(), true ) ) {
+	// A price needs a currency the owner chose: a stored, listed code. With none, no offer is printed.
+	if ( null !== $facts['price'] && '' !== $facts['price'] && null !== $facts['currency'] && in_array( $facts['currency'], cw_currencies(), true ) ) {
 		$offers = array(
 			'@type'         => 'Offer',
 			'price'         => (string) $facts['price'],

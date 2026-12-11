@@ -483,11 +483,28 @@ test.describe('testimonial post type', () => {
 
   test('meta box save: needs a good nonce and edit_post; stores sanitised values; empty deletes', async ({ request }) => {
     const save = async (f, params = {}) => (await request.get('/', { params: { cw_test_tsave: '1', f: JSON.stringify(f), ...params } })).json();
-    const f = { _cw_attribution: '  <b>A. Student</b>, Course ', _cw_vimeo_id: 'v 699437002' };
-    expect(await save(f)).toEqual({ _cw_attribution: 'A. Student, Course', _cw_vimeo_id: '699437002' });
-    expect(await save(f, { nonce: 'bad' })).toEqual({ _cw_attribution: null, _cw_vimeo_id: null });
-    expect(await save(f, { nonce: 'none' })).toEqual({ _cw_attribution: null, _cw_vimeo_id: null });
-    expect(await save(f, { as: 'subscriber' })).toEqual({ _cw_attribution: null, _cw_vimeo_id: null });
-    expect(await save({ _cw_attribution: '', _cw_vimeo_id: 'abc' })).toEqual({ _cw_attribution: null, _cw_vimeo_id: null });
+    const none = { _cw_attribution: null, _cw_vimeo_id: null, _cw_video_date: null };
+    const f = { _cw_attribution: '  <b>A. Student</b>, Course ', _cw_vimeo_id: 'v 699437002', _cw_video_date: '2024-05-06' };
+    expect(await save(f)).toEqual({ _cw_attribution: 'A. Student, Course', _cw_vimeo_id: '699437002', _cw_video_date: '2024-05-06' });
+    expect(await save(f, { nonce: 'bad' })).toEqual(none);
+    expect(await save(f, { nonce: 'none' })).toEqual(none);
+    expect(await save(f, { as: 'subscriber' })).toEqual(none);
+    expect(await save({ _cw_attribution: '', _cw_vimeo_id: 'abc', _cw_video_date: '' })).toEqual(none);
+  });
+
+  test('video date: only a real Y-m-d date is kept; anything else stays empty', async ({ request }) => {
+    const save = async (d) => (await request.get('/', { params: { cw_test_tsave: '1', f: JSON.stringify({ _cw_video_date: d }) } })).json();
+    expect((await save('2023-11-02'))._cw_video_date).toBe('2023-11-02');
+    for (const bad of ['yesterday', '2023-02-30', '02/11/2023', '2023-1-2', '2023-11-02 10:00']) expect((await save(bad))._cw_video_date, bad).toBeNull();
+  });
+
+  test('the editor box has a Video date field with one line of help, and shows a stored date', async ({ request }) => {
+    const html = await (await request.get('/', { params: { cw_test_tbox: '1', v: '2024-05-06' } })).text();
+    expect(html).toMatch(/<label for="cw_video_date"><strong>Video date<\/strong><\/label>/);
+    expect(html).toMatch(/<input type="date"[^>]*id="cw_video_date"[^>]*name="_cw_video_date"[^>]*value="2024-05-06"/);
+    expect(html).toMatch(/structured data/i);
+    expect(html).toMatch(/real upload or recording date/i);
+    const blank = await (await request.get('/', { params: { cw_test_tbox: '1' } })).text();
+    expect(blank).toMatch(/name="_cw_video_date"[^>]*value=""/);
   });
 });

@@ -168,14 +168,25 @@ test.describe('importer: dry run, safety, writes', () => {
     expect(after.result).toEqual(before.result);
     const rows = Object.fromEntries(r.result.map((x) => [x.slug, x]));
     expect(Object.keys(rows).length).toBe(41);
+    const handWork = ['newsletter', 'registration-doc-school']; // the scan refuses a plugin shortcode: hand work
     for (const m of manifest) {
-      if (m.status === 'ready') expect(['create', 'update', 'unchanged'], m.slug).toContain(rows[m.slug].action);
-      else {
-        expect(rows[m.slug].action, m.slug).toBe('skip');
-        expect(rows[m.slug].reason, m.slug).toBeTruthy();
-        expect(rows[m.slug].selectable, m.slug).toBe(false);
+      const row = rows[m.slug];
+      if (m.status === 'ready') expect(['create', 'update', 'unchanged'], m.slug).toContain(row.action);
+      else if (m.status === 'needs-review' && !handWork.includes(m.slug)) {
+        // Importable by choice: selectable, the manifest template kept, the issues carried on the row.
+        expect(['create', 'update', 'unchanged'], m.slug).toContain(row.action);
+        expect(row.needs_review, m.slug).toBe(true);
+        expect(row.issues, m.slug).toEqual(m.issues);
+        expect(row.template, m.slug).toBe(m.template);
+      } else {
+        expect(row.action, m.slug).toBe('skip');
+        expect(row.reason, m.slug).toBeTruthy();
+        expect(row.selectable, m.slug).toBe(false);
       }
     }
+    for (const s of handWork) expect(rows[s].reason, s).toMatch(/shortcode/i);
+    expect(rows.contact.template).toBe('templates/contact.php');
+    expect(rows.contact.selectable).toBe(true);
     expect(rows['dancing-in-the-streets'].post_type).toBe('post');
     expect(rows['artist-way'].action).toBe('create');
     expect(rows['artist-way'].selectable).toBe(true);
@@ -248,14 +259,55 @@ test.describe('importer: dry run, safety, writes', () => {
     expect(unknown.result.results[0]).toMatchObject({ slug: 'not-in-manifest', outcome: 'skipped' });
   });
 
-  test('needs-review and skip entries are never imported, with their reason', async ({ request }) => {
-    const m = [entry('imp-a', { status: 'needs-review', issues: ['carousel: image carousel converted to a static gallery'] }), entry('imp-b', { status: 'skip', file: null, issues: ['archive, rendered by the theme'] })];
-    const r = await run(request, { kind: 'import', manifest: m, files: { 'imp-a.html': para('A.') }, selected: ['imp-a', 'imp-b'], observe: [{ slug: 'imp-a' }, { slug: 'imp-b' }] });
-    expect(r.result.results.map((x) => x.outcome)).toEqual(['skipped', 'skipped']);
-    expect(r.result.results[0].message).toMatch(/needs review.*carousel/i);
-    expect(r.result.results[1].message).toMatch(/archive, rendered by the theme/);
-    expect(r.posts[key('imp-a')].found).toBe(false);
+  test('a skip entry is never imported and says it is not carried over, with the reason', async ({ request }) => {
+    const m = [entry('imp-b', { status: 'skip', file: null, issues: ['archive, rendered by the theme'] })];
+    const r = await run(request, { kind: 'import', manifest: m, files: {}, selected: ['imp-b'], observe: [{ slug: 'imp-b' }] });
+    expect(r.result.results[0].outcome).toBe('skipped');
+    expect(r.result.results[0].message).toMatch(/not carried over.*archive, rendered by the theme/i);
     expect(r.posts[key('imp-b')].found).toBe(false);
+  });
+
+  test('a needs-review entry with safe content can be imported by choice: draft, manifest template, issues in the result', async ({ request }) => {
+    const issues = ['carousel: image carousel converted to a static gallery', 'button without a link was dropped: "Watch Trailer"'];
+    const m = [entry('imp-a', { status: 'needs-review', template: 'templates/contact.php', issues })];
+    const files = { 'imp-a.html': para('A.') };
+    const plan = await run(request, { kind: 'plan', manifest: m, files });
+    expect(plan.result[0]).toMatchObject({ action: 'create', selectable: true, needs_review: true, issues, template: 'templates/contact.php' });
+    const r = await run(request, { kind: 'import', manifest: m, files, selected: ['imp-a'], observe: [{ slug: 'imp-a' }] });
+    expect(r.result.results[0]).toMatchObject({ slug: 'imp-a', outcome: 'created' });
+    expect(r.result.results[0].message).toMatch(/marked for review/i);
+    expect(r.result.results[0].message).toContain('carousel: image carousel converted to a static gallery');
+    const p = r.posts[key('imp-a')];
+    expect(p.found).toBe(true);
+    expect(p.status).toBe('draft');
+    expect(p.template).toBe('templates/contact.php');
+    expect(p.content.trim()).toBe(para('A.'));
+    // A second run changes nothing.
+    const again = await run(request, { kind: 'import', manifest: m, files, selected: ['imp-a'], observe: [{ slug: 'imp-a' }] });
+    expect(again.result.results[0].outcome).toBe('unchanged');
+  });
+
+  test('an existing page imported from a needs-review entry keeps its status and gets a revision', async ({ request }) => {
+    const m = [entry('imp-a', { status: 'needs-review', issues: ['carousel: converted'] })];
+    const seed = [{ slug: 'imp-a', type: 'page', status: 'publish', title: 'Imp A', content: para('Old.') }];
+    const r = await run(request, { kind: 'import', manifest: m, files: { 'imp-a.html': para('New.') }, seed, selected: ['imp-a'], observe: [{ slug: 'imp-a' }] });
+    expect(r.result.results[0].outcome).toBe('updated');
+    const p = r.posts[key('imp-a')];
+    expect(p.status).toBe('publish');
+    expect(p.content.trim()).toBe(para('New.'));
+    expect(p.revisions.map((x) => x.trim())).toContain(para('Old.'));
+  });
+
+  test('a needs-review entry whose content keeps a plugin shortcode is refused with the reason and left as hand work', async ({ request }) => {
+    const m = [entry('imp-a', { status: 'needs-review', issues: ['keeps Forminator payment form; import by hand'] })];
+    const files = { 'imp-a.html': '<!-- wp:paragraph -->\n<p>[forminator_form id="12"]</p>\n<!-- /wp:paragraph -->' };
+    const plan = await run(request, { kind: 'plan', manifest: m, files });
+    expect(plan.result[0]).toMatchObject({ action: 'skip', selectable: false });
+    expect(plan.result[0].reason).toMatch(/shortcode/i);
+    const r = await run(request, { kind: 'import', manifest: m, files, selected: ['imp-a'], observe: [{ slug: 'imp-a' }] });
+    expect(r.result.results[0].outcome).toBe('skipped');
+    expect(r.result.results[0].message).toMatch(/shortcode/i);
+    expect(r.posts[key('imp-a')].found).toBe(false);
   });
 
   const unsafe = {
@@ -620,14 +672,25 @@ test.describe('importer: dry run, safety, writes', () => {
   });
 
   test('the setup screen lists every entry with its state, a nonce and escaped output', async ({ request }) => {
-    const m = [entry('imp-a', { title: '<b>Bold</b> & "quoted"' }), entry('imp-b', { status: 'needs-review', issues: ['form: has <script>a form</script>'] })];
-    const r = await run(request, { kind: 'screen', manifest: m, files: { 'imp-a.html': para('A.') } });
+    const m = [
+      entry('imp-a', { title: '<b>Bold</b> & "quoted"' }),
+      entry('imp-b', { status: 'needs-review', issues: ['form: has <script>a form</script>', 'carousel: converted'] }),
+      entry('imp-c', { status: 'skip', file: null, issues: ['archive, rendered by the theme'] }),
+    ];
+    const r = await run(request, { kind: 'screen', manifest: m, files: { 'imp-a.html': para('A.'), 'imp-b.html': para('B.') } });
     const html = r.result.html;
     expect(html).toContain('admin-post.php');
     expect(html).toMatch(/name="action" value="cw_import"/);
     expect(html).toMatch(/name="_wpnonce"/);
-    expect(html).toMatch(/name="cw_entries\[\]" value="imp-a"/);
-    expect(html).not.toMatch(/name="cw_entries\[\]" value="imp-b"/);
+    // A ready page is ticked by default; a needs-review page can be ticked but is not; a skip page has no checkbox.
+    expect(html).toMatch(/name="cw_entries\[\]" value="imp-a" checked/);
+    expect(html).toMatch(/name="cw_entries\[\]" value="imp-b"(?! checked)/);
+    expect(html).not.toMatch(/name="cw_entries\[\]" value="imp-c"/);
+    // Issues are shown beside the needs-review page in words, and escaped.
+    expect(html).toMatch(/Needs review/);
+    expect(html).toContain('carousel: converted');
+    expect(html).toContain('form: has &lt;script&gt;a form&lt;/script&gt;');
+    expect(html).toMatch(/Not carried over[^<]*archive, rendered by the theme/);
     expect(html).not.toContain('<b>Bold</b>');
     expect(html).toContain('&lt;b&gt;Bold&lt;/b&gt;');
     expect(html).not.toContain('<script>a form');

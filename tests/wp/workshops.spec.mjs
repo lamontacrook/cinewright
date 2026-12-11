@@ -24,6 +24,15 @@ test.describe('facts', () => {
     expect(text).not.toContain('$');
   });
 
+  test('a price with no currency is shown as entered, with no currency invented', async ({ page, request }) => {
+    await page.goto('/?cw_test_part=facts&slug=ws-late&cw_test_nocurrency=1');
+    const price = await page.locator('dl.facts > div').filter({ hasText: 'Price' }).locator('dd').innerText();
+    expect(price.trim()).toBe('6,280');
+    const llms = await (await q(request, { cw_test_llmsline: 'ws-late', cw_test_nocurrency: '1' })).text();
+    expect(llms).toContain('- Price: 6,280');
+    expect(llms).not.toMatch(/USD|EUR|\$/);
+  });
+
   test('a workshop with no facts shows four placeholders, no digits and no PHP notice', async ({ page, request }) => {
     const html = await (await q(request, { cw_test_part: 'facts', slug: 'ws-undated' })).text();
     for (const w of NOTICE_WORDS) expect(textOf(html)).not.toContain(w);
@@ -128,10 +137,11 @@ test.describe('meta sanitizers', () => {
     expect(await save(request, '_cw_capacity', '8 students')).toBe('[8]');
     for (const bad of ['-3', '2.5', '0', 'many']) expect(await save(request, '_cw_capacity', bad), bad).toBe('[]');
   });
-  test('currency is allow-listed, status is normalised', async ({ request }) => {
+  test('currency is allow-listed; an unknown or empty value is stored empty, never as USD; status is normalised', async ({ request }) => {
     expect(await save(request, '_cw_currency', 'eur')).toBe('[EUR]');
     expect(await save(request, '_cw_currency', 'gbp')).toBe('[GBP]');
-    for (const bad of ['$$', 'XYZ', 'JPY']) expect(await save(request, '_cw_currency', bad), bad).toBe('[USD]');
+    for (const code of ['USD', 'CAD', 'EUR', 'GBP', 'AUD', 'MXN', 'INR', 'ARS', 'JPY', 'NZD', 'CHF']) expect(await save(request, '_cw_currency', code), code).toBe(`[${code}]`);
+    for (const bad of ['$$', 'XYZ', 'EURO', 'BRL', '', ' ']) expect(await save(request, '_cw_currency', bad), JSON.stringify(bad)).toBe('[]');
     expect(await save(request, '_cw_status', 'archived')).toBe('[upcoming]');
     expect(await save(request, '_cw_status', 'past')).toBe('[past]');
     await save(request, '_cw_status', 'upcoming');
@@ -225,8 +235,8 @@ test.describe('meta box save handler', () => {
     expect(out._cw_start_date).toBe('2099-03-10');
     expect(out._cw_end_date).toBeNull();
   });
-  test('ordinary pages do not collect default status and currency; a changed value is kept', async ({ request }) => {
-    const out = await run(request, { f: f({ _cw_status: 'upcoming', _cw_currency: 'USD', _cw_place: 'Kept' }) });
+  test('ordinary pages do not collect default status; a changed value is kept; an unchosen currency is never stored', async ({ request }) => {
+    const out = await run(request, { f: f({ _cw_status: 'upcoming', _cw_currency: '', _cw_place: 'Kept' }) });
     expect(out._cw_status).toBeNull();
     expect(out._cw_currency).toBeNull();
     expect(out._cw_place).toBe('Kept');
@@ -234,9 +244,23 @@ test.describe('meta box save handler', () => {
     expect(changed._cw_status).toBe('past');
     expect(changed._cw_currency).toBe('GBP');
   });
-  test('workshop pages store status and currency even at the defaults', async ({ request }) => {
+  test('workshop pages store the status; a chosen currency is kept; an empty or unknown one leaves no row', async ({ request }) => {
     const out = await run(request, { template: '1', f: f({ _cw_status: 'upcoming', _cw_currency: 'USD' }) });
     expect(out._cw_status).toBe('upcoming');
     expect(out._cw_currency).toBe('USD');
+    for (const v of ['', 'BRL', 'EURO']) expect((await run(request, { template: '1', seed: f({ _cw_currency: 'USD' }), f: f({ _cw_currency: v }) }))._cw_currency, v).toBeNull();
+  });
+  test('the currency field is a select: empty first option, no default, the fixed list, the stored choice selected', async ({ request }) => {
+    const html = await (await q(request, { cw_test_wsbox: 'ws-late' })).text();
+    const sel = html.match(/<select[^>]*id="_cw_currency"[^>]*>([\s\S]*?)<\/select>/);
+    expect(sel, 'select').toBeTruthy();
+    const opts = [...sel[1].matchAll(/<option value="([^"]*)"([^>]*)>([^<]*)<\/option>/g)].map((m) => ({ v: m[1], sel: /selected/.test(m[2]), t: m[3] }));
+    expect(opts[0]).toEqual({ v: '', sel: false, t: 'Choose a currency' });
+    for (const code of ['USD', 'CAD', 'EUR', 'GBP', 'AUD', 'MXN', 'INR', 'ARS', 'JPY', 'NZD', 'CHF']) expect(opts.map((o) => o.v), code).toContain(code);
+    expect(opts.filter((o) => o.sel).map((o) => o.v)).toEqual(['USD']);
+    const none = await (await q(request, { cw_test_wsbox: 'ws-undated' })).text();
+    const noneSel = none.match(/<select[^>]*id="_cw_currency"[^>]*>([\s\S]*?)<\/select>/)[1];
+    expect([...noneSel.matchAll(/<option value="([^"]*)"[^>]*selected/g)].map((m) => m[1])).toEqual(['']);
+    expect(none).not.toMatch(/id="_cw_currency"[^>]*type="text"/);
   });
 });

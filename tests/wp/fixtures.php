@@ -29,7 +29,7 @@ add_action( 'init', function () {
 		'ws-late'         => array( 'Workshop late', cw_test_workshop( array( '_cw_start_date' => '2099-09-28', '_cw_end_date' => '2099-10-05', '_cw_place' => 'Test place B', '_cw_price' => '6280', '_cw_currency' => 'USD', '_cw_capacity' => '8', '_cw_summary' => 'Late summary.' ) ) ),
 		'ws-early'        => array( 'Workshop early', cw_test_workshop( array( '_cw_start_date' => '2099-05-10', '_cw_end_date' => '2099-05-17', '_cw_place' => 'Test place A', '_cw_price' => '4200', '_cw_currency' => 'EUR', '_cw_capacity' => '6', '_cw_summary' => 'Early summary.' ) ) ),
 		'ws-undated'      => array( 'Workshop undated', cw_test_workshop( array() ) ),
-		'ws-past'         => array( 'Workshop past', cw_test_workshop( array( '_cw_status' => 'past', '_cw_start_date' => '2098-01-05', '_cw_end_date' => '2098-01-12', '_cw_place' => 'Test place C', '_cw_price' => '3000', '_cw_capacity' => '4' ) ) ),
+		'ws-past'         => array( 'Workshop past', cw_test_workshop( array( '_cw_status' => 'past', '_cw_start_date' => '2098-01-05', '_cw_end_date' => '2098-01-12', '_cw_place' => 'Test place C', '_cw_price' => '3000', '_cw_currency' => 'USD', '_cw_capacity' => '4' ) ) ),
 		// Status says upcoming, but the end date was long ago: past by derivation.
 		'ws-expired'      => array( 'Workshop expired', cw_test_workshop( array( '_cw_status' => 'upcoming', '_cw_start_date' => '2020-01-03', '_cw_end_date' => '2020-01-10', '_cw_place' => 'Test place D' ) ) ),
 		// Password-protected workshop: must stay out of lists and show no facts.
@@ -168,6 +168,13 @@ add_action( 'template_redirect', function () {
 add_action( 'template_redirect', function () {
 	if ( ! is_front_page() ) {
 		return;
+	}
+	// /?cw_test_llmsline=<slug> prints the /llms.txt lines for one workshop, without the cached body.
+	if ( isset( $_GET['cw_test_llmsline'] ) ) {
+		header( 'Content-Type: text/plain' );
+		$p = get_page_by_path( sanitize_title( wp_unslash( $_GET['cw_test_llmsline'] ) ) );
+		echo $p ? implode( "\n", cw_llms_workshop( $p ) ) : 'none'; // phpcs:ignore
+		exit;
 	}
 	// /?cw_test_range=<start>,<end>[&fmt=<date_format>] prints cw_format_date_range().
 	if ( isset( $_GET['cw_test_range'] ) ) {
@@ -617,6 +624,26 @@ add_action( 'template_redirect', function () {
 		) );
 		exit;
 	}
+	// /?cw_test_wsbox=<slug> prints the "Workshop details" meta box for that page.
+	if ( isset( $_GET['cw_test_wsbox'] ) ) {
+		header( 'Content-Type: text/html' );
+		$p = get_page_by_path( sanitize_title( wp_unslash( $_GET['cw_test_wsbox'] ) ) );
+		if ( $p ) {
+			cw_workshop_meta_box( $p );
+		}
+		exit;
+	}
+	// /?cw_test_tbox=1 prints the testimonial meta box for a post that has the given video date (v).
+	if ( isset( $_GET['cw_test_tbox'] ) ) {
+		header( 'Content-Type: text/html' );
+		$id = wp_insert_post( array( 'post_type' => 'cw_testimonial', 'post_status' => 'draft', 'post_title' => 'Box test', 'post_name' => 'box-test-' . wp_rand() ) );
+		if ( isset( $_GET['v'] ) ) {
+			update_post_meta( $id, '_cw_video_date', wp_unslash( $_GET['v'] ) );
+		}
+		cw_testimonial_meta_box( get_post( $id ) );
+		wp_delete_post( $id, true );
+		exit;
+	}
 	if ( isset( $_GET['cw_test_tsave'] ) ) {
 		header( 'Content-Type: application/json' );
 		$id = wp_insert_post( array( 'post_type' => 'cw_testimonial', 'post_status' => 'draft', 'post_title' => 'Save test', 'post_name' => 'save-test-' . wp_rand() ) );
@@ -636,7 +663,7 @@ add_action( 'template_redirect', function () {
 		}
 		cw_save_testimonial_meta( $id );
 		$out = array();
-		foreach ( array( '_cw_attribution', '_cw_vimeo_id' ) as $key ) {
+		foreach ( array( '_cw_attribution', '_cw_vimeo_id', '_cw_video_date' ) as $key ) {
 			$out[ $key ] = metadata_exists( 'post', $id, $key ) ? get_post_meta( $id, $key, true ) : null;
 		}
 		wp_delete_post( $id, true );

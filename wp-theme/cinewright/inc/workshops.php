@@ -46,23 +46,27 @@ function cw_sanitize_price( $value ): string {
 }
 
 /**
- * Currencies the theme accepts. Filter `cw_currencies` to add more.
+ * Currencies the owner can choose: ISO 4217 codes. Filter `cw_currencies` to add or remove codes.
  *
  * @return string[]
  */
 function cw_currencies(): array {
-	$list = apply_filters( 'cw_currencies', array( 'USD', 'EUR', 'GBP', 'CAD', 'MXN', 'ARS', 'INR' ) );
-	return array_values( array_filter( array_map( 'strtoupper', (array) $list ), 'is_string' ) );
+	$list = apply_filters( 'cw_currencies', array( 'USD', 'CAD', 'EUR', 'GBP', 'AUD', 'MXN', 'INR', 'ARS', 'JPY', 'NZD', 'CHF' ) );
+	$list = array_filter( array_map( 'strtoupper', array_filter( (array) $list, 'is_string' ) ), static function ( $code ) {
+		return 1 === preg_match( '/^[A-Z]{3}$/', $code );
+	} );
+	return array_values( array_unique( $list ) );
 }
 
 /**
- * A currency from the allow-list (see cw_currencies()), otherwise USD.
+ * A currency from the list (see cw_currencies()). An empty or unknown value gives an empty string:
+ * a currency is never guessed.
  *
  * @param mixed $value Raw value.
  */
 function cw_sanitize_currency( $value ): string {
 	$value = is_scalar( $value ) ? strtoupper( trim( (string) $value ) ) : '';
-	return in_array( $value, cw_currencies(), true ) ? $value : 'USD';
+	return in_array( $value, cw_currencies(), true ) ? $value : '';
 }
 
 /**
@@ -105,7 +109,7 @@ function cw_workshop_meta_defs(): array {
 		'_cw_end_date'   => array( 'cw_sanitize_date', 'string', '' ),
 		'_cw_place'      => array( 'cw_sanitize_line', 'string', '' ),
 		'_cw_price'      => array( 'cw_sanitize_price', 'string', '' ),
-		'_cw_currency'   => array( 'cw_sanitize_currency', 'string', 'USD' ),
+		'_cw_currency'   => array( 'cw_sanitize_currency', 'string', '' ),
 		'_cw_capacity'   => array( 'cw_sanitize_capacity', 'string', '' ),
 		'_cw_status'     => array( 'cw_sanitize_status', 'string', 'upcoming' ),
 		'_cw_summary'    => array( 'cw_sanitize_line', 'string', '' ),
@@ -166,8 +170,8 @@ function cw_workshop_is_past( int $post_id ): bool {
 
 /**
  * The stored facts. Each value is a string, or null when empty. `status` is the derived
- * status (see cw_workshop_is_past()); `currency` falls back to USD only because it is a
- * unit, never a fact. Password-protected pages give no facts at all.
+ * status (see cw_workshop_is_past()). `currency` is null until the owner chooses one: it is never
+ * guessed. Password-protected pages give no facts at all.
  *
  * @param int $post_id Page ID.
  * @return array<string,?string>
@@ -179,7 +183,7 @@ function cw_workshop_facts( int $post_id ): array {
 			'end'      => null,
 			'place'    => null,
 			'price'    => null,
-			'currency' => 'USD',
+			'currency' => null,
 			'capacity' => null,
 			'status'   => null,
 			'summary'  => null,
@@ -195,7 +199,7 @@ function cw_workshop_facts( int $post_id ): array {
 		'end'      => $get( '_cw_end_date' ),
 		'place'    => $get( '_cw_place' ),
 		'price'    => $get( '_cw_price' ),
-		'currency' => $get( '_cw_currency' ) ?? 'USD',
+		'currency' => $get( '_cw_currency' ),
 		'capacity' => $get( '_cw_capacity' ),
 		'status'   => cw_workshop_is_past( $post_id ) ? 'past' : 'upcoming',
 		'summary'  => $get( '_cw_summary' ),
@@ -390,18 +394,21 @@ function cw_format_date_range( ?string $start, ?string $end ): ?string {
 }
 
 /**
- * Formats a price with its currency: "$6,280 USD", or "6,280 EUR" for other currencies.
+ * Formats a price with its currency: "$6,280 USD", or "6,280 EUR" for other currencies. With no
+ * currency chosen the price is shown as entered ("6,280"): no currency is invented.
  *
  * @param ?string $price    Digits and an optional decimal point.
- * @param ?string $currency ISO 4217 code.
+ * @param ?string $currency ISO 4217 code, or empty when none was chosen.
  */
 function cw_format_price( ?string $price, ?string $currency ): ?string {
 	if ( null === $price || '' === $price ) {
 		return null;
 	}
-	$currency = ( null === $currency || '' === $currency ) ? 'USD' : $currency;
 	$decimals = false === strpos( $price, '.' ) ? 0 : 2;
 	$number   = number_format_i18n( (float) $price, $decimals );
+	if ( null === $currency || '' === $currency ) {
+		return $number;
+	}
 	return ( 'USD' === $currency ? '$' : '' ) . $number . ' ' . $currency;
 }
 
@@ -446,7 +453,6 @@ function cw_workshop_meta_box( WP_Post $post ): void {
 		array( '_cw_end_date', __( 'End date', 'cinewright' ), 'date' ),
 		array( '_cw_place', __( 'Place', 'cinewright' ), 'text' ),
 		array( '_cw_price', __( 'Price (digits only)', 'cinewright' ), 'text' ),
-		array( '_cw_currency', __( 'Currency (ISO code)', 'cinewright' ), 'text' ),
 		array( '_cw_capacity', __( 'Group size (maximum)', 'cinewright' ), 'number' ),
 	);
 	foreach ( $rows as $row ) {
@@ -459,6 +465,13 @@ function cw_workshop_meta_box( WP_Post $post ): void {
 			'number' === $row[2] ? ' min="1" step="1"' : ''
 		);
 	}
+	$currency = $v( '_cw_currency' );
+	echo '<tr><th scope="row"><label for="_cw_currency">' . esc_html__( 'Currency', 'cinewright' ) . '</label></th><td><select id="_cw_currency" name="_cw_currency">';
+	echo '<option value=""' . selected( $currency, '', false ) . '>' . esc_html__( 'Choose a currency', 'cinewright' ) . '</option>';
+	foreach ( cw_currencies() as $code ) {
+		printf( '<option value="%1$s"%2$s>%1$s</option>', esc_attr( $code ), selected( $currency, $code, false ) );
+	}
+	echo '</select><p class="description">' . esc_html__( 'Choose one when you enter a price. Without a currency the price shows as entered and is left out of search engine data.', 'cinewright' ) . '</p></td></tr>';
 	$status = '' === $v( '_cw_status' ) ? 'upcoming' : $v( '_cw_status' );
 	echo '<tr><th scope="row"><label for="_cw_status">' . esc_html__( 'Status', 'cinewright' ) . '</label></th><td><select id="_cw_status" name="_cw_status">';
 	foreach ( array(
@@ -508,7 +521,7 @@ function cw_save_workshop_meta( int $post_id ): void {
 	foreach ( $clean as $key => $value ) {
 		// Ordinary pages do not collect workshop meta just for its defaults.
 		$is_default = ( $value === $defs[ $key ][2] );
-		if ( '' === $value || ( ! $is_workshop && in_array( $key, array( '_cw_status', '_cw_currency' ), true ) && $is_default ) ) {
+		if ( '' === $value || ( ! $is_workshop && in_array( $key, array( '_cw_status' ), true ) && $is_default ) ) {
 			delete_post_meta( $post_id, $key );
 			continue;
 		}

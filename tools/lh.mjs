@@ -41,7 +41,9 @@ const EXCEPTIONS = [
   { slug: 'kayaking', audits: ['link-text'], reason: 'captured link text "LEARN MORE" (faculty page) is kept verbatim; owner to reword' },
 ];
 for (const e of EXCEPTIONS) if (!e.reason || !e.audits.length) throw new Error(`exception for ${e.slug} needs a reason and audits`);
-const SEO_AUDITS = ['is-crawlable', 'document-title', 'meta-description', 'http-status-code', 'link-text', 'crawlable-anchors', 'image-alt', 'hreflang'];
+// Every audit in Lighthouse's SEO category (checked against the installed lighthouse's default config; the manual
+// structured-data audit has no score). A page with exceptions asserts each one not excepted, so nothing is skipped.
+const SEO_AUDITS = ['is-crawlable', 'document-title', 'meta-description', 'http-status-code', 'link-text', 'crawlable-anchors', 'robots-txt', 'image-alt', 'hreflang', 'canonical'];
 
 const pages = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist/snapshot/pages.json'), 'utf8'));
 const chosen = only.length ? pages.filter((p) => only.includes(p.slug)) : pages;

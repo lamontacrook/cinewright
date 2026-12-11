@@ -8,7 +8,9 @@
  *
  * - Nonce first, then capability (manage_options), before anything else.
  * - A dry run lists what would happen per entry; only ticked entries are applied, and the plan is
- *   made again at apply time.
+ *   made again at apply time. Entries the manifest marks "ready" are ticked by default; entries marked
+ *   "needs-review" are listed with their issues and can be ticked by choice; "skip" entries are listed
+ *   as not carried over. Every safety check applies to all of them alike.
  * - Content comes only from content/<name>.html, named by the manifest and validated.
  * - An existing post keeps its status, author, date, slug, parent and menu order. Only content
  *   changes (plus a template, summary and past flag when they are missing).
@@ -474,16 +476,13 @@ function cw_importer_plan_entry( array $e, callable $reader ): array {
 		'template'     => '',
 		'notes'        => array(),
 		'parent'       => '',
+		'needs_review' => 'needs-review' === $e['status'],
+		'issues'       => array_values( $e['issues'] ),
 	);
 	$issues = implode( '; ', $e['issues'] );
 	if ( 'skip' === $e['status'] ) {
 		/* translators: %s: reason. */
-		$row['reason'] = sprintf( __( 'Not imported: %s', 'cinewright' ), $issues );
-		return $row;
-	}
-	if ( 'needs-review' === $e['status'] ) {
-		/* translators: %s: list of issues. */
-		$row['reason'] = sprintf( __( 'Needs review, so it is not imported automatically: %s', 'cinewright' ), $issues );
+		$row['reason'] = sprintf( __( 'Not carried over: %s', 'cinewright' ), $issues );
 		return $row;
 	}
 
@@ -498,6 +497,9 @@ function cw_importer_plan_entry( array $e, callable $reader ): array {
 	if ( '' !== $refused ) {
 		/* translators: %s: reason. */
 		$row['reason'] = sprintf( __( 'Refused: %s', 'cinewright' ), $refused );
+		if ( $row['needs_review'] ) {
+			$row['reason'] .= ' ' . __( 'This page is left for you to do by hand.', 'cinewright' );
+		}
 		return $row;
 	}
 
@@ -790,6 +792,10 @@ function cw_importer_apply( array $row ): array {
 	if ( $row['images']['unmapped'] ) {
 		/* translators: %d: number of images. */
 		$notes[] = sprintf( _n( '%d image is not in the Media Library and keeps its URL.', '%d images are not in the Media Library and keep their URLs.', count( $row['images']['unmapped'] ), 'cinewright' ), count( $row['images']['unmapped'] ) );
+	}
+	if ( ! empty( $row['needs_review'] ) ) {
+		/* translators: %s: list of issues. */
+		$notes[] = sprintf( __( 'This page was marked for review. Check it before you publish: %s.', 'cinewright' ), implode( '; ', (array) $row['issues'] ) );
 	}
 	if ( $row['elementor'] ) {
 		$notes[] = __( 'Elementor must be deactivated for the new content to show on this page. The Elementor data was left in place.', 'cinewright' );
@@ -1152,7 +1158,7 @@ function cw_importer_render_screen( $manifest = null, ?callable $reader = null )
 		return;
 	}
 	cw_importer_render_results();
-	echo '<p>' . esc_html__( 'Take a full backup first. This page shows what each import would do before anything is written. Only the pages you tick are changed. Pages that do not exist yet are created as drafts, never published. When a page is updated, its previous content is kept as a revision.', 'cinewright' ) . '</p>';
+	echo '<p>' . esc_html__( 'Take a full backup first. This page shows what each import would do before anything is written. Only the pages you tick are changed. Pages that are ready are ticked for you. Pages marked "needs review" are not ticked: read the issues beside each one, and tick the ones you want. Pages that do not exist yet are created as drafts, never published. A page that exists keeps its status. When a page is updated, its previous content is kept as a revision.', 'cinewright' ) . '</p>';
 
 	$plan = cw_importer_plan( $manifest, $reader );
 	if ( is_wp_error( $plan ) ) {
@@ -1169,7 +1175,8 @@ function cw_importer_render_screen( $manifest = null, ?callable $reader = null )
 	foreach ( $plan as $row ) {
 		echo '<tr><td>';
 		if ( $row['selectable'] ) {
-			printf( '<input type="checkbox" name="cw_entries[]" value="%1$s"%2$s />', esc_attr( $row['slug'] ), 'create' === $row['action'] ? ' checked' : '' );
+			// Ready pages that do not exist yet are ticked. A page that needs review is never ticked for you.
+			printf( '<input type="checkbox" name="cw_entries[]" value="%1$s"%2$s />', esc_attr( $row['slug'] ), ( 'create' === $row['action'] && ! $row['needs_review'] ) ? ' checked' : '' );
 		}
 		echo '</td><td><strong>' . esc_html( $row['title'] ) . '</strong><br><code>/' . esc_html( $row['slug'] ) . '/</code></td>';
 		echo '<td>' . esc_html( $row['post_type'] ) . '</td>';
@@ -1181,6 +1188,10 @@ function cw_importer_render_screen( $manifest = null, ?callable $reader = null )
 		$notes = array();
 		if ( $row['reason'] ) {
 			$notes[] = $row['reason'];
+		}
+		if ( $row['needs_review'] ) {
+			/* translators: %s: list of issues. */
+			$notes[] = sprintf( __( 'Needs review before you publish: %s.', 'cinewright' ), implode( '; ', $row['issues'] ) );
 		}
 		if ( $row['selectable'] || 'unchanged' === $row['action'] ) {
 			if ( $row['images']['mapped'] || $row['images']['unmapped'] ) {

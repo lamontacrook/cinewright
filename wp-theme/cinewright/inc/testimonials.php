@@ -104,12 +104,16 @@ function cw_testimonial_meta_box( WP_Post $post ): void {
 	wp_nonce_field( 'cw_save_testimonial_' . $post->ID, 'cw_testimonial_nonce' );
 	$attribution = get_post_meta( $post->ID, '_cw_attribution', true );
 	$vimeo       = get_post_meta( $post->ID, '_cw_vimeo_id', true );
+	$video_date  = cw_sanitize_date( get_post_meta( $post->ID, '_cw_video_date', true ) );
 	echo '<p class="description">' . esc_html__( 'The quote is the text above. The video poster is the featured image.', 'cinewright' ) . '</p>';
 	echo '<p><label for="cw_attribution"><strong>' . esc_html__( 'Attribution', 'cinewright' ) . '</strong></label><br>';
 	printf( '<input type="text" class="widefat" id="cw_attribution" name="_cw_attribution" value="%s"></p>', esc_attr( is_scalar( $attribution ) ? (string) $attribution : '' ) );
 	echo '<p><label for="cw_vimeo_id"><strong>' . esc_html__( 'Vimeo video id', 'cinewright' ) . '</strong></label><br>';
 	printf( '<input type="text" class="regular-text" id="cw_vimeo_id" name="_cw_vimeo_id" value="%s" inputmode="numeric" pattern="[0-9]*"></p>', esc_attr( is_scalar( $vimeo ) ? (string) $vimeo : '' ) );
 	echo '<p class="description">' . esc_html__( 'Digits only, as in vimeo.com/699437002. Leave empty for a quote without a video.', 'cinewright' ) . '</p>';
+	echo '<p><label for="cw_video_date"><strong>' . esc_html__( 'Video date', 'cinewright' ) . '</strong></label><br>';
+	printf( '<input type="date" class="regular-text" id="cw_video_date" name="_cw_video_date" value="%s"></p>', esc_attr( $video_date ) );
+	echo '<p class="description">' . esc_html__( 'Needed for video structured data. It must be the real upload or recording date; leave it empty if you do not know it.', 'cinewright' ) . '</p>';
 }
 
 add_action( 'save_post_cw_testimonial', 'cw_save_testimonial_meta' );
@@ -130,6 +134,7 @@ function cw_save_testimonial_meta( int $post_id ): void {
 	$fields = array(
 		'_cw_attribution' => 'sanitize_text_field',
 		'_cw_vimeo_id'    => 'cw_sanitize_vimeo_id',
+		'_cw_video_date'  => 'cw_sanitize_date',
 	);
 	foreach ( $fields as $key => $callback ) {
 		if ( ! isset( $_POST[ $key ] ) ) {
