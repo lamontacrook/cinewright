@@ -1884,3 +1884,39 @@ add_action( 'init', function () {
 	echo wp_json_encode( array( 'ok' => true, 'id' => (int) $id, 'sizes' => array_keys( (array) ( $meta['sizes'] ?? array() ) ), 'webp' => wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ) ) );
 	exit;
 }, 80 );
+
+// ---------------------------------------------------------------------------------------------
+// Review mode (tools/review.mjs only): /?cw_test_review=on|off. While it and the real-content set are both on,
+// workshop lists (home, calendar) and the testimonials show only the real content, not the test fixtures.
+// No spec turns it on.
+// ---------------------------------------------------------------------------------------------
+add_action( 'init', function () {
+	if ( ! isset( $_GET['cw_test_review'] ) ) {
+		return;
+	}
+	$on = 'on' === sanitize_key( wp_unslash( $_GET['cw_test_review'] ) );
+	update_option( 'cw_test_review', $on ? 'on' : 'off', false );
+	nocache_headers();
+	header( 'Content-Type: application/json' );
+	echo wp_json_encode( array( 'ok' => true, 'state' => $on ? 'on' : 'off' ) );
+	exit;
+}, 80 );
+add_action( 'pre_get_posts', function ( $q ) {
+	if ( 'on' !== get_option( 'cw_test_review', 'off' ) || 'on' !== get_option( 'cw_test_real', 'off' ) ) {
+		return;
+	}
+	$mq = $q->get( 'meta_query' );
+	$mq = is_array( $mq ) ? $mq : array();
+	if ( 'cw_testimonial' === $q->get( 'post_type' ) ) {
+		$mq[] = array( 'key' => '_cw_test_real', 'compare' => 'EXISTS' );
+		$q->set( 'meta_query', $mq );
+		return;
+	}
+	foreach ( $mq as $c ) {
+		if ( is_array( $c ) && '_wp_page_template' === ( $c['key'] ?? '' ) && 'templates/workshop.php' === ( $c['value'] ?? '' ) ) {
+			$mq[] = array( 'key' => '_cw_test_real', 'compare' => 'EXISTS' );
+			$q->set( 'meta_query', $mq );
+			return;
+		}
+	}
+} );

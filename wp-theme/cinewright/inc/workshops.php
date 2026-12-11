@@ -528,3 +528,20 @@ function cw_save_workshop_meta( int $post_id ): void {
 		update_post_meta( $post_id, $key, $value );
 	}
 }
+
+/**
+ * The card photo for a workshop: its featured image, otherwise the first Media Library image in its content.
+ *
+ * @param int $post_id Page ID.
+ * @return int Attachment ID, or 0.
+ */
+function cw_workshop_image_id( int $post_id ): int {
+	$id = (int) get_post_thumbnail_id( $post_id );
+	if ( $id > 0 ) {
+		return $id;
+	}
+	if ( preg_match( '/wp-image-(\d+)/', (string) get_post_field( 'post_content', $post_id ), $m ) ) {
+		return (int) $m[1];
+	}
+	return 0;
+}

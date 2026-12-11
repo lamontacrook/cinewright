@@ -234,7 +234,7 @@ function cw_home_css( $files ): array {
 	}
 	$files   = array_diff( $files, array( 'content', 'cards', 'workshop', 'video' ) );
 	$files[] = 'home';
-	if ( cw_get_workshops( 'upcoming' ) ) {
+	if ( cw_home_workshops()['posts'] ) {
 		$files[] = 'workshop';
 	}
 	if ( cw_testimonial_videos() ) {
@@ -293,3 +293,35 @@ add_action(
 		}
 	}
 );
+
+/**
+ * The front page's workshop list. The upcoming workshops when there are any; otherwise the most recent
+ * past ones (latest start date first, undated last), at most five, shown without dates (`recent` true).
+ *
+ * @return array{posts: WP_Post[], recent: bool}
+ */
+function cw_home_workshops(): array {
+	$upcoming = cw_get_workshops( 'upcoming' );
+	if ( $upcoming ) {
+		return array(
+			'posts'  => $upcoming,
+			'recent' => false,
+		);
+	}
+	$past = cw_get_workshops( 'past' );
+	$keys = array();
+	foreach ( $past as $i => $post ) {
+		$start      = cw_sanitize_date( get_post_meta( $post->ID, '_cw_start_date', true ) );
+		$keys[ $i ] = array( '' === $start ? 0 : 1, $start, -$i );
+	}
+	uksort(
+		$past,
+		static function ( $a, $b ) use ( $keys ) {
+			return $keys[ $b ] <=> $keys[ $a ];
+		}
+	);
+	return array(
+		'posts'  => array_slice( array_values( $past ), 0, 5 ),
+		'recent' => true,
+	);
+}
