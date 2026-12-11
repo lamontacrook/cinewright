@@ -6,3 +6,7 @@ node_modules/
 # <<< stardust
 
 .DS_Store
+dist/
+test-results/
+playwright-report/
+.lighthouseci/

@@ -1,10 +1,10 @@
 {
   "discovery": {
     "fetchTechnique": "chrome",
-    "count": 5,
-    "selection": "discovered",
-    "max": 5,
-    "concurrency": 4
+    "count": 2,
+    "selection": "pages",
+    "max": 0,
+    "concurrency": 1
   },
   "consent": {
     "method": "auto"
@@ -31,6 +31,51 @@
         "selection": "discovered",
         "max": 5,
         "concurrency": 4
+      },
+      "crawl": {
+        "failures": [],
+        "degraded": [],
+        "pageTimeoutMs": 60000
+      }
+    },
+    {
+      "at": "2026-12-10T17:14:15.136Z",
+      "discovery": {
+        "fetchTechnique": "chrome",
+        "count": 34,
+        "selection": "pages",
+        "max": 0,
+        "concurrency": 2
+      },
+      "crawl": {
+        "failures": [],
+        "degraded": [],
+        "pageTimeoutMs": 60000
+      }
+    },
+    {
+      "at": "2026-12-10T17:18:03.849Z",
+      "discovery": {
+        "fetchTechnique": "chrome",
+        "count": 1,
+        "selection": "pages",
+        "max": 1,
+        "concurrency": 1
+      },
+      "crawl": {
+        "failures": [],
+        "degraded": [],
+        "pageTimeoutMs": 60000
+      }
+    },
+    {
+      "at": "2026-12-10T17:23:11.856Z",
+      "discovery": {
+        "fetchTechnique": "chrome",
+        "count": 2,
+        "selection": "pages",
+        "max": 0,
+        "concurrency": 1
       },
       "crawl": {
         "failures": [],

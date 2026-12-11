@@ -84,3 +84,53 @@ See `skills/stardust/reference/journal-format.md` for entry format.
 **Next:** human review of the two files; approval is not run.
 
 ---
+
+## 2026-12-10T17:00:00Z — Change of direction: WordPress theme as the deliverable
+
+**Prompt:** Turn the design prototype repo into a standalone WordPress theme that targets 100 on Lighthouse and strong GEO.
+
+**Decisions:**
+- Deliverable is `wp-theme/cinewright/`, a classic theme. Edge Delivery migrate, deploy and rollout stay out of scope.
+- WordPress runs locally only through `@wp-playground/cli`; Playwright tests start the server themselves.
+
+**Files touched:**
+- AGENTS.md, stardust/direction.md, package.json, .gitignore — updated
+- wp-theme/cinewright/, tests/wp/, tools/package.mjs, playwright.config.mjs — created
+
+**Next:** Task 2 of the plan.
+
+---
+
+## 2026-12-10 — whole-site inventory (WordPress theme plan, task 2)
+
+Owner approved raising the crawl cap for this task. Sitemap: `sitemap_index.xml` (Yoast; `wp-sitemap.xml` 301s to it) lists 39 public URLs across the post, page, oceanwp_library, elementor-hf, category and post_tag sitemaps. Crawled the 34 not yet captured with `stardust/scripts/extract/crawl.mjs` (`--pages-file`, `--skip-captured`, `--max 0`, concurrency 2, 1000ms pacing): 34/34 captured, 0 failed. Four URLs (two `?oceanwp_library=` templates, two `/elementor-hf/` templates) redirect to the homepage and were captured as homepage copies; five tag archives duplicate the category archive. The live homepage now says "Upcoming 2027 Workshops" / "Text Me", unlike the 2026-12-04 capture. Phases 2.5 to 5 (vision check, brand surface, design seed) were not re-run: brand is pinned and unchanged. `state.json` now lists 39 pages (34 new ones `extracted`). Output: `docs/wp/inventory.json`.
+
+---
+
+## 2026-12-10 — homepage refresh and inventory extension (WordPress theme plan, task 2 follow-up)
+
+Re-captured the homepage with the bundled crawler (`--pages https://cinewright.com/ --max 1`, 1000ms pacing; the crawler has no `--refresh` flag, so the single-page run overwrote `index.{json,html}`). Changes against the 2026-12-04 capture: "Chat with Us" became "Text Me" (href unchanged), "Upcoming 2026 Workshops" became "Upcoming 2027 Workshops", "Who We Are." (a link to /who-we-are/) became unlinked "Who am I?", "Argentina" became "South America" in the "Experiential learning" line, "Join me in Maine for CIFF." became "Join me for Crafting Your Story.", the countdown target moved from Sep 14 2026 19:00 to Jan 09 2027 19:00 (-3), and the counters' "+" moved from prefix to suffix. The homepage prototype was built from the earlier text and is now stale in those places; the status stays `prototyped` (history entry only). The crawler's capture hooks also added file-scoped detector ignore entries for the captured HTML to `.impeccable/config.json`. `docs/wp/inventory.json` gained `migrate`, `past`, `representative`, `posts` and `seoPlugin`.
+
+---
+
+## 2026-12-10 — inventory fix round 1 (WordPress theme plan, task 2)
+
+Captured the two navigation-linked pages missing from the sitemap with the bundled crawler (`--skip-captured`, 1000ms pacing): `/videos-2/` and `/4-week-doc-school-private/` both return 200 with a WordPress post-password form, content not captured. Inventory corrections: `dancing-in-the-streets` typed `post`, `spain` is the workshop representative, `production-splash-page` lost an artifact video record, `past` made consistent for 2021-only pages.
+
+---
+
+## 2026-12-10 — prototypes recorded (WordPress theme plan, task 6b)
+
+The nine prototypes in `stardust/prototypes/*-proposed.html` (spain, what-is-a-cinewright-2, backwindow, category-buenos-aires, dancing-in-the-streets, calendar, contact, newsletter, registration-doc-school; commit 63b22ce) were never recorded. They are now `prototyped` in `state.json` through `state.mjs advance`. They were written in parallel and use different class names for the same parts, so `docs/wp/components.md` supersedes their class names; where a prototype differs, that file wins for the theme.
+
+---
+
+## 2026-12-11 — WordPress theme reached package stage (WordPress theme plan, task 18)
+
+The `cinewright` theme is built and packaged: `npm run package` writes `dist/cinewright.zip` (about 0.4 MB, one top-level `cinewright/` folder, version 1.0.0, with `readme.txt` and a 1200x900 `screenshot.png`). A clean Playground install from the zip, through the Upload Theme screen, showed no PHP errors on `/`, a 404 and Appearance > Cinewright setup. That install found one defect, fixed in the same commit: WordPress 7.2 passes a value to the menu callback, which the setup screen read as the manifest ("The manifest is not a list of entries"); the menu now calls a wrapper with no arguments.
+
+Local Lighthouse (mobile, 42 pages): 32 at 100 in all four categories, 10 at 100 in three with one named SEO exception each; see `docs/wp/lighthouse-results.md`. These are local results on stand-in photos, not a result for the live site.
+
+Nothing is deployed. The owner does the cut-over from `docs/wp/staging-runbook.md`. No prototype or `design/` change; the homepage prototype is still not approved.
+
+---

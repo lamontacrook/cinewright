@@ -83,6 +83,885 @@
         ],
         "createdAt": "2026-12-04T14:57:01.032Z",
         "reason": "Claude: Mode A brand-faithful pins the captured Cinewright heading family (Montserrat); user asked to keep the brand identity, bolder type via scale/weight not new fonts"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/4-week-film-school-on-line.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.350Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/4-week-film-school-on-line.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.366Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/4-week-film-school-on-line.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.382Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/4-week-film-school-on-line.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.398Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/4-week-film-school-on-line.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.414Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/argentina.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.432Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/argentina.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.449Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/argentina.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.464Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/artist-way.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.481Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/artist-way.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.497Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/artist-way.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.512Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/artist-way.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.527Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/backwindow.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.542Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/backwindow.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.555Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/blog.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.569Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/blog.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.583Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/blog.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.597Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/buenos-aires.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.611Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/buenos-aires.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.625Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/buenos-aires.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.638Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/buenos-aires.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.652Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/calendar.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.665Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/calendar.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.679Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/calendar.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.692Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/category-buenos-aires.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.707Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/category-buenos-aires.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.722Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/ciff.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.738Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/ciff.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.753Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/ciff.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.768Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "em-dash-overuse",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/ciff.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.783Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/contact.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.801Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/crafting-documentary-story.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.817Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/crafting-documentary-story.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.831Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/crafting-documentary-story.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.847Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/documentary-launching-pad.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.862Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/documentary-launching-pad.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.885Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/documentary-launching-pad.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.903Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/elementor-hf-argentina.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.921Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/elementor-hf-argentina.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.938Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/elementor-hf-subscribe-now.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.956Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/elementor-hf-subscribe-now.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.973Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/embrace.html"
+        ],
+        "createdAt": "2026-12-10T17:17:59.990Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/embrace.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.008Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/index-4b2d.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.027Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/index-4b2d.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.046Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/index-e52c.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.064Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/index-e52c.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.081Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/index.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.098Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/index.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.116Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/india-up-close.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.132Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/india-up-close.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.151Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/india-up-close.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.167Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/india-up-close.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.183Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/kayaking.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.199Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/kayaking.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.216Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/kayaking.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.233Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/kayaking.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.252Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/kayaking.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.270Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/mexico-maine-media-1.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.286Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/mexico-maine-media-1.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.302Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/mexico-maine-media-1.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.319Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/mexico-maine-media-1.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.336Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/mexico-maine-media-1.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.353Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/production-splash-page.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.370Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/productions.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.386Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/productions.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.403Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/rearwindowseries.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.421Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/rearwindowseries.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.438Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/registration-doc-school.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.455Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/registration-doc-school.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.473Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/registration-doc-school.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.492Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/sea-kayaking-mmw.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.508Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/sea-kayaking-mmw.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.525Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/sea-kayaking-mmw.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.542Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/slide-anything-test.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.560Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/slide-anything-test.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.576Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/spain.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.593Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/spain.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.609Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/spain.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.626Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/tag-buenos-aires.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.642Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/tag-buenos-aires.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.659Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/tag-cinematography.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.675Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/tag-cinematography.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.693Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/tag-documentary.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.710Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/tag-documentary.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.728Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/tag-tango.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.746Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/tag-tango.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.763Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/tag-workshops.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.782Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/tag-workshops.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.804Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/what-is-a-cinewright-2.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.825Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/who-we-are-4.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.843Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/why-a-workshop.html"
+        ],
+        "createdAt": "2026-12-10T17:18:00.859Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "overused-font",
+        "value": "montserrat",
+        "createdAt": "2026-12-10T17:22:43.880Z",
+        "reason": "Claude: AGENTS.md pins the brand to the captured Montserrat heading face (brand-faithful mode); no new fonts allowed"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/4-week-doc-school-private.html"
+        ],
+        "createdAt": "2026-12-10T17:23:31.177Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/4-week-doc-school-private.html"
+        ],
+        "createdAt": "2026-12-10T17:23:31.192Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/videos-2.html"
+        ],
+        "createdAt": "2026-12-10T17:23:31.281Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "stardust/current/pages/videos-2.html"
+        ],
+        "createdAt": "2026-12-10T17:23:31.295Z",
+        "reason": "Claude: verbatim crawl capture of live cinewright.com kept as provenance evidence; not authored design, must not be edited"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "wp-theme/cinewright/assets/css/video.css"
+        ],
+        "createdAt": "2026-12-10T19:35:53.100Z",
+        "reason": "Claude: the 18px border is a CSS triangle (the play arrow) on a zero-size ::after, not an accent border on a rounded card"
       }
     ]
   }

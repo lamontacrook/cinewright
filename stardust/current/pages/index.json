@@ -1,7 +1,7 @@
 {
   "_provenance": {
     "renderedBy": "playwright",
-    "fetchedAt": "2026-12-04T14:23:29.095Z",
+    "fetchedAt": "2026-12-10T17:18:03.805Z",
     "waitMode": "medium",
     "waitMs": 2500,
     "httpStatus": 200
@@ -9,13 +9,13 @@
   "slug": "index",
   "url": "https://cinewright.com/",
   "renderedBy": "playwright",
-  "fetchedAt": "2026-12-04T14:23:29.095Z",
+  "fetchedAt": "2026-12-10T17:18:03.805Z",
   "finalUrl": "https://cinewright.com/",
   "title": "Workshop - Cinewright",
   "description": null,
   "og": {
     "title": "Workshop - Cinewright",
-    "description": "Menu Home Calendar Inquiries Productions Documentary Travel Workshops Become a Cinewright! Learn to shoot, edit and tell a story in an exotic location or on-line with MAINE MEDIA WORKSHOPS +College Chat with Us From first shot to final edit you’ll have hands on experience creating a documentary… What is a Cinewright? Tom Donohue, EMMY-nominated National […]",
+    "description": "Menu Home Calendar Inquiries Productions Documentary Travel Workshops Become a Cinewright! Learn to shoot, edit and tell a story in an exotic location or on-line with MAINE MEDIA WORKSHOPS +College Text Me From first shot to final edit you’ll have hands on experience creating a documentary… What is a Cinewright? Tom Donohue, EMMY-nominated National Geographic […]",
     "image": "https://cinewright.com/wp-content/uploads/2022/03/Cinewright-logo-practice.png",
     "type": "website"
   },
@@ -30,7 +30,7 @@
     },
     {
       "tag": "h2",
-      "text": "Upcoming 2026 Workshops"
+      "text": "Upcoming 2027 Workshops"
     },
     {
       "tag": "h3",
@@ -62,21 +62,21 @@
     "Calendar",
     "Inquiries",
     "Productions",
-    "Chat with Us",
+    "Text Me",
     "From first shot to final edit you'll have hands on experience creating a documentary...",
     "What is a Cinewright?",
     "Tom Donohue, EMMY-nominated National Geographic filmmaker and Maine Media Workshops faculty member leads small group expeditions to explore and document life in culturally rich settings.",
-    "Who We Are.",
+    "Who am I?",
     "The ultimate immersive educational experience.",
     "Why a Workshop?",
-    "Experiential learning in Argentina, Maine and virtually on-line.",
-    "Join me in Maine for CIFF.",
+    "Experiential learning in South America, Maine and virtually on-line.",
+    "Join me for Crafting Your Story.",
     "Make the film only you can make.",
-    "Chat with Us",
-    "00Days",
-    "00Hours",
-    "00Minutes",
-    "00Seconds",
+    "Text Me",
+    "30Days",
+    "04Hours",
+    "41Minutes",
+    "57Seconds",
     "“A year ago I left home to follow a dream of mine, and spent a month of immersive, creative study at Maine Media’s 4-Week Documentary Film School taught by Tom Donohue. A year later my team’s class project, Champ 5, has been accepted at two film festivals.”",
     "Tom really took time early on to understand my project and even went out of his way to research the content, the targeted audience and the context around the film. Tom’s criticism of my successive cuts during the 4 weeks were candid, to the point but was also delivered in a very tactful and efficient way. He kept raising the bar for me and that was my motivation to complete a solid rough cut by the end of the course.",
     "I was an editor for years, looking to broaden my filmmaking knowledge with this doc workshop. In a few short weeks, I contacted and interviewed a stranger, filmed his family event and came away with an 8-minute documentary that I am looking to expand into something much bigger. This class gave me a new confidence, what once seemed daunting now feels doable.",
@@ -102,7 +102,7 @@
       "href": "https://cinewright.com/production-splash-page/"
     },
     {
-      "label": "Chat with Us",
+      "label": "Text Me",
       "href": "sms:++12022463321"
     },
     {
@@ -118,10 +118,6 @@
       "href": "https://cinewright.com/who-we-are-4/"
     },
     {
-      "label": "Who We Are.",
-      "href": "https://cinewright.com/who-we-are/"
-    },
-    {
       "label": "The ultimate immersive educational experience.",
       "href": "https://cinewright.com/why-a-workshop/"
     },
@@ -130,7 +126,7 @@
       "href": "https://cinewright.com/why-an-expedition/"
     },
     {
-      "label": "Upcoming 2026 Workshops",
+      "label": "Upcoming 2027 Workshops",
       "href": "https://cinewright.com/calendar/"
     },
     {
@@ -150,7 +146,7 @@
       "href": "https://cinewright.com/calendar/"
     },
     {
-      "label": "Chat with Us",
+      "label": "Text Me",
       "href": "sms:++12022463321"
     },
     {
@@ -185,9 +181,9 @@
     "https://cinewright.com/what-is-a-cinewright-2/",
     "https://cinewright.com/what-is-a-cinewright",
     "https://cinewright.com/who-we-are-4/",
-    "https://cinewright.com/who-we-are/",
     "https://cinewright.com/why-a-workshop/",
     "https://cinewright.com/why-an-expedition/",
+    "https://cinewright.com/who-we-are/",
     "https://www.facebook.com/cinewrightworkshops",
     "https://www.instagram.com/cinewright/"
   ],
@@ -378,6 +374,8 @@
     "--wp--preset--font-size--medium": "20px",
     "--wp--preset--font-size--large": "36px",
     "--wp--preset--font-size--x-large": "42px",
+    "--wp--preset--text-shadow--light": "0.05em 0.05em 0.1em rgba(0, 0, 0, 0.3)",
+    "--wp--preset--text-shadow--strong": "0.1em 0.1em 0.25em rgba(0, 0, 0, 0.5)",
     "--wp--preset--spacing--20": "0.44rem",
     "--wp--preset--spacing--30": "0.67rem",
     "--wp--preset--spacing--40": "1rem",
@@ -402,7 +400,7 @@
   "_signals": {
     "filteredInterstitials": 0,
     "distinctHeadings": 9,
-    "mainTextLen": 13744,
+    "mainTextLen": 13865,
     "realImageCount": 20,
     "trackingOnlyMedia": false,
     "spaShellSuspect": false,

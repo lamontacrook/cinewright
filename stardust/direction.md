@@ -112,6 +112,7 @@ Not interactive in this run. The phrase is the user's, verbatim. The Phase 1 pla
 - **Ledger phase names.** `ledger.mjs` has no `direct` entry in its `PHASES` table, so `--strict` refuses every `direct` line (exit 2). Lines were appended in plain mode with phase names taken from the SKILL.md headings (`divergence`, `improvements`, `product`, `design`, `direction`); each prints an "unknown skill" warning. The table needs a `direct` entry upstream.
 - **Root links and `.hlxignore` not written.** Phase 4 step 3 says to link `DESIGN.md` and `PRODUCT.md` at the project root and list `design/` in `.hlxignore`. The project is not an EDS project and this run was limited to `design/`, `stardust/` and `.impeccable/design.json`, so neither was done.
 - **Stitch lint did not run.** `@google/design.md` 0.4.0 is not installed; the validator exits 0 with one `stitch-lint-skipped` warning.
+- **Deliverable changed to a WordPress theme (2026-12-10).** The stardust migrate, deploy and rollout phases target AEM Edge Delivery and stay out of scope. The homepage prototype and `design/` are implemented as a standalone classic theme in `wp-theme/cinewright/`, tested through WordPress Playground and Lighthouse. Uncaptured pages go through extract and prototype first. See `docs/superpowers/plans/2026-12-10-cinewright-wp-theme.md`.
 - **Seed roll overridden twice** (decade, craft) and the ground by Mode C; recorded in `direction.json#divergence.seed.overrides`.
 
 ## Open items (owner or next step)
