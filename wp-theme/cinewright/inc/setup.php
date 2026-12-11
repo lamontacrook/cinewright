@@ -17,6 +17,8 @@ add_action( 'after_setup_theme', 'cw_setup' );
 function cw_setup(): void {
 	add_theme_support( 'title-tag' );
 	add_theme_support( 'post-thumbnails' );
+	// The Excerpt box on pages: the one place an editor writes the search description of a page with no text.
+	add_post_type_support( 'page', 'excerpt' );
 	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
 	add_theme_support(
 		'custom-logo',
@@ -46,13 +48,15 @@ function cw_setup(): void {
 
 /**
  * Captured navigation (stardust/current/pages/index.json), used when no menu is
- * assigned to the primary location. Paths are joined to the site URL.
+ * assigned to the primary location. Paths are joined to the site URL. The live site's "Home" item
+ * pointed at /workshop/, the page that is its front page; here Home is the front page itself, so the
+ * link resolves on a site that has no page with that slug.
  *
  * @return array<int, array{label: string, url: string}>
  */
 function cw_nav_fallback(): array {
 	$items = array(
-		array( 'Home', '/workshop/' ),
+		array( 'Home', '/' ),
 		array( 'Calendar', '/calendar/' ),
 		array( 'Inquiries', '/contact/' ),
 		array( 'Productions', '/production-splash-page/' ),

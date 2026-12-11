@@ -1189,6 +1189,9 @@ add_action( 'wp_loaded', function () {
 		$out['has_rule'] = isset( get_option( 'rewrite_rules' )['^llms\.txt$'] );
 	} elseif ( 'path' === $op ) {
 		$out['match'] = cw_llms_is_request( $get( 'uri' ), $get( 'home' ) );
+	} elseif ( 'supports' === $op ) {
+		// Task 17: can an editor write a page's description (the Excerpt box)?
+		$out['page_excerpt'] = post_type_supports( 'page', 'excerpt' );
 	}
 	header( 'Content-Type: application/json' );
 	echo wp_json_encode( $out );

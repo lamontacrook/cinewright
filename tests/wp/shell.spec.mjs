@@ -156,7 +156,7 @@ test('navigation fallback lists the captured labels and links', async ({ request
   const html = await (await request.get('/')).text();
   const nav = html.match(/<header[\s\S]*?<\/header>/)[0];
   const links = [...nav.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[2].trim(), new URL(m[1], ORIGIN).pathname]);
-  for (const pair of [['Home', '/workshop/'], ['Calendar', '/calendar/'], ['Inquiries', '/contact/'], ['Productions', '/production-splash-page/']]) {
+  for (const pair of [['Home', '/'], ['Calendar', '/calendar/'], ['Inquiries', '/contact/'], ['Productions', '/production-splash-page/']]) {
     expect(links).toContainEqual(pair);
   }
 });

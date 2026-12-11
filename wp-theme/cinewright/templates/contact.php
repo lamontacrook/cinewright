@@ -132,9 +132,9 @@ while ( have_posts() ) :
 	<section data-section="closing-cta" class="closing" aria-labelledby="contact-closing-title">
 		<div class="wrap closing__in">
 			<h2 id="contact-closing-title"><?php echo esc_html( cw_closing_heading() ); ?></h2>
-			<div class="closing__actions">
+			<p class="closing__actions">
 				<a class="btn btn--lg" href="<?php echo esc_url( $cw_cta['url'], cw_cta_protocols() ); ?>"><?php echo esc_html( $cw_cta['label'] ); ?></a>
-			</div>
+			</p>
 		</div>
 	</section>
 	<?php
