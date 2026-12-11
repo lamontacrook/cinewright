@@ -21,14 +21,26 @@ Why not edit on the Mac copy and then send it to Bluehost? Sending a whole site 
 
 ### 2. Make Tom's own copy of the site
 
-1. On Bluehost, download a full backup of the site (files and database).
-2. In Studio, choose **Add site > Import from a backup** and pick the backup file.
-   - Studio accepts a `.zip` or `.tar.gz` backup, laid out as WordPress expects (`wp-content/` plus the database `.sql` file). A Bluehost backup may come as separate files or a different layout; if Studio refuses it, the helper repackages it, or makes a fresh export with a migration plugin that Studio accepts. **Check Studio's current import page before starting**: its accepted formats change.
-3. Open the copy in the browser from Studio and check the pages are there.
-4. In the copy, go to **Appearance > Themes > Add Theme > Upload Theme**, upload `cinewright.zip` and activate it. Then follow `docs/wp/staging-runbook.md` (the same steps apply to the copy).
-5. Name the Studio site "Cinewright (my copy)" so it is never confused with the real one.
+WordPress Studio is a free Mac app (developer.wordpress.com/studio) that runs a whole WordPress site on the Mac, with no hosting. A Bluehost backup does not import into it as it is, so this step takes two downloads and one repackaging.
 
-Keep the backup file somewhere safe (an external drive or cloud folder). It contains passwords for the site, so do not email it or share it.
+1. **Download the files.** In Bluehost, download a backup of the site's files. It arrives as one large archive (for example `cinewrig_66736.tar.gz`, about 800 MB). The WordPress site is inside it at `homedir/public_html`.
+   - This archive does **not** hold the current database. It may contain old `wpdb.sql.gz` files left on the server (from 2020); ignore them.
+2. **Download the database.** In Bluehost, open phpMyAdmin, select the database named in `public_html/wp-config.php` as `DB_NAME` (today `cinewrig_WPRU7`, with tables starting `YrD_`), choose **Export > Quick > SQL** and click **Go**. You get one `.sql` file (about 17 MB).
+   - Only export. Do not run anything or change any table. Claude in Chrome can do this step if Tom signs in to Bluehost himself first.
+3. **Repackage the two into one zip** that Studio accepts. Studio wants two folders at the top level of the zip:
+   ```
+   sql/<the database file>.sql
+   wp-content/            (from homedir/public_html/wp-content in the files archive)
+   ```
+   Leave out `wp-config.php` (it holds the live database password and Studio does not need it), `wp-content/mu-plugins` (Bluehost's own cache and sign-in plugins, which only work on Bluehost), and old backup folders such as `wp-content/updraft` and `wp-content/backups-dup-pro`. The result is about 600 MB.
+   - Tom can ask Claude to do this: "In my Downloads folder there's a Bluehost backup archive and a database .sql file. Make a zip for WordPress Studio with sql/ holding the .sql file and wp-content/ from homedir/public_html/wp-content. Leave out wp-config.php, wp-content/mu-plugins and any backup-plugin folders. Don't change or delete the originals." (This needs Claude with access to the Mac's files, such as the Code tab in the Claude desktop app.)
+4. In Studio, choose **Add site > Import from a backup** and pick the new zip. Studio keeps the `YrD_` table prefix and changes the site address to the local one by itself. The import takes a few minutes.
+   - If Studio says "No suitable importer found", the zip's top level is wrong: `sql/` and `wp-content/` must not be inside another folder.
+5. Open the copy in the browser from Studio and check the pages are there. Until the Cinewright theme is uploaded it looks like today's site, with Elementor; some plugins may complain about licences or Bluehost connections, which is harmless on the copy.
+6. In the copy, go to **Appearance > Themes > Add Theme > Upload Theme**, upload `cinewright.zip` and activate it. Then follow `docs/wp/staging-runbook.md` (the same steps apply to the copy).
+7. Name the Studio site "Cinewright (my copy)" so it is never confused with the real one.
+
+Keep the two downloads and the zip somewhere safe (an external drive or cloud folder). It contains passwords for the site, so do not email it or share it.
 
 ### 3. Sign Tom in to the real site in Chrome
 
@@ -82,7 +94,7 @@ For bigger changes (a new page layout, a lot of text), try it in your copy first
 
 ### Refreshing your copy
 
-Every few months, or before a big change, make a new Bluehost backup and import it into Studio again (Part 1, step 2). Importing replaces the copy on your Mac; the real site is not touched.
+Every few months, or before a big change, download the files and the database again, repackage them and import the new zip (Part 1, step 2). Importing replaces the copy on your Mac; the real site is not touched.
 
 ## What Claude should not do, and who to call
 
